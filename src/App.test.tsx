@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SoundcraftUI } from 'soundcraft-ui-connection';
 import { beforeEach, expect, test } from 'vitest';
@@ -18,8 +18,8 @@ let sent: string[];
 const setState = (...messages: string[]) =>
   act(() => messages.forEach(message => mixer.conn.sendMessage(message)));
 
-const button = (container: HTMLElement, className: string) =>
-  container.querySelector(`.${CSS.escape(className)}`) as HTMLButtonElement;
+const getStrip = (channelId: string) => document.querySelector(`[data-channel="${channelId}"]`) as HTMLElement;
+const getButton = (channelId: string, name: 'SEL' | 'ON') => within(getStrip(channelId)).getByRole('button', { name });
 
 beforeEach(() => {
   mixer = new SoundcraftUI({
@@ -40,35 +40,34 @@ test('shows channel name and fader level from the mixer', () => {
 });
 
 test('ON button toggles mute', async () => {
-  const { container } = render(<App mixer={mixer} />);
+  render(<App mixer={mixer} />);
   setState('SETD^i.0.mute^0');
   sent.length = 0;
 
-  await userEvent.click(button(container, 'i.0-muteBtn'));
-  await userEvent.click(button(container, 'i.0-muteBtn'));
+  await userEvent.click(getButton('i.0', 'ON'));
+  await userEvent.click(getButton('i.0', 'ON'));
 
   expect(sent).toEqual(['SETD^i.0.mute^1', 'SETD^i.0.mute^0']);
 });
 
 test('master strip controls the master bus', () => {
-  const { container } = render(<App mixer={mixer} />);
+  render(<App mixer={mixer} />);
   setState('SETD^m.mix^0.5');
   sent.length = 0;
 
-  const handle = container.querySelector(`.${CSS.escape('m-channelFader')} [role=slider]`)!;
-  fireEvent.keyDown(handle, { key: 'Home', keyCode: 36 });
+  fireEvent.keyDown(within(getStrip('m')).getByRole('slider', { name: 'Fader' }), { key: 'ArrowDown' });
 
-  expect(sent).toEqual(['SETD^m.mix^0']);
+  expect(sent).toEqual(['SETD^m.mix^0.49']);
 });
 
 test('switching the bank shows the other channels', async () => {
-  const { container } = render(<App mixer={mixer} />);
-  expect(button(container, 'i.0-selectBtn')).toBeInTheDocument();
+  render(<App mixer={mixer} />);
+  expect(getStrip('i.0')).toBeInTheDocument();
 
-  await userEvent.click(screen.getAllByRole('menuitem', { name: '2' })[0]);
+  await userEvent.click(screen.getAllByRole('button', { name: 'Bank 2' })[0]);
 
-  expect(button(container, 'i.0-selectBtn')).toBeNull();
-  expect(button(container, 'i.8-selectBtn')).toBeInTheDocument();
+  expect(getStrip('i.0')).toBeNull();
+  expect(getStrip('i.8')).toBeInTheDocument();
 });
 
 test.each([
@@ -77,33 +76,33 @@ test.each([
   ['a.0', false],
   ['m', false],
 ])('channel view of %s: parametric EQ available = %s', async (channelId, hasEq) => {
-  const { container } = render(<App mixer={mixer} />);
-  if (channelId === 'f.0') await userEvent.click(screen.getAllByRole('menuitem', { name: '2' })[1]);
-  await userEvent.click(button(container, `${channelId}-selectBtn`));
-  await userEvent.click(screen.getByRole('menuitem', { name: 'C' }));
+  render(<App mixer={mixer} />);
+  if (channelId === 'f.0') await userEvent.click(screen.getAllByRole('button', { name: 'Bank 2' })[1]);
+  await userEvent.click(getButton(channelId, 'SEL'));
+  await userEvent.click(screen.getByRole('button', { name: 'Channel' }));
 
   expect(screen.queryByText('Parametric EQ') !== null).toBe(hasEq);
   expect(screen.queryByText('This channel has no parametric EQ.') === null).toBe(hasEq);
 });
 
 test('ON button blinks when muted by a group, and mutes a force-unmuted channel', async () => {
-  const { container } = render(<App mixer={mixer} />);
+  render(<App mixer={mixer} />);
   setState('SETD^i.0.mgmask^1', 'SETD^mgmask^1');
-  expect(button(container, 'i.0-muteBtn')).toHaveClass('mute-indirect');
+  expect(getButton('i.0', 'ON')).toHaveClass('blink');
 
   setState('SETD^i.0.forceunmute^1');
-  expect(button(container, 'i.0-muteBtn')).not.toHaveClass('mute-indirect');
+  expect(getButton('i.0', 'ON')).not.toHaveClass('blink');
   sent.length = 0;
 
-  await userEvent.click(button(container, 'i.0-muteBtn'));
+  await userEvent.click(getButton('i.0', 'ON'));
   expect(sent).toEqual(['SETD^i.0.mute^1', 'SETD^i.0.forceunmute^0']);
 });
 
 test('EQ knobs and EQ ON send values to the mixer', async () => {
-  const { container } = render(<App mixer={mixer} />);
+  render(<App mixer={mixer} />);
   setState('SETD^i.0.eq.b2.gain^0.5', 'SETD^i.0.eq.bypass^0');
-  await userEvent.click(button(container, 'i.0-selectBtn'));
-  await userEvent.click(screen.getByRole('menuitem', { name: 'C' }));
+  await userEvent.click(getButton('i.0', 'SEL'));
+  await userEvent.click(screen.getByRole('button', { name: 'Channel' }));
   sent.length = 0;
 
   const gain = screen.getByRole('slider', { name: 'Band 2 Gain' });

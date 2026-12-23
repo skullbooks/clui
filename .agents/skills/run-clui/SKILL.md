@@ -28,16 +28,18 @@ Scripts must stop if `mixer.options.targetIP` in the page is not the mock.
 - The mock prints every `SETD`/`SETS` it receives. That is the quickest proof that a control works.
   `unknown path` means that a real Ui24R does not have this value: usually a wrong path or index.
 - Open two windows and move a control in one. The other one must follow.
-- The browser console should have no warnings. antd reports deprecated props there.
+- The browser console should have no warnings.
 - `window.mixer` is the `SoundcraftUI` instance, e.g. `mixer.master.input(1).setFaderLevelDB(-10)`.
 
 The mock keeps changes until it is restarted. It has no VU meters, players or shows.
 
 ## Automated browser check
 
-Playwright is not a project dependency. Install it outside of the repo if you need it. Faders have the class
-`<channelId>-channelFader`, EQ knobs the role `slider` with names like `Band 2 Gain`, buttons `<channelId>-selectBtn` and `<channelId>-muteBtn`. The dots in the ID
-need escaping, `[class~="i.0-channelFader"]` avoids that.
+Playwright is not a project dependency. Install it outside of the repo if you need it. Find a strip with
+`[data-channel="i.0"]`, and in it the buttons `SEL` and `ON` and the sliders `Fader`, `Gain` or `Pan` by role and name.
+EQ knobs are sliders with names like `Band 2 Gain`.
+
+Test touch with `Input.dispatchTouchEvent` of a CDP session, also with two fingers. A mouse does not show touch problems.
 
 ## Real mixer
 

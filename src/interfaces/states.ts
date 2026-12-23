@@ -39,6 +39,5 @@ export interface AppState {
     selectedChannel: string,
     selectChannel: (channelId: string) => void,
     bankKnobMode: FaderBankKnobMode,
-    changeBankKnobMode: (mode: FaderBankKnobMode) => void,
-    darkMode: boolean
+    changeBankKnobMode: (mode: FaderBankKnobMode) => void
 }

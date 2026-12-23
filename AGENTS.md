@@ -4,7 +4,7 @@ Touch-friendly web UI for a Soundcraft Ui24R digital mixer. The workflow is mode
 or Allen & Heath dLive console instead of Soundcraft's own web app. It is used in one or two browser
 windows at the same time, typically on two 22 inch touch screens during live shows. There is no backend: each browser connects directly to the mixer by websocket.
 
-Stack: React 19, TypeScript, Vite, antd 6, PrimeReact 10 (only `Knob`), RxJS and
+Stack: React 19, TypeScript, Vite, RxJS, plain CSS with own components, and
 [`soundcraft-ui-connection`](https://fmalcher.github.io/soundcraft-ui/) for the mixer protocol.
 
 ## Commands
@@ -41,7 +41,9 @@ src/ui/eqCurve.tsx          frequency response with a touch point per band
 src/hooks/useLinkedSelection.ts  selected channel, shared between linked windows
 src/hooks/useDrag.ts        relative multi-touch dragging
 src/hooks/useMute.ts        mute state including mute groups and VCAs
-src/components/ledKnob.tsx  knob with LED ring, without mixer knowledge
+src/ui/gainKnob.tsx         preamp gain, used in both views
+src/components/             Knob, Fader, Button, ButtonGroup: own touch components, without mixer knowledge
+src/clui.css                all styles, colours are variables at the top
 tools/mock-mixer/           mock server and state dump of a real Ui24R
 ```
 
@@ -56,6 +58,9 @@ Channel IDs are the zero-based ones of the mixer protocol: `i.0` input 1, `l` li
 
 - Fader view: like a Yamaha CL. Keep the current layout.
 - Channel view: like the knobs and LEDs of an Allen & Heath dLive, plus graphical elements like the EQ curve.
+- Dark look only.
+- Controls never jump to the touched position. Touching the fader track does nothing, only the cap moves.
+- All controls work at the same time with several fingers, e.g. mute while holding a fader.
 - SEL selects the channel in all linked windows, but never switches the view of a window.
 - ON button: red when the channel is muted, blinking red when it is only muted by a mute group or VCA.
 - Planned: "sends on fader" to control the AUX mixes with the main faders.
@@ -71,7 +76,8 @@ the selected channel by `BroadcastChannel`, so this works within one browser, no
   compromised releases. If an install fails because of that, use an older version. Do not lower or bypass the
   limit, and only add a `minimumReleaseAgeExclude` entry when the user agrees.
 - Commit `pnpm-lock.yaml`, and install with `pnpm install --frozen-lockfile` in CI.
-- Stay on PrimeReact 10 (MIT). Version 11 needs a licence key and has a different Knob API.
+- No UI library. antd and PrimeReact were removed on purpose: their controls jump to the touched position or ignore
+  a second finger. Build on `src/components/` instead, and ask the user before adding a runtime dependency.
 - Stay on TypeScript 6.0 until `typescript-eslint` supports 7.
 - Use `soundcraft-ui-connection` from npm. The old fork (`skullbooks/soundcraft-ui`) only added the
   parametric EQ, which is included since 7.1.0.

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Button, Layout, ConfigProvider, theme, Menu, Space } from 'antd';
 import { SoundcraftUI } from 'soundcraft-ui-connection';
-import './App.css';
 import './clui.css';
+import Button from './components/button';
+import ButtonGroup from './components/buttonGroup';
 import { openChannelWindow, useLinkedSelection } from './hooks/useLinkedSelection';
 import { AppState, FaderBankKnobMode, FaderBlockType } from './interfaces/states';
 import { mixerUiConfig, userUiConfig } from './statics/config';
@@ -14,27 +14,22 @@ declare global {
   interface Window { mixer: SoundcraftUI; }
 }
 
-const { Sider, Content } = Layout;
+type View = 'fader' | 'channel';
 
-const mainMenuItems = [
-  {
-    key: 'fader',
-    label: 'Fader',
-    title: 'Switch View',
-  },
-  {
-    key: 'channel',
-    label: 'Channel',
-    title: 'Switch View',
-  },
+const views: { key: View, text: string }[] = [
+  { key: 'fader', text: 'Faders' },
+  { key: 'channel', text: 'Channel' },
 ];
 
 const customKeys = Array.from({ length: mixerUiConfig.customKeysCount }, (_, i) => ({
   key: `${i + 1}`,
-  // must be a string, antd shows no numbers in collapsed menus
-  label: `${i + 1}`,
-  title: userUiConfig.customKeys?.[i + 1]?.name ?? `Button ${i + 1}`,
+  text: `${i + 1}`,
+  label: userUiConfig.customKeys?.[i + 1]?.name ?? `Custom key ${i + 1}`,
 }));
+
+function getInitialView(): View {
+  return (new URLSearchParams(window.location.search).get('view') === 'channel') ? 'channel' : 'fader';
+}
 
 function App({mixer}: {mixer: SoundcraftUI}) {
   useEffect(() => {
@@ -46,36 +41,34 @@ function App({mixer}: {mixer: SoundcraftUI}) {
 
   const [selectedChannel, selectChannel] = useLinkedSelection();
   const [bankKnobMode, changeBankKnobMode] = useState(FaderBankKnobMode.gain);
-  const [darkMode, toggleDarkMode] = useState(false);
-  const [selectedView, setView] = useState(() => (new URLSearchParams(window.location.search).get('view') === 'channel') ? 'channel' : 'fader');
+  const [view, setView] = useState(getInitialView);
 
-  const applicationState: AppState = {
-    selectedChannel,
-    selectChannel,
-    bankKnobMode,
-    changeBankKnobMode,
-    darkMode,
-  };
+  const appState: AppState = { selectedChannel, selectChannel, bankKnobMode, changeBankKnobMode };
 
-  const onCustomKeyClicked = (key: string) => {
+  const onCustomKeyPressed = (key: string) => {
     console.log("DEBUG CustomKey", key);
   };
 
-  const mainSidebar = <Sider key="mainSidebar" collapsed>
-  <div 
-    onClick={() => toggleDarkMode(!darkMode)} 
-    style={{ height: 40, margin: 8, background: 'rgba(33, 33, 33, 1)', color: '#fff' }}
-  >CL Ui<br/>{selectedChannel}</div>
-  <div style={{ width: '100%', padding: '0 4px', textAlign: 'center', color: 'rgba(255,255,255,.5)', fontSize: 'smaller' }}>Views<br/>
-  <Menu theme="dark" defaultSelectedKeys={[selectedView]} mode="inline" items={mainMenuItems} onSelect={({key}) => setView(key) } />
-  <Button className='open-window' title='Open channel window' aria-label='Open channel window' onClick={openChannelWindow}>2nd</Button>
-  </div>
-  <div style={{ position: 'absolute', bottom: '50px', width: '100%', padding: '0 4px', textAlign: 'center', color: 'rgba(255,255,255,.5)', fontSize: 'smaller' }}>Custom Keys<br/>
-    <Menu theme="dark" mode="inline" items={customKeys} onSelect={({key}) => onCustomKeyClicked(key) } />
-  </div>
-</Sider>
+  const mainSidebar = (
+    <aside key='mainSidebar' className='sidebar'>
+      <div className='logo'>CL Ui</div>
+      <ButtonGroup title='Views' items={views} value={view} onPress={setView} />
+      <Button label='Open channel window' onPress={openChannelWindow}>2nd</Button>
+      <div className='sidebar-space' />
+      <ButtonGroup title='Custom Keys' items={customKeys} onPress={onCustomKeyPressed} />
+    </aside>
+  );
 
-  // fader view: the main sidebar is placed left of the master block
+  if (view === 'channel') {
+    return (
+      <main className='app'>
+        <SoloChannel key={selectedChannel} mixer={mixer} channelId={selectedChannel} />
+        {mainSidebar}
+      </main>
+    );
+  }
+
+  // the main sidebar is placed left of the master block
   const faderBlocks = mixerUiConfig.faderBlocks.map(({ channelCount, bankCount, identifier, type }) =>
     <FaderBlock
       key={identifier}
@@ -84,37 +77,13 @@ function App({mixer}: {mixer: SoundcraftUI}) {
       userFaderBlockConfig={userUiConfig.faderBlocks[identifier]}
       type={type}
       mixer={mixer}
-      appState={applicationState}
+      appState={appState}
     />
   );
   const hasMasterBlock = mixerUiConfig.faderBlocks.some(({ type }) => type === FaderBlockType.master);
   faderBlocks.splice(hasMasterBlock ? faderBlocks.length-1 : faderBlocks.length, 0, mainSidebar);
 
-  return (
-  <ConfigProvider
-    theme={{
-      algorithm: (darkMode) ? theme.darkAlgorithm : theme.defaultAlgorithm,
-      token: {
-        colorPrimary: '#666',
-      },
-    }}
-  >
-    <Layout style={{ minHeight: '100vh' }}>
-      <Content>
-      { selectedView === 'fader' ?
-      <Space className='fader-section' style={{ display: 'flex', flex: 1, columnGap: 0 }}>
-        {faderBlocks}
-      </Space>
-      :
-      <Space className='solo-section' style={{ display: 'flex', flex: 1, columnGap: 0 }}>
-        <SoloChannel key={selectedChannel} mixer={mixer} channelId={selectedChannel} />
-        {mainSidebar}
-      </Space>
-      }
-      </Content>
-    </Layout>
-  </ConfigProvider>
-  );
+  return <main className='app'>{faderBlocks}</main>;
 }
 
 export default App;

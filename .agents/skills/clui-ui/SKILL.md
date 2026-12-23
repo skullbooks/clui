@@ -15,7 +15,7 @@ than the number of banks. Unused slots stay empty. The main sidebar is placed le
 
 ```tsx
 const solo = useObservable(channel.solo$, false);
-<Button type={solo ? 'primary' : 'default'} onClick={() => channel.setSolo(!solo)}>SOLO</Button>
+<Button lit={solo} color='yellow' onPress={() => channel.setSolo(!solo)}>SOLO</Button>
 ```
 
 - Read with `useObservable(source$, initial)`. Pass `undefined` as source if the channel does not have the value.
@@ -25,16 +25,25 @@ const solo = useObservable(channel.solo$, false);
 - `channel` can be a `MasterBus`. Check with `'mute$' in channel` before using something it does not have.
 - Add a test to `src/App.test.tsx` that checks the message sent to the mixer.
 
+## Components
+
+Use the ones in `src/components/`. They know nothing about the mixer and get plain values and callbacks.
+
+- `Knob`: value from 0 to 1, plus a formatted text. `leds` selects how the ring shows the value
+  (see `src/utils/knobLeds.ts`: gain `center`, frequency `point`, Q `width`, HPF `fill`, LPF `fillFromTop`), `resetValue` for double tap,
+  `small` for the channel strip.
+- `Fader`: only the cap can be dragged.
+- `Button`: LED button with `lit`, `color`, `blink`. Uses `onPress`, not `onClick`: browsers send no click while another
+  finger is on the screen.
+- `ButtonGroup`: column of buttons with a title, for banks, views and modes.
+
 ## Conventions
 
-- Touch first: large targets, nothing that needs hover, right click or a keyboard.
-- Colours come from the antd theme (`theme.useToken()`), so that dark mode works.
-- Labels in the collapsed sidebar menus must be strings. antd shows nothing for numbers.
-- `clui.css` depends on antd class names (`.ant-space-item`, `.ant-slider-handle`). Compare screenshots
-  after an antd update.
-- Use `LedKnob` for new knobs in the channel view. The PrimeReact `Knob` jumps to the touched position.
-- Use `useDrag` for everything that can be dragged. It needs `touch-action: none`, which has no effect on elements
-  inside of an `<svg>`: set it on the `<svg>` itself. Test with touch events, a mouse does not show this problem.
+- Touch first: at least 48 px (`--touch-size`), nothing that needs hover, right click or a keyboard.
+- Use `useDrag` for everything else that can be dragged. It needs `touch-action: none`, which has no effect on elements
+  inside of an `<svg>`: set it on the `<svg>` itself.
+- Colours are CSS variables in `src/clui.css`. There is only a dark look.
+- For text fields and dialogs use the native `<input>` and `<dialog>`.
 - The page is served by http, so `crypto.randomUUID()` and other secure context APIs are not available.
 
 For behaviour questions, follow the Yamaha CL / A&H dLive workflow: select a channel, then edit it.

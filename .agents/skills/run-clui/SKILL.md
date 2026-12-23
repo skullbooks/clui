@@ -7,10 +7,21 @@ description: Start clui against the mock mixer and verify a change in a browser.
 
 1. Start the mock mixer: `pnpm mock-mixer` (other port: `pnpm mock-mixer 9000`)
 2. In a second process: `VITE_MIXER_IP=localhost:8088 pnpm start`
-3. Open http://localhost:3000
+3. Open http://localhost:5200
 
 `localhost` is resolved by the browser. To test from a tablet, use the IP of the development machine
 in `VITE_MIXER_IP`. In a dev container, port 8088 must also be forwarded.
+
+**Check that you really use the mock.** The user's own dev server may already run on port 5200 and be connected to a
+real mixer. Then `pnpm start` fails and the browser shows the other instance. If the port is taken, do not stop that
+server. Use a separate build instead:
+
+```bash
+VITE_MIXER_IP=localhost:8088 pnpm exec vite build --outDir /tmp/clui-test --emptyOutDir
+pnpm exec vite preview --outDir /tmp/clui-test --port 4002 --strictPort
+```
+
+Scripts must stop if `mixer.options.targetIP` in the page is not the mock.
 
 ## What to check
 
@@ -25,7 +36,7 @@ The mock keeps changes until it is restarted. It has no VU meters, players or sh
 ## Automated browser check
 
 Playwright is not a project dependency. Install it outside of the repo if you need it. Faders have the class
-`<channelId>-channelFader`, buttons `<channelId>-selectBtn` and `<channelId>-muteBtn`. The dots in the ID
+`<channelId>-channelFader`, EQ knobs the role `slider` with names like `Band 2 Gain`, buttons `<channelId>-selectBtn` and `<channelId>-muteBtn`. The dots in the ID
 need escaping, `[class~="i.0-channelFader"]` avoids that.
 
 ## Real mixer

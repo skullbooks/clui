@@ -88,3 +88,102 @@ aside.ant-layout-sider.ant-layout-sider-dark, aside .ant-menu.ant-menu-dark {
 }
 
 
+
+/* muted by a mute group or VCA, but not by the channel itself */
+.mute-indirect {
+  animation: mute-blink 1s step-end infinite;
+}
+
+@keyframes mute-blink {
+  50% {
+    background: transparent;
+    color: #ff4d4f;
+  }
+}
+
+/* channel view: always dark, like the surface of a console */
+.console-panel {
+  flex: 1;
+  max-width: 1300px;
+  padding: 16px;
+  border-radius: 8px;
+  background: #1b1d21;
+  color: #ddd;
+}
+
+.console-panel header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.led-button {
+  min-width: 90px;
+  height: 44px;
+  border: 1px solid #4a4e55;
+  border-radius: 6px;
+  background: #2b2e33;
+  color: #999;
+  font-weight: bold;
+}
+
+.led-button.lit {
+  background: #2e7d32;
+  color: #fff;
+  box-shadow: 0 0 10px #43a04799;
+}
+
+.eq-curve {
+  display: block;
+  width: 100%;
+  border: 1px solid #33373d;
+  border-radius: 6px;
+  background: #101114;
+  touch-action: none; /* dragging must not scroll the page. Has no effect on elements inside of the svg */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.eq-point {
+  cursor: grab;
+}
+
+.eq-columns {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.eq-column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 4px solid;
+  background: #22252a;
+}
+
+.led-knob {
+  width: 120px;
+  text-align: center;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none; /* dragging must not scroll the page */
+}
+
+.led-knob svg {
+  display: block;
+}
+
+.open-window.ant-btn {
+  width: calc(100% - 8px);
+  height: 40px;
+  margin-top: 4px;
+  background: transparent;
+  color: rgba(255, 255, 255, .65);
+  border-color: #5a5a5a99;
+}

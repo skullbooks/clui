@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   plugins: [react()],
   // host: true makes the dev server reachable from tablets in the same network
-  server: { host: true, port: 3000 },
+  server: { host: true, port: 5200, strictPort: true },
   build: { outDir: 'build' },
   test: {
     environment: 'jsdom',

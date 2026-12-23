@@ -32,6 +32,9 @@ const solo = useObservable(channel.solo$, false);
 - Labels in the collapsed sidebar menus must be strings. antd shows nothing for numbers.
 - `clui.css` depends on antd class names (`.ant-space-item`, `.ant-slider-handle`). Compare screenshots
   after an antd update.
-- `RoundDisplay` only displays a value. The PrimeReact `Knob` can be operated.
+- Use `LedKnob` for new knobs in the channel view. The PrimeReact `Knob` jumps to the touched position.
+- Use `useDrag` for everything that can be dragged. It needs `touch-action: none`, which has no effect on elements
+  inside of an `<svg>`: set it on the `<svg>` itself. Test with touch events, a mouse does not show this problem.
+- The page is served by http, so `crypto.randomUUID()` and other secure context APIs are not available.
 
 For behaviour questions, follow the Yamaha CL / A&H dLive workflow: select a channel, then edit it.

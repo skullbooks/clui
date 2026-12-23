@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Layout, ConfigProvider, theme, Menu, Space } from 'antd';
+import { Button, Layout, ConfigProvider, theme, Menu, Space } from 'antd';
 import { SoundcraftUI } from 'soundcraft-ui-connection';
 import './App.css';
 import './clui.css';
+import { openChannelWindow, useLinkedSelection } from './hooks/useLinkedSelection';
 import { AppState, FaderBankKnobMode, FaderBlockType } from './interfaces/states';
 import { mixerUiConfig, userUiConfig } from './statics/config';
 import FaderBlock from './ui/faderBlock';
@@ -43,10 +44,10 @@ function App({mixer}: {mixer: SoundcraftUI}) {
     return () => subscription.unsubscribe();
   }, [mixer]);
 
-  const [selectedChannel, selectChannel] = useState('');
+  const [selectedChannel, selectChannel] = useLinkedSelection();
   const [bankKnobMode, changeBankKnobMode] = useState(FaderBankKnobMode.gain);
   const [darkMode, toggleDarkMode] = useState(false);
-  const [selectedView, setView] = useState('fader');
+  const [selectedView, setView] = useState(() => (new URLSearchParams(window.location.search).get('view') === 'channel') ? 'channel' : 'fader');
 
   const applicationState: AppState = {
     selectedChannel,
@@ -67,6 +68,7 @@ function App({mixer}: {mixer: SoundcraftUI}) {
   >CL Ui<br/>{selectedChannel}</div>
   <div style={{ width: '100%', padding: '0 4px', textAlign: 'center', color: 'rgba(255,255,255,.5)', fontSize: 'smaller' }}>Views<br/>
   <Menu theme="dark" defaultSelectedKeys={[selectedView]} mode="inline" items={mainMenuItems} onSelect={({key}) => setView(key) } />
+  <Button className='open-window' title='Open channel window' aria-label='Open channel window' onClick={openChannelWindow}>2nd</Button>
   </div>
   <div style={{ position: 'absolute', bottom: '50px', width: '100%', padding: '0 4px', textAlign: 'center', color: 'rgba(255,255,255,.5)', fontSize: 'smaller' }}>Custom Keys<br/>
     <Menu theme="dark" mode="inline" items={customKeys} onSelect={({key}) => onCustomKeyClicked(key) } />

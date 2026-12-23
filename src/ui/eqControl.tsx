@@ -1,41 +1,95 @@
-import { Card, Space, theme } from 'antd';
-import { ChannelEq, EqBand, frequencyToFaderValue, qToFaderValue } from 'soundcraft-ui-connection';
-import RoundDisplay, { RoundDisplayMode } from '../components/roundDisplay';
+import { ChannelEq, EqBand, EqFilter, faderValueToFrequency, faderValueToQ, frequencyToFaderValue, qToFaderValue } from 'soundcraft-ui-connection';
+import LedKnob from '../components/ledKnob';
 import { useObservable } from '../hooks/useObservable';
+import { bellGainDB, highPassGainDB, lowPassGainDB } from '../utils/eqCurve';
+import EqCurve from './eqCurve';
 
-function EqBandDisplay({ band }: { band: EqBand }) {
-  const { token } = theme.useToken();
+const BAND_COLORS = ['#ff5252', '#ffb300', '#66bb6a', '#42a5f5'];
+const FILTER_COLOR = '#ce93d8';
 
-  // the displays show the knob position (0..100), not Hz or Q
-  const freq = frequencyToFaderValue(useObservable(band.frequency$, 1000)) * 100;
-  const q = qToFaderValue(useObservable(band.q$, 1)) * 100;
-  const gain = useObservable(band.gain$, 0.5) * 100;
+/** Range of the filters. At the first value for HPF and the last for LPF the filter is off. */
+const HPF_RANGE = [20, 1000];
+const LPF_RANGE = [1000, 22050];
 
+const formatFrequency = (hz: number) => (hz < 1000) ? `${hz} Hz` : `${(hz / 1000).toFixed(2)} k`;
+const formatGain = (db: number) => `${db > 0 ? '+' : ''}${db.toFixed(1)} dB`;
+
+function useBand(band: EqBand) {
+  return {
+    band,
+    color: BAND_COLORS[band.band - 1],
+    frequency: useObservable(band.frequency$, 1000),
+    q: useObservable(band.q$, 1),
+    gain: useObservable(band.gain$, 0.5),
+    gainDB: useObservable(band.gainDB$, 0),
+  };
+}
+
+function BandKnobs({ band, color, frequency, q, gain, gainDB }: ReturnType<typeof useBand>) {
+  const name = `Band ${band.band}`;
   return (
-    <Space orientation="vertical" align="center">
-      <div style={{ position: 'relative' }}>
-        <RoundDisplay value={freq} min={0} max={100} mode={RoundDisplayMode.Point} displaySize={180} zero={-90} width={150} height={80} valueColor={token.colorSuccessActive} rangeColor={token.colorFillContentHover}/>
-        <RoundDisplay value={120-q} min={0} max={120} mode={RoundDisplayMode.CenterBar} displaySize={170} zero={-86} width={80} height={50} valueColor={token.colorWarning} rangeColor={token.colorFillContentHover} style={{ bottom: -8, left: '25%', position: 'absolute' }}/>
-      </div>
-      <div>Knob 1</div>
-      <div>Knob 2</div>
-      <RoundDisplay value={gain} min={0} max={100} mode={RoundDisplayMode.Point} displaySize={180} zero={-90} width={150} height={80} valueColor={token.colorError} rangeColor={token.colorFillContentHover}/>
-      <div>Knob 3</div>
-    </Space>
+    <div className='eq-column' style={{ borderTopColor: color }}>
+      <strong>{name}</strong>
+      <LedKnob label={`${name} Gain`} caption='Gain' text={formatGain(gainDB)} value={gain} center resetValue={0.5} color={color}
+        onChange={value => band.setGain(value)} />
+      <LedKnob label={`${name} Frequency`} caption='Freq' text={formatFrequency(frequency)} value={frequencyToFaderValue(frequency)} color={color}
+        onChange={value => band.setFrequency(faderValueToFrequency(value))} />
+      <LedKnob label={`${name} Q`} caption='Q' text={q.toFixed(2)} value={qToFaderValue(q)} color={color}
+        onChange={value => band.setQ(faderValueToQ(value))} />
+    </div>
   );
 }
 
-function EqControl({ eq }: { eq: ChannelEq | null }) {
+function FilterKnob({ name, filter, frequency, range, isOff }: {
+  name: string, filter: EqFilter, frequency: number, range: number[], isOff: boolean
+}) {
+  const [min, max] = range.map(frequencyToFaderValue);
+  return <LedKnob label={name} caption={name} text={isOff ? 'OFF' : formatFrequency(frequency)} color={FILTER_COLOR}
+    value={(frequencyToFaderValue(frequency) - min) / (max - min)}
+    onChange={value => filter.setFrequency(faderValueToFrequency(min + value * (max - min)))} />;
+}
+
+/** @param hasLowPass only input channels have a low-pass filter, `eq.lpf` throws on all others */
+function EqControl({ eq, hasLowPass }: { eq: ChannelEq, hasLowPass: boolean }) {
+  const lpf = hasLowPass ? eq.lpf : null;
+  const bypass = useObservable(eq.bypass$, false);
+  const bands = [useBand(eq.band(1)), useBand(eq.band(2)), useBand(eq.band(3)), useBand(eq.band(4))];
+  const hpfFrequency = useObservable(eq.hpf.frequency$, HPF_RANGE[0]);
+  const hpfSlope = useObservable(eq.hpf.slope$, 12);
+  const lpfFrequency = useObservable(lpf?.frequency$, LPF_RANGE[1]);
+  const lpfSlope = useObservable(lpf?.slope$, 12);
+  const isHpfOff = hpfFrequency <= HPF_RANGE[0];
+  const isLpfOff = lpfFrequency >= LPF_RANGE[1];
+
+  const getGainDB = (hz: number) =>
+    bands.reduce((sum, { frequency, q, gainDB }) => sum + bellGainDB(hz, frequency, q, gainDB), 0)
+    + (isHpfOff ? 0 : highPassGainDB(hz, hpfFrequency, hpfSlope))
+    + (isLpfOff ? 0 : lowPassGainDB(hz, lpfFrequency, lpfSlope));
+
+  const curveBands = bands.map(({ band, color, frequency, gainDB }) => ({
+    number: band.band, color, frequency, gainDB,
+    onChange: (newFrequency: number, newGainDB: number) => {
+      band.setFrequency(newFrequency);
+      band.setGainDB(newGainDB);
+    },
+  }));
+
   return (
-    <Card title="Parametric EQ" variant="borderless">
-      {eq ? (
-        <Space size="large">
-          {[1, 2, 3, 4].map(band => <EqBandDisplay key={band} band={eq.band(band)} />)}
-        </Space>
-      ) : (
-        'This channel has no parametric EQ.'
-      )}
-    </Card>
+    <section className='console-panel'>
+      <header>
+        <strong>Parametric EQ</strong>
+        <button className={bypass ? 'led-button' : 'led-button lit'} aria-pressed={!bypass} onClick={() => eq.setBypass(!bypass)}>EQ ON</button>
+      </header>
+      <EqCurve bands={curveBands} getGainDB={getGainDB} active={!bypass} />
+      <div className='eq-columns'>
+        <div className='eq-column' style={{ borderTopColor: FILTER_COLOR }}>
+          <strong>Filter</strong>
+          <FilterKnob name='HPF' filter={eq.hpf} frequency={hpfFrequency} range={HPF_RANGE} isOff={isHpfOff} />
+          {lpf && <FilterKnob name='LPF' filter={lpf} frequency={lpfFrequency} range={LPF_RANGE} isOff={isLpfOff} />}
+        </div>
+        {bands.map(band => <BandKnobs key={band.band.band} {...band} />)}
+      </div>
+    </section>
   );
 }
 

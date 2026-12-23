@@ -73,13 +73,43 @@ test('switching the bank shows the other channels', async () => {
 
 test.each([
   ['i.0', true],
+  ['f.0', true], // has no low-pass filter
   ['a.0', false],
   ['m', false],
 ])('channel view of %s: parametric EQ available = %s', async (channelId, hasEq) => {
   const { container } = render(<App mixer={mixer} />);
+  if (channelId === 'f.0') await userEvent.click(screen.getAllByRole('menuitem', { name: '2' })[1]);
   await userEvent.click(button(container, `${channelId}-selectBtn`));
   await userEvent.click(screen.getByRole('menuitem', { name: 'C' }));
 
-  expect(screen.getByText('Parametric EQ')).toBeInTheDocument();
+  expect(screen.queryByText('Parametric EQ') !== null).toBe(hasEq);
   expect(screen.queryByText('This channel has no parametric EQ.') === null).toBe(hasEq);
+});
+
+test('ON button blinks when muted by a group, and mutes a force-unmuted channel', async () => {
+  const { container } = render(<App mixer={mixer} />);
+  setState('SETD^i.0.mgmask^1', 'SETD^mgmask^1');
+  expect(button(container, 'i.0-muteBtn')).toHaveClass('mute-indirect');
+
+  setState('SETD^i.0.forceunmute^1');
+  expect(button(container, 'i.0-muteBtn')).not.toHaveClass('mute-indirect');
+  sent.length = 0;
+
+  await userEvent.click(button(container, 'i.0-muteBtn'));
+  expect(sent).toEqual(['SETD^i.0.mute^1', 'SETD^i.0.forceunmute^0']);
+});
+
+test('EQ knobs and EQ ON send values to the mixer', async () => {
+  const { container } = render(<App mixer={mixer} />);
+  setState('SETD^i.0.eq.b2.gain^0.5', 'SETD^i.0.eq.bypass^0');
+  await userEvent.click(button(container, 'i.0-selectBtn'));
+  await userEvent.click(screen.getByRole('menuitem', { name: 'C' }));
+  sent.length = 0;
+
+  const gain = screen.getByRole('slider', { name: 'Band 2 Gain' });
+  fireEvent.keyDown(gain, { key: 'ArrowUp' });
+  await userEvent.click(screen.getByRole('button', { name: 'EQ ON' }));
+
+  expect(sent).toEqual(['SETD^i.0.eq.b2.gain^0.51', 'SETD^i.0.eq.bypass^1']);
+  expect(gain).toHaveAttribute('aria-valuetext', '+0.4 dB');
 });

@@ -48,6 +48,7 @@ function FaderBlock({channelCount, mixer, appState, userFaderBlockConfig, bankCo
 
     return <MixChannel
       key={`${i}-${channelId}`}
+      mixer={mixer}
       channelId={channelId}
       channel={channel}
       hwChannel={getHwChannelById(channelId, mixer)}

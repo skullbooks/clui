@@ -2,16 +2,16 @@
 
 Touch-friendly web UI for a Soundcraft Ui24R digital mixer. The workflow is modelled on a Yamaha CL
 or Allen & Heath dLive console instead of Soundcraft's own web app. It is used in one or two browser
-windows at the same time. There is no backend: each browser connects directly to the mixer by websocket.
+windows at the same time, typically on two 22 inch touch screens during live shows. There is no backend: each browser connects directly to the mixer by websocket.
 
-Stack: React 19, TypeScript, Vite, antd 6, PrimeReact 10 (only `Knob`), styled-components, RxJS and
+Stack: React 19, TypeScript, Vite, antd 6, PrimeReact 10 (only `Knob`), RxJS and
 [`soundcraft-ui-connection`](https://fmalcher.github.io/soundcraft-ui/) for the mixer protocol.
 
 ## Commands
 
 | Command | Purpose |
 | --- | --- |
-| `pnpm start` | Dev server on port 3000, reachable from the network |
+| `pnpm start` | Dev server on port 5200, reachable from the network |
 | `pnpm mock-mixer` | Simulated Ui24R on `ws://localhost:8088`, no hardware needed |
 | `pnpm build` | Type check and production build to `build/` |
 | `pnpm test` / `pnpm lint` / `pnpm typecheck` | Checks. Run all three and the build before you finish a change |
@@ -36,8 +36,12 @@ src/hooks/useObservable.ts  mixer value (RxJS) -> React state
 src/ui/faderBlock.tsx       group of channel strips with a bank switch
 src/ui/mixChannel.tsx       one channel strip: gain/pan knob, SEL, name, ON, fader
 src/ui/soloChannel.tsx      "Channel" view of the selected channel
-src/ui/eqControl.tsx        parametric EQ display
-src/components/             display elements without mixer knowledge
+src/ui/eqControl.tsx        parametric EQ: LED knobs per band, filters, EQ ON
+src/ui/eqCurve.tsx          frequency response with a touch point per band
+src/hooks/useLinkedSelection.ts  selected channel, shared between linked windows
+src/hooks/useDrag.ts        relative multi-touch dragging
+src/hooks/useMute.ts        mute state including mute groups and VCAs
+src/components/ledKnob.tsx  knob with LED ring, without mixer knowledge
 tools/mock-mixer/           mock server and state dump of a real Ui24R
 ```
 
@@ -47,6 +51,19 @@ truth. Do not copy mixer values into other React state.
 
 Channel IDs are the zero-based ones of the mixer protocol: `i.0` input 1, `l` line, `p` player,
 `f` FX return, `s` sub group, `a` AUX, `v` VCA, and `m` for the master (no index). `null` is an empty slot.
+
+## Design decisions of the owner
+
+- Fader view: like a Yamaha CL. Keep the current layout.
+- Channel view: like the knobs and LEDs of an Allen & Heath dLive, plus graphical elements like the EQ curve.
+- SEL selects the channel in all linked windows, but never switches the view of a window.
+- ON button: red when the channel is muted, blinking red when it is only muted by a mute group or VCA.
+- Planned: "sends on fader" to control the AUX mixes with the main faders.
+
+## Linked windows
+
+The "2nd" button opens the channel view in a second window. Windows with the same `link` ID in the URL share
+the selected channel by `BroadcastChannel`, so this works within one browser, not between devices.
 
 ## Constraints
 
@@ -62,10 +79,11 @@ Channel IDs are the zero-based ones of the mixer protocol: `i.0` input 1, `l` li
 
 ## Known gaps
 
-- The EQ view only displays values, and its labels are placeholders ("Knob 1").
+- The channel view only has gain and EQ. Gate, compressor and sends are missing.
+- `src/utils/muteState.ts`: which channels MUTE ALL and MUTE FX affect is an assumption, not checked with a real mixer.
+- The EQ curve is calculated with standard formulas and may differ slightly from the mixer.
 - Custom keys only log to the console.
-- The layout in `config.ts` is hard-coded. View, bank and selected channel are separate per window.
-- The ON button is lit when a channel is muted. On a Yamaha console it is lit when the channel is on.
+- The layout in `config.ts` is hard-coded. View and bank are separate per window.
 - There is no indication in the UI when the mixer connection is lost.
 
 ## Skills

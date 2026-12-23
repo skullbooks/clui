@@ -28,8 +28,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "rxjs": "^7.8.2",
-    "soundcraft-ui-connection": "^7.1.0",
-    "styled-components": "^6.7.0"
+    "soundcraft-ui-connection": "^7.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

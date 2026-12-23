@@ -8,7 +8,7 @@ Requires Node.js 22.12 and pnpm 12 or newer.
 
 ```bash
 pnpm install
-pnpm start         # http://localhost:3000
+pnpm start         # http://localhost:5200
 ```
 
 The mixer address is set in `.env`. To use another one, create `.env.local`:

@@ -1,11 +1,13 @@
 import { Space, Slider, Button, theme } from 'antd';
 import { Knob } from 'primereact/knob';
 import { CSSProperties } from 'react';
-import { HwChannel, MasterBus, MasterChannel } from 'soundcraft-ui-connection';
+import { HwChannel, isMasterChannel, MasterBus, MasterChannel, SoundcraftUI } from 'soundcraft-ui-connection';
+import { useMute } from '../hooks/useMute';
 import { useObservable } from '../hooks/useObservable';
 import { AppState, FaderBankKnobMode } from '../interfaces/states';
 
-function MixChannel({channelId, channel, hwChannel, appState, style}: {
+function MixChannel({mixer, channelId, channel, hwChannel, appState, style}: {
+  mixer: SoundcraftUI,
   channelId: string,
   channel: MasterChannel | MasterBus,
   hwChannel: HwChannel | null,
@@ -17,10 +19,10 @@ function MixChannel({channelId, channel, hwChannel, appState, style}: {
 
   const channelNumber = (channelId === 'm') ? 'M' : Number(channelId.split('.')[1])+1;
   // the master bus has no mute
-  const mutableChannel = ('mute$' in channel) ? channel : null;
+  const mutableChannel = isMasterChannel(channel) ? channel : null;
 
   const channelName = useObservable(channel.name$, `${channelNumber}`);
-  const mute = useObservable(mutableChannel?.mute$, true);
+  const [muteState, toggleMute] = useMute(mixer, channelId, mutableChannel);
   const faderLevel = useObservable(channel.faderLevel$, 0);
   const faderLevelDB = useObservable(channel.faderLevelDB$, -Infinity);
   const gain = useObservable(hwChannel?.gain$, 0) * 100;
@@ -55,7 +57,7 @@ function MixChannel({channelId, channel, hwChannel, appState, style}: {
   </div>
   <Button className={channelId+"-selectBtn"} onClick={() => selectChannel(channelId)} type={(selectedChannel === channelId) ? 'primary' : 'default'}>SEL</Button>
   <div className='channel-label' style={{ background: `${token.colorInfoBg}`, borderColor: `${token.colorInfoBorder}`, color: `${token.colorInfoText}`}}><span>CH {channelNumber}</span><br/>{channelName}</div>
-  <Button className={channelId+"-muteBtn"} onClick={() => mutableChannel?.setMute(!mute)} danger disabled={!mutableChannel} type={mute ? 'primary' : 'default'} >ON</Button>
+  <Button className={channelId+"-muteBtn"+(muteState === 'indirect' ? ' mute-indirect' : '')} onClick={toggleMute} danger disabled={!mutableChannel} type={(muteState === 'on') ? 'default' : 'primary'} >ON</Button>
   <div style={{ fontSize: 'smaller', color: token.colorTextDescription }}>{(faderLevelDB === -Infinity) ? '-∞' : faderLevelDB} dB</div>
   <Slider
     className={channelId+"-channelFader channel-fader"}

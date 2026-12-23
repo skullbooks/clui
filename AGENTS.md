@@ -14,7 +14,12 @@ Stack: React 19, TypeScript, Vite, RxJS, plain CSS with own components, and
 | `pnpm start` | Dev server on port 5200, reachable from the network |
 | `pnpm mock-mixer` | Simulated Ui24R on `ws://localhost:8088`, no hardware needed |
 | `pnpm build` | Type check and production build to `build/` |
-| `pnpm test` / `pnpm lint` / `pnpm typecheck` | Checks. Run all three and the build before you finish a change |
+| `pnpm test` | Unit and component tests with Vitest (`src/**/*.test.ts(x)`), `pnpm test:watch` while working |
+| `pnpm test:e2e` | Browser tests with Playwright (`e2e/*.spec.ts`), including multi-touch |
+| `pnpm test:e2e:install` | Installs the browser for Playwright, needed once per (rebuilt) container |
+| `pnpm lint` / `pnpm typecheck` | Static checks |
+
+Run lint, typecheck, both kinds of tests and the build before you finish a change.
 
 `VITE_MIXER_IP` sets the mixer address (default in `.env`, personal override in `.env.local`).
 
@@ -45,6 +50,7 @@ src/ui/gainKnob.tsx         preamp gain, used in both views
 src/components/             Knob, Fader, Button, ButtonGroup: own touch components, without mixer knowledge
 src/clui.css                all styles, colours are variables at the top
 tools/mock-mixer/           mock server and state dump of a real Ui24R
+e2e/                        browser tests, fixtures.ts provides the mock mixer and touch input
 ```
 
 Data flow: config lists channel IDs -> `channelFinder` returns the library object -> components read it

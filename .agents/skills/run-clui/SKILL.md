@@ -33,13 +33,19 @@ Scripts must stop if `mixer.options.targetIP` in the page is not the mock.
 
 The mock keeps changes until it is restarted. It has no VU meters, players or shows.
 
-## Automated browser check
+## Automated browser tests
 
-Playwright is not a project dependency. Install it outside of the repo if you need it. Find a strip with
-`[data-channel="i.0"]`, and in it the buttons `SEL` and `ON` and the sliders `Fader`, `Gain` or `Pan` by role and name.
-EQ knobs are sliders with names like `Band 2 Gain`.
+`pnpm test:e2e` builds the app for the mock mixer and tests it on own ports (5299 and 8099), so it never touches a running
+dev server. If the browser is missing, run `pnpm test:e2e:install` first. Import `test` from `e2e/fixtures.ts`:
 
-Test touch with `Input.dispatchTouchEvent` of a CDP session, also with two fingers. A mouse does not show touch problems.
+- `mixer`: a new mock for each test. Check `mixer.messages` and `mixer.state`, simulate another client with `mixer.set()`.
+- `touch`: `down()`, `move()` and `up()` with any number of fingers. A mouse does not show touch problems.
+
+Find a strip with `[data-channel="i.0"]`, and in it the buttons `SEL` and `ON` and the sliders `Fader`, `Gain` or `Pan` by
+role and name. EQ knobs are sliders with names like `Band 2 Gain`. Take a look at a failed test with
+`pnpm exec playwright show-report`.
+
+Logic and single components belong in Vitest tests. Use Playwright for touch, layout, several windows and the connection.
 
 ## Real mixer
 

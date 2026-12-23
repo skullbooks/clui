@@ -7,6 +7,7 @@ export default defineConfig({
   server: { host: true, port: 5200, strictPort: true },
   build: { outDir: 'build' },
   test: {
+    include: ['src/**/*.test.{ts,tsx}'],
     environment: 'jsdom',
     setupFiles: './src/setupTests.ts',
   },

@@ -19,4 +19,12 @@ VITE_MIXER_IP=192.168.1.50
 
 Without a mixer, start the simulated one with `pnpm mock-mixer` and set `VITE_MIXER_IP=localhost:8088`.
 
+## Tests
+
+```bash
+pnpm test                # unit and component tests
+pnpm test:e2e:install    # once: browser for the next command
+pnpm test:e2e            # browser tests with a simulated mixer
+```
+
 Structure, conventions and known gaps are described in [AGENTS.md](AGENTS.md).

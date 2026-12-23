@@ -35,10 +35,10 @@ export interface UserUiConfig {
     }
 }
 
-export interface UserState {
-
-}
-
-export interface MixerConfig {
-
+export interface AppState {
+    selectedChannel: string,
+    selectChannel: (channelId: string) => void,
+    bankKnobMode: FaderBankKnobMode,
+    changeBankKnobMode: (mode: FaderBankKnobMode) => void,
+    darkMode: boolean
 }

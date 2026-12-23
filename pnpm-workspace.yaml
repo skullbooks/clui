@@ -1,0 +1,10 @@
+# Only install versions that were published at least 7 days ago (in minutes). This also applies to
+# transitive dependencies. Compromised releases are usually found and removed within that time.
+minimumReleaseAge: 10080
+# Fail instead of falling back to a newer version
+minimumReleaseAgeStrict: true
+# Fail if the registry does not say when a version was published
+minimumReleaseAgeIgnoreMissingTime: false
+# For an urgent security fix, exempt exactly that version and remove the entry after a week:
+# minimumReleaseAgeExclude:
+#   - vite@8.4.5

@@ -27,7 +27,7 @@ const DisplayMask = styled.div`
 
 function buildPolygonStringBar(deg: number) {
     let polygonString = '0%0%,';
-    let percent = Math.floor(((deg%90)*100)/90);
+    const percent = Math.floor(((deg%90)*100)/90);
     if (deg < 90) polygonString += `${percent}%0%,`;
     else if (90 <= deg) polygonString += '100%0%,';
     if (90 < deg && deg < 180) polygonString += `100%${percent}%,`;

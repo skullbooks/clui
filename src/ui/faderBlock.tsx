@@ -1,52 +1,60 @@
-import { Layout, Space, Menu, theme } from 'antd';
-import MixChannel from './mixChannel';
+import { Layout, Space, Menu } from 'antd';
 import { useState } from 'react';
-import { FaderBlockType, FaderBankKnobMode } from '../interfaces/states';
+import { SoundcraftUI } from 'soundcraft-ui-connection';
+import { AppState, FaderBankKnobMode, FaderBlockType, UserUiConfig } from '../interfaces/states';
 import { getChannelById, getHwChannelById } from '../utils/channelFinder';
+import MixChannel from './mixChannel';
+
+const { Sider } = Layout;
+
+const optionItems = [
+  {
+    key: FaderBankKnobMode.gain,
+    label: 'Gain',
+    title: 'Gain',
+  },
+  {
+    key: FaderBankKnobMode.pan,
+    label: 'Pan',
+    title: 'Pan',
+  },
+];
 
 function FaderBlock({channelCount, mixer, appState, userFaderBlockConfig, bankCount, type}:{
-  channelCount:number, bankCount:number, userFaderBlockConfig:any, type: FaderBlockType, mixer:any, 
-  appState: {
-    selectedChannel: string, selectChannel: React.Dispatch<string>, 
-    bankKnobMode: FaderBankKnobMode, changeBankKnobMode: React.Dispatch<FaderBankKnobMode>
-    darkMode: boolean
-  }
+  channelCount: number,
+  bankCount: number,
+  userFaderBlockConfig: UserUiConfig['faderBlocks'][string],
+  type: FaderBlockType,
+  mixer: SoundcraftUI,
+  appState: AppState
 }) {
-
-  const { Sider, Content } = Layout;
-  const { bankKnobMode, changeBankKnobMode, darkMode } = appState;
+  const { bankKnobMode, changeBankKnobMode } = appState;
 
   const [activeBank, setActiveBank] = useState('1');
 
-  const optionItems = [
-    {
-      key: FaderBankKnobMode.gain,
-      label: 'Gain',
-      title: 'Gain',
-    },
-    {
-      key: FaderBankKnobMode.pan,
-      label: 'Pan',
-      title: 'Pan',
-    },
-  ];
-    
-  let bankItems = [];
-  for (let i = 1; i <= bankCount; i++) bankItems.push({
-    key: i,
-    label: i,
-    title: `Bank ${i}`,
-  }) 
-  
-  const channelsIdentifier = userFaderBlockConfig.banks[Number(activeBank)-1].channels;
+  const bankItems = Array.from({ length: bankCount }, (_, i) => ({
+    key: `${i + 1}`,
+    label: `${i + 1}`,
+    title: `Bank ${i + 1}`,
+  }));
 
-  let faderItems: JSX.Element[] = [];
-  for (let i = 0; i < channelCount; i++) {
-    const channel = getChannelById(channelsIdentifier[i], mixer);
-    const hwChannel = getHwChannelById(channelsIdentifier[i], mixer);
+  const channelIds = userFaderBlockConfig.banks[Number(activeBank)-1].channels;
 
-    faderItems.push(<MixChannel channel={channel} hwChannel={hwChannel} appState={appState} style={{ flex: 1, padding: '10px 0' }}/>);
-  }
+  const faderItems = Array.from({ length: channelCount }, (_, i) => {
+    const channelId = channelIds[i];
+    const channel = getChannelById(channelId, mixer);
+    // empty slot: keep the space, but don't show controls
+    if (!channelId || !channel) return <div key={`${i}-empty`} className='channel-strip' />;
+
+    return <MixChannel
+      key={`${i}-${channelId}`}
+      channelId={channelId}
+      channel={channel}
+      hwChannel={getHwChannelById(channelId, mixer)}
+      appState={appState}
+      style={{ flex: 1, padding: '10px 0' }}
+    />;
+  });
 
   const flexClass = (userFaderBlockConfig.banks.length > 1) ? `flex-${channelCount}` : `flex-${channelCount-1}`;
 
@@ -57,7 +65,7 @@ function FaderBlock({channelCount, mixer, appState, userFaderBlockConfig, bankCo
       </Space>
       { userFaderBlockConfig.banks.length > 1 &&
       <Sider collapsed style={{ flex: 1 }}>
-        {(type === FaderBlockType.primary) ? <div style={{ textAlign: 'center', color: 'rgba(255,255,255,.5)', fontSize: 'smaller', padding: '0 4px', marginTop: '5px' }}>Option<br/><Menu theme="dark" defaultSelectedKeys={[bankKnobMode]} mode="inline" items={optionItems}  onSelect={({key}) => { const newMode = (key === 'pan') ? FaderBankKnobMode.pan : FaderBankKnobMode.gain; changeBankKnobMode(newMode) }} /></div> : <></>}
+        {(type === FaderBlockType.primary) && <div style={{ textAlign: 'center', color: 'rgba(255,255,255,.5)', fontSize: 'smaller', padding: '0 4px', marginTop: '5px' }}>Option<br/><Menu theme="dark" defaultSelectedKeys={[bankKnobMode]} mode="inline" items={optionItems} onSelect={({key}) => changeBankKnobMode((key === 'pan') ? FaderBankKnobMode.pan : FaderBankKnobMode.gain)} /></div>}
         <div style={{ position: 'absolute', bottom: '50px', width: '100%', padding: '0 4px', textAlign: 'center', color: 'rgba(255,255,255,.5)', fontSize: 'smaller' }}>Bank<br/>
         <Menu defaultSelectedKeys={[activeBank]} theme="dark" mode="inline" items={bankItems} onSelect={({key}) => setActiveBank(key) } />
         </div>

@@ -1,0 +1,53 @@
+---
+name: mixer-connection
+description: Read or control Soundcraft Ui24R values through soundcraft-ui-connection. Use when adding mixer functions (sends, EQ, solo, mute groups, FX, VU, shows), working with raw protocol messages, or updating the library.
+---
+
+# Working with the mixer
+
+Library docs: https://fmalcher.github.io/soundcraft-ui/. The exact API of the installed version is in
+`node_modules/soundcraft-ui-connection/**/*.d.ts`. Check there before you write raw messages.
+
+## API
+
+Methods count from 1, IDs in clui and in the protocol from 0.
+
+| Access | Meaning |
+| --- | --- |
+| `mixer.master` | Master bus: fader, pan, dim. It has no mute |
+| `mixer.master.input(n)`, `.line .player .fx .sub .aux .vca` | Channel on the master bus |
+| `mixer.aux(b).input(n)`, `mixer.fx(b).input(n)` | Send from a channel to AUX or FX bus `b` |
+| `mixer.hw(n)` | Preamp: gain, phantom power |
+| `channel.eq` | `band(1..4)`, `hpf`, `lpf` (inputs only), `bypass$` |
+
+- `xyz$` observables emit the current value on subscription, once the mixer has sent it.
+- Faders, gain and pan are linear from 0 to 1. Most have a `DB` variant.
+- On/off values are booleans.
+- Objects are cached by the library, so calling `mixer.master.input(1)` on every render is fine.
+- Writes go to stereo-linked channels too. Do not add that in clui.
+
+## Pitfalls
+
+- `channel.eq` throws for AUX and VCA channels, and the master has none. Use `getEqById()`.
+- `eq.lpf` throws for everything except inputs.
+- `frequency$` and `q$` are in Hz and Q. Knob positions need `frequencyToFaderValue()` / `qToFaderValue()`.
+- Call `connect()` once. Reconnecting is done by the library.
+- `status$` does not replay: subscribe before `connect()`.
+
+## Values the library does not support
+
+All state is a flat list of paths, e.g. `i.0.eq.b1.freq`. Search `tools/mock-mixer/state-ui24r.json`
+for the path, then:
+
+```ts
+mixer.store.state$.pipe(map(state => state['i.0.gate.thresh']), distinctUntilChanged()) // read
+mixer.conn.setd('i.0.gate.thresh', 0.5)   // numbers: SETD^path^value
+mixer.conn.sets('i.0.name', 'Kick')       // strings: SETS^path^value
+```
+
+Raw writes are not applied to stereo-linked channels. If the function is generally useful, propose it to
+https://github.com/fmalcher/soundcraft-ui instead of maintaining a fork.
+
+## Updating the library
+
+Read the breaking changes in its CHANGELOG first, then run typecheck, tests and the `run-clui` check.

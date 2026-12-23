@@ -1,2 +1,22 @@
 # clui
-The idea on an Yamaha CL1 like UI for Soundcrafts Ui24R
+
+The idea of a Yamaha CL1 like UI for Soundcraft's Ui24R.
+
+## Getting started
+
+Requires Node.js 22.12 and pnpm 12 or newer.
+
+```bash
+pnpm install
+pnpm start         # http://localhost:3000
+```
+
+The mixer address is set in `.env`. To use another one, create `.env.local`:
+
+```
+VITE_MIXER_IP=192.168.1.50
+```
+
+Without a mixer, start the simulated one with `pnpm mock-mixer` and set `VITE_MIXER_IP=localhost:8088`.
+
+Structure, conventions and known gaps are described in [AGENTS.md](AGENTS.md).

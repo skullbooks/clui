@@ -1,48 +1,50 @@
-import { HwChannel, MasterBus, MasterChannel, SoundcraftUI } from "soundcraft-ui-connection";
+import { HwChannel, MasterBus, MasterChannel, SoundcraftUI } from 'soundcraft-ui-connection';
 
-export function getChannelById(channelId: string | undefined, mixer: SoundcraftUI): MasterChannel {
-    const identifier = (channelId) ? channelId.split('.') : [];
-    let channel;
+/** Channel types that have a parametric EQ. `channel.eq` throws on all others. */
+const EQ_CHANNEL_TYPES = ['i', 'l', 'p', 'f', 's'];
 
-    switch (identifier[0]) {
+/**
+ * Get the channel for an ID like `i.0` (first input) or `m` (master fader).
+ * IDs are zero-based like in the mixer protocol, the library counts from 1.
+ * Returns `null` for empty slots and unknown IDs.
+ */
+export function getChannelById(channelId: string | null | undefined, mixer: SoundcraftUI): MasterChannel | MasterBus | null {
+    if (!channelId) return null;
+    const [type, index] = channelId.split('.');
+    const channelNumber = Number(index) + 1;
+
+    switch (type) {
       case 'i':
-        channel = mixer.master.input(Number(identifier[1])+1);
-        break;
+        return mixer.master.input(channelNumber);
       case 'a':
-        channel = mixer.master.aux(Number(identifier[1])+1);
-        break;
+        return mixer.master.aux(channelNumber);
       case 'f':
-        channel = mixer.master.fx(Number(identifier[1])+1);
-        break;
+        return mixer.master.fx(channelNumber);
       case 'l':
-        channel = mixer.master.line(Number(identifier[1])+1);
-        break;
+        return mixer.master.line(channelNumber);
       case 'p':
-        channel = mixer.master.player(Number(identifier[1])+1);
-        break;
+        return mixer.master.player(channelNumber);
       case 's':
-        channel = mixer.master.sub(Number(identifier[1])+1);
-        break;
+        return mixer.master.sub(channelNumber);
       case 'v':
-        channel = mixer.master.vca(Number(identifier[1])+1);
-        break;
-    //   case 'm':
-        // channel = mixer.master;
-        // break;
+        return mixer.master.vca(channelNumber);
+      case 'm':
+        return mixer.master;
       default:
-        channel = mixer.master.input(100);
+        return null;
     }
-    return channel;
 }
 
-export function getHwChannelById(channelId: string | undefined, mixer: SoundcraftUI): HwChannel | null {
-    const identifier = (channelId) ? channelId.split('.') : [];
-    let hwChannel = null;
+/** Get the preamp (gain, phantom power) of an input channel, `null` for all other channels */
+export function getHwChannelById(channelId: string | null | undefined, mixer: SoundcraftUI): HwChannel | null {
+    if (!channelId) return null;
+    const [type, index] = channelId.split('.');
+    return (type === 'i') ? mixer.hw(Number(index) + 1) : null;
+}
 
-    switch (identifier[0]) {
-      case 'i':
-        hwChannel = mixer.hw(Number(identifier[1])+1);
-        break;
-    }
-    return hwChannel;
+/** Get the parametric EQ of a channel, `null` if the channel has none */
+export function getEqById(channelId: string | null | undefined, mixer: SoundcraftUI) {
+    const channel = getChannelById(channelId, mixer);
+    if (!channelId || !channel || !('eq' in channel)) return null;
+    return EQ_CHANNEL_TYPES.includes(channelId.split('.')[0]) ? channel.eq : null;
 }

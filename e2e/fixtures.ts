@@ -1,5 +1,5 @@
 import { test as base, expect, Locator } from '@playwright/test';
-import { MOCK_PORT } from '../playwright.config';
+import { APP_URL, MOCK_PORT } from '../playwright.config';
 import { startMockMixer } from '../tools/mock-mixer/server.mjs';
 
 interface Point { x: number; y: number }
@@ -15,6 +15,7 @@ interface Touch {
 }
 
 interface Fixtures {
+  mixerPort: number;
   /** Mock mixer with a fresh state: check `messages` and `state`, or change values with `set()` */
   mixer: Awaited<ReturnType<typeof startMockMixer>>;
   touch: Touch;
@@ -23,8 +24,16 @@ interface Fixtures {
 export const test = base.extend<Fixtures>({
   // Playwright requires the empty pattern
   // eslint-disable-next-line no-empty-pattern
-  mixer: [async ({}, provide) => {
-    const mixer = await startMockMixer(MOCK_PORT);
+  mixerPort: async ({}, provide, { parallelIndex }) => provide(MOCK_PORT + parallelIndex),
+
+  // the app connects to the address that is stored in the browser
+  storageState: async ({ mixerPort }, provide) => provide({
+    cookies: [],
+    origins: [{ origin: APP_URL, localStorage: [{ name: 'clui.mixerAddress', value: `localhost:${mixerPort}` }] }],
+  }),
+
+  mixer: [async ({ mixerPort }, provide) => {
+    const mixer = await startMockMixer(mixerPort);
     await provide(mixer);
     await mixer.stop();
   }, { auto: true }],

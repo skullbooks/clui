@@ -1,37 +1,66 @@
 import { useState } from 'react';
 import { SoundcraftUI } from 'soundcraft-ui-connection';
+import Button from '../components/button';
 import ButtonGroup from '../components/buttonGroup';
-import { AppState, FaderBankKnobMode, FaderBlockType, UserUiConfig } from '../interfaces/states';
+import { useLayout } from '../hooks/useLayout';
+import { useParam } from '../hooks/useParam';
+import { AppState, Bank, FaderBankKnobMode, FaderBlockType } from '../interfaces/states';
 import { getChannelById } from '../utils/channelFinder';
+import { formatChannelId } from '../utils/channels';
+import { saveLayout, withBank } from '../utils/layoutStore';
 import MixChannel from './mixChannel';
+import { BankNameDialog, ChannelPicker } from './pickers';
 
 const knobModes = [
   { key: FaderBankKnobMode.gain, text: 'Gain' },
   { key: FaderBankKnobMode.pan, text: 'Pan' },
 ];
 
-function FaderBlock({channelCount, mixer, appState, userFaderBlockConfig, bankCount, type}:{
+/** Strip in the setup mode: the whole strip is a button that opens the channel list */
+function SetupStrip({ mixer, number, channelId, onChange }: {
+  mixer: SoundcraftUI, number: number, channelId: string | null, onChange: (channelId: string | null) => void
+}) {
+  const [isPicking, setIsPicking] = useState(false);
+  const [name] = useParam(mixer, `${channelId}.name`, '');
+  return (
+    <div className='channel-strip'>
+      <Button className='setup-strip' label={`Set up fader ${number}`} onPress={() => setIsPicking(true)}>
+        <span>{channelId ? formatChannelId(channelId) : 'Empty'}</span>
+        <small>{name}</small>
+      </Button>
+      {isPicking && <ChannelPicker mixer={mixer} title={`Fader ${number}`} value={channelId} onClose={() => setIsPicking(false)}
+        onPick={next => { onChange(next); setIsPicking(false); }} />}
+    </div>
+  );
+}
+
+function FaderBlock({identifier, channelCount, mixer, appState, type}:{
+  identifier: string,
   channelCount: number,
-  bankCount: number,
-  userFaderBlockConfig: UserUiConfig['faderBlocks'][string],
   type: FaderBlockType,
   mixer: SoundcraftUI,
   appState: AppState
 }) {
-  const { bankKnobMode, changeBankKnobMode } = appState;
+  const { bankKnobMode, changeBankKnobMode, mode } = appState;
 
-  const [activeBank, setActiveBank] = useState('1');
+  const layout = useLayout();
+  const banks = layout.banks[identifier];
+  const [activeBank, setActiveBank] = useState('0');
+  const [isRenaming, setIsRenaming] = useState(false);
+  const bankIndex = Number(activeBank);
+  const { channels, name } = banks[bankIndex];
 
-  const bankItems = Array.from({ length: bankCount }, (_, i) => ({
-    key: `${i + 1}`,
-    text: `${i + 1}`,
-    label: `Bank ${i + 1}`,
-  }));
-
-  const channelIds = userFaderBlockConfig.banks[Number(activeBank)-1].channels;
+  const changeBank = (change: Partial<Bank>) => saveLayout(withBank(layout, identifier, bankIndex, change));
 
   const strips = Array.from({ length: channelCount }, (_, i) => {
-    const channelId = channelIds[i];
+    if (mode.type === 'edit') {
+      return <SetupStrip key={`${i}-${channels[i]}`} mixer={mixer} number={i + 1} channelId={channels[i]}
+        onChange={next => changeBank({ channels: channels.map((id, slot) => slot === i ? next : id) })} />;
+    }
+
+    // with sends on the faders, the master fader controls the output of this mix
+    const isMixMaster = type === FaderBlockType.master && channels[i] === 'm' && mode.type === 'sends' && mode.mix !== null;
+    const channelId = isMixMaster ? mode.mix : channels[i];
     const channel = getChannelById(channelId, mixer);
     // empty slot: keep the space, but don't show controls
     if (!channelId || !channel) return <div key={`${i}-empty`} className='channel-strip' />;
@@ -42,17 +71,20 @@ function FaderBlock({channelCount, mixer, appState, userFaderBlockConfig, bankCo
       channelId={channelId}
       channel={channel}
       appState={appState}
+      isMixMaster={isMixMaster}
     />;
   });
 
   return (
     <>
       <div className='fader-block' style={{ flexGrow: channelCount }}>{strips}</div>
-      { userFaderBlockConfig.banks.length > 1 &&
+      { banks.length > 1 &&
       <aside className='sidebar'>
         {(type === FaderBlockType.primary) && <ButtonGroup title='Option' items={knobModes} value={bankKnobMode} onPress={changeBankKnobMode} />}
         <div className='sidebar-space' />
-        <ButtonGroup title='Bank' items={bankItems} value={activeBank} onPress={setActiveBank} />
+        {mode.type === 'edit' && <Button onPress={() => setIsRenaming(true)}>Rename</Button>}
+        <ButtonGroup title='Bank' items={banks.map((bank, i) => ({ key: `${i}`, text: bank.name, label: `Bank ${i + 1}` }))} value={activeBank} onPress={setActiveBank} />
+        {isRenaming && <BankNameDialog name={name} onClose={() => setIsRenaming(false)} onSave={next => { changeBank({ name: next }); setIsRenaming(false); }} />}
       </aside>
       }
     </>

@@ -5,10 +5,10 @@ const HOLD_MS = 800;
 /**
  * Console button with LED.
  *
- * It reacts when the finger is lifted inside of the button. This does not use `onClick`,
+ * It reacts when the finger is lifted inside of the button, or at once with `immediate`. This does not use `onClick`,
  * because browsers send no click for a tap while another finger is on the screen, e.g. on a fader.
  */
-function Button({ children, onPress, lit, color = 'white', blink, disabled, label, hold, className = '' }: {
+function Button({ children, onPress, lit, color = 'white', blink, disabled, label, hold, immediate, className = '' }: {
   children: ReactNode,
   onPress: () => void,
   /** LED state, leave it out for buttons without a state */
@@ -20,6 +20,8 @@ function Button({ children, onPress, lit, color = 'white', blink, disabled, labe
   label?: string,
   /** must be held for a moment, for functions that can do harm */
   hold?: boolean,
+  /** reacts when the finger touches it, for functions where the time matters */
+  immediate?: boolean,
   className?: string
 }) {
   const pressedBy = useRef<number | null>(null);
@@ -29,6 +31,10 @@ function Button({ children, onPress, lit, color = 'white', blink, disabled, labe
 
   const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return;
+    if (immediate) {
+      onPress();
+      return;
+    }
     pressedBy.current = e.pointerId;
     if (!hold) return;
     setIsHolding(true);

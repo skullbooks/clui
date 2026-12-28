@@ -6,6 +6,7 @@ const allowed = (message: string, show = 'CLUI') => checkMessage(message, show) 
 describe('guard for the real mixer', () => {
   test('allows mix changes only while the test show is loaded', () => {
     expect(allowed('SETD^i.0.mix^0.5')).toBe(true);
+    expect(allowed('SETD^var.unsaved.mutegroups^1')).toBe(true);
     expect(allowed('SETD^i.0.mix^0.5', 'Shows')).toBe(false);
     expect(checkMessage('SETD^i.0.mix^0.5', undefined)).not.toBeNull();
     expect(allowed('SHOWLIST', 'Shows')).toBe(true);

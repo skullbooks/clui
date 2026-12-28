@@ -44,14 +44,21 @@ The development plan with rules, milestones and decisions is `docs/PLAN.md`. Wor
 ```
 src/index.tsx               creates the one SoundcraftUI instance
 src/App.tsx                 connects, holds the UI state, switches between the two views
-src/statics/config.ts       layout: mixerUiConfig (blocks, sizes), userUiConfig (channels per bank)
-src/interfaces/states.ts    types for the config and the shared AppState
+src/statics/config.ts       fader blocks, and the default layout (banks and user keys)
+src/interfaces/states.ts    types for the layout, the modes and the shared AppState
 src/utils/channelFinder.ts  channel ID -> library object (channel, preamp, EQ)
 src/hooks/useObservable.ts  mixer value (RxJS) -> React state
 src/ui/faderBlock.tsx       group of channel strips with a bank switch
 src/ui/mixChannel.tsx       one channel strip: gain/pan knob, SEL, name, ON, fader
 src/ui/channel/             channel view: channelView.tsx places one panel per section
-src/hooks/useLinkedSelection.ts  selected channel, shared between linked windows
+src/hooks/useLinkedState.ts selected channel and mode, shared between linked windows
+src/utils/layoutStore.ts    layout of the user in localStorage, `useLayout()` in components
+src/ui/modeBar.tsx          bar on top while a mode is active: sends on fader, assign, setup
+src/ui/pickers.tsx          dialogs of the setup: channel of a fader, function of a user key, bank name
+src/ui/channelFader.tsx     ON, level and fader, of a channel or of a send
+src/utils/sends.ts          paths and mute rules for sends on fader
+src/utils/groups.ts         members of DCAs and mute groups
+src/utils/tapTempo.ts       tap tempo with the limits of the Soundcraft app
 src/hooks/useDrag.ts        relative multi-touch dragging
 src/hooks/useMixerState.ts  values and actions that depend on several mixer values
 src/hooks/useConnection.ts  connecting, online or lost
@@ -59,7 +66,7 @@ src/utils/muteState.ts      rules for mute, mute groups and VCAs, measured with 
 src/utils/meters.ts         level, gain reduction and gate from the VU2 messages
 src/utils/watchdogWebSocket.ts  notices a dead connection after 3 seconds
 src/ui/vuMeter.tsx          meter of a strip, writes to the DOM without React
-src/ui/userKey.tsx          user key, switches a mute group
+src/ui/userKey.tsx          user key: mute group, tap tempo, sends on fader or snapshot
 src/ui/connectionOverlay.tsx    locks the controls without connection, sets the mixer address
 src/ui/gainKnob.tsx         gain of the patched preamp, used in both views
 src/hooks/useParam.ts       read and write any mixer value by its path, also on linked channels
@@ -91,12 +98,16 @@ Channel IDs are the zero-based ones of the mixer protocol: `i.0` input 1, `l` li
 - SEL selects the channel in all linked windows, but never switches the view of a window.
 - ON button: red when the channel is muted, blinking red when it is only muted by a mute group or VCA. Pressing it then
   opens the channel (`forceunmute`), like the Soundcraft app.
-- Planned: "sends on fader" to control the AUX mixes with the main faders.
+- Sends on fader: "Sends" key and SEL on an AUX or FX, or a user key for one mix. The strips are coloured, and the master
+  fader controls the output of the mix. Strips without a send to it keep their normal function.
+- Assign mode: SEL adds or removes channels of a DCA or mute group. Everything else keeps working.
+- User keys that load a snapshot must be held, and only work while the show of the snapshot is loaded.
 
 ## Linked windows
 
 The "2nd" button opens the channel view in a second window. Windows with the same `link` ID in the URL share
-the selected channel by `BroadcastChannel`, so this works within one browser, not between devices.
+the selected channel and the mode by `BroadcastChannel`, so this works within one browser, not between devices. The layout is in `localStorage`
+and is the same in all windows of the browser. The active bank is separate per window.
 
 ## Constraints
 
@@ -116,8 +127,9 @@ the selected channel by `BroadcastChannel`, so this works within one browser, no
 - No de-esser, and no pan for the sends to a stereo AUX.
 - The scale of the gain reduction meter is not checked with the real mixer yet (`tools/real-mixer/dynamics.mixer.ts`).
 - The EQ curve is calculated with standard formulas and may differ slightly from the mixer.
-- User keys can only switch mute groups, and their assignment is hard-coded.
-- The layout in `config.ts` is hard-coded. View and bank are separate per window.
+- Changed mute group assignments are lost when the mixer loads another show, until the show is saved
+  (`var.unsaved.mutegroups` is 1). The app cannot save shows yet.
+- The number of faders, banks and user keys is fixed in `config.ts`.
 
 ## Skills
 

@@ -36,8 +36,15 @@ body {
 
 .app {
   display: flex;
+  flex-direction: column;
   height: 100vh;
   height: 100dvh;
+}
+
+.app-content {
+  display: flex;
+  flex: 1;
+  min-height: 0;
 }
 
 .fader-block {
@@ -141,6 +148,26 @@ body {
   display: grid;
   grid-template-columns: repeat(6, 80px);
   gap: 8px;
+}
+
+.button-grid.wide {
+  grid-template-columns: repeat(12, 84px);
+}
+
+.picker {
+  max-height: 80vh;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+/* a long list can be scrolled on the buttons, too */
+.picker .button {
+  touch-action: pan-y;
+}
+
+.picker-title {
+  margin: 14px 0 6px;
+  color: var(--text-dim);
 }
 
 .swatch {
@@ -263,20 +290,24 @@ body {
   margin-top: 4px;
 }
 
-.group-button {
-  width: 62px;
+.named-button {
+  min-width: 0;
   overflow: hidden;
 }
 
-.group-button span,
-.group-button small {
+.group-row .button {
+  width: 62px;
+}
+
+.named-button span,
+.named-button small {
   display: block;
   overflow: hidden;
   font-size: 11px;
   text-overflow: ellipsis;
 }
 
-.group-button span {
+.group-row .named-button span {
   font-size: 14px;
 }
 
@@ -399,6 +430,89 @@ body {
   color: var(--text-dim);
 }
 
+/* sends on fader: these strips must look different at the first glance */
+.channel-strip.on-mix { --mix: var(--led-blue); background: color-mix(in srgb, var(--mix) 13%, var(--background)); }
+.channel-strip.on-mix.fx { --mix: var(--led-green); }
+
+.on-mix .fader-cap {
+  background: linear-gradient(color-mix(in srgb, var(--mix) 60%, #000), color-mix(in srgb, var(--mix) 40%, #000) 46%, #fff 46%, #fff 54%, color-mix(in srgb, var(--mix) 40%, #000) 54%, #24272c);
+}
+
+.on-mix .fader-level {
+  background: var(--mix);
+}
+
+/* ---------- modes ---------- */
+
+.mode-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-bottom: 3px solid var(--led-yellow);
+  background: var(--surface);
+}
+
+.mode-title {
+  flex: 0 0 210px;
+}
+
+.mode-bar.edit .mode-title {
+  flex: 1;
+}
+
+.mode-title small {
+  display: block;
+  color: var(--text-dim);
+}
+
+.mode-items {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mode-bar.edit .mode-items {
+  display: none;
+}
+
+.mode-items .button {
+  flex: 1 1 0;
+}
+
+.mode-bar > .button {
+  flex: 0 0 100px;
+}
+
+.channel-strip .setup-strip {
+  flex: 1;
+  overflow: hidden;
+  border-style: dashed;
+  border-color: var(--led-yellow);
+}
+
+.setup-strip small {
+  display: block;
+  margin-top: 6px;
+}
+
+.setup-key {
+  position: relative;
+  display: grid;
+}
+
+.setup-key > div {
+  display: grid;
+}
+
+.setup-key > .button {
+  position: absolute;
+  inset: 0;
+  border: 1px dashed var(--led-yellow);
+  background: none;
+}
+
 /* ---------- button ---------- */
 
 .button {
@@ -460,6 +574,27 @@ body {
   overflow: hidden;
   font-size: 12px;
   text-overflow: ellipsis;
+}
+
+.user-key small {
+  display: block;
+  font-size: 10px;
+  font-weight: normal;
+}
+
+.tempo-led {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--led-yellow);
+  animation: tempo 1s linear infinite;
+}
+
+@keyframes tempo {
+  0%, 15% { opacity: 1; }
+  30%, 100% { opacity: .15; }
 }
 
 .button-group {

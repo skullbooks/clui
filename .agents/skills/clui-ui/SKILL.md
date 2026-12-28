@@ -7,9 +7,18 @@ description: Change the clui user interface. Use when editing the fader layout o
 
 ## Layout and banks
 
-Edit `src/statics/config.ts`. `mixerUiConfig.faderBlocks` defines the blocks from left to right,
-`userUiConfig.faderBlocks[identifier].banks` the channels in each bank. `bankCount` must not be larger
-than the number of banks. Unused slots stay empty. The main sidebar is placed left of a last block of type `master`.
+Users change banks and user keys in the app ("Setup"). `src/statics/config.ts` has the default: `mixerUiConfig.faderBlocks`
+defines the blocks from left to right, `defaultLayout` the banks of each block and the user keys. The main sidebar is
+placed left of a last block of type `master`.
+
+`parseLayout()` in `src/utils/layoutStore.ts` checks everything that comes from `localStorage`, and takes the default for
+what is missing or wrong. Extend it, its test and `UserKeyPicker` when you add a function for user keys (`UserKeyAction`).
+
+## Modes
+
+`appState.mode` changes what faders or SEL buttons do. It is the same in all linked windows. `ModeBar` must show
+every mode. When a control gets another target, give it another `key`: a finger that is still on it would otherwise
+send the old value to the new target.
 
 ## Adding a control
 
@@ -33,7 +42,8 @@ Use the ones in `src/components/`. They know nothing about the mixer and get pla
   (see `src/utils/knobLeds.ts`: gain `center`, frequency `point`, Q `width`, HPF `fill`, LPF `fillFromTop`), `resetValue` for double tap,
   `small` for the channel strip.
 - `Fader`: only the cap can be dragged.
-- `Button`: LED button with `lit`, `color`, `blink`. Uses `onPress`, not `onClick`: browsers send no click while another
+- `Button`: LED button with `lit`, `color`, `blink`. `hold` for functions that can do harm, `immediate` when the time matters.
+  Uses `onPress`, not `onClick`: browsers send no click while another
   finger is on the screen.
 - `ButtonGroup`: column of buttons with a title, for banks, views and modes.
 

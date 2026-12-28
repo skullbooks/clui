@@ -1,0 +1,152 @@
+import { Page } from '@playwright/test';
+import { expect, test } from './fixtures';
+
+const strip = (page: Page, id: string) => page.locator(`[data-channel="${id}"]`);
+const key = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+
+test('scenario: monitor mix with sends on fader', async ({ page, mixer, touch }) => {
+  Object.assign(mixer.state, { 'a.2.name': 'Wedge', 'i.0.mix': 0.6, 'i.0.aux.2.value': 0.3, 'i.0.aux.2.mute': 0, 'i.1.aux.2.value': 0.3, 'a.2.mix': 0.5, 'm.mix': 0.7 });
+  await page.goto('/');
+  await key(page, 'Sends').tap();
+  // nothing changes until a mix is selected
+  await expect(strip(page, 'i.0').getByRole('slider', { name: 'Fader' })).toHaveAttribute('aria-valuenow', '60');
+  await strip(page, 'a.2').getByRole('button', { name: 'SEL' }).tap();
+
+  const sends = ['i.0', 'i.1'].map(id => strip(page, id).getByRole('slider', { name: 'Send' }));
+  await expect(sends[0]).toHaveAttribute('aria-valuenow', '30');
+  await touch.down(...sends);
+  await touch.move({ x: 0, y: -100 }, { x: 0, y: 50 });
+  await touch.up();
+  await expect.poll(() => Number(mixer.state['i.1.aux.2.value'])).toBeLessThan(0.28);
+  expect(Number(mixer.state['i.0.aux.2.value'])).toBeGreaterThan(0.35);
+
+  await strip(page, 'i.0').getByRole('button', { name: 'ON' }).tap();
+  await expect.poll(() => mixer.state['i.0.aux.2.mute']).toBe(1);
+
+  // the output of the mix is on the master fader, and also on its own one
+  await expect(strip(page, 'm')).toHaveCount(0);
+  const master = strip(page, 'a.2').last().getByRole('slider', { name: 'Fader' });
+  await touch.down(master);
+  await touch.move({ x: 0, y: -60 });
+  await touch.up();
+  await expect.poll(() => Number(mixer.state['a.2.mix'])).toBeGreaterThan(0.52);
+
+  // the main mix did not change
+  await key(page, 'Done').tap();
+  await expect(strip(page, 'm')).toHaveCount(1);
+  await expect(strip(page, 'i.0').getByRole('slider', { name: 'Fader' })).toHaveAttribute('aria-valuenow', '60');
+  expect([mixer.state['i.0.mix'], mixer.state['m.mix']]).toEqual([0.6, 0.7]);
+  expect(mixer.state['i.0.mute']).toBe(0);
+});
+
+test('a held fader does not change the send when the mode changes', async ({ page, mixer, touch }) => {
+  Object.assign(mixer.state, { 'i.0.mix': 0.8, 'i.0.fx.0.value': 0.1 });
+  await page.goto('/');
+  await key(page, 'Sends').tap();
+  await touch.down(strip(page, 'i.0').getByRole('slider', { name: 'Fader' }));
+  // `touch` can only lift all fingers together
+  await key(page, 'FX 1').dispatchEvent('click', { detail: 0 });
+  await expect(strip(page, 'i.0').getByRole('slider', { name: 'Send' })).toBeVisible();
+  await touch.move({ x: 0, y: 50 });
+  await touch.up();
+  expect(mixer.state['i.0.fx.0.value']).toBe(0.1);
+});
+
+test('scenario: edit DCAs during the mix', async ({ page, mixer, touch }) => {
+  Object.assign(mixer.state, { 'v.1.name': 'Drums', 'i.0.vca': -1, 'i.1.vca': 1, 'i.2.vca': 3, 'i.7.mix': 0.5 });
+  await page.goto('/');
+  await key(page, 'Assign').tap();
+  await page.getByRole('button', { name: 'DCA 2' }).tap();
+  const sel = (id: string) => strip(page, id).getByRole('button', { name: 'SEL' });
+  await expect(sel('i.1')).toHaveClass(/lit/);
+  await expect(sel('i.2')).not.toHaveClass(/lit/);
+  for (const id of ['i.0', 'i.1', 'i.2']) await sel(id).tap();
+  await expect.poll(() => [0, 1, 2].map(i => mixer.state[`i.${i}.vca`])).toEqual([1, -1, 1]);
+  await expect(strip(page, 'm').getByRole('button', { name: 'SEL' })).toBeDisabled();
+
+  // the faders still work
+  await touch.down(strip(page, 'i.7').getByRole('slider', { name: 'Fader' }));
+  await touch.move({ x: 0, y: 60 });
+  await touch.up();
+  await expect.poll(() => Number(mixer.state['i.7.mix'])).toBeLessThan(0.5);
+});
+
+test('scenario: edit a mute group and mute it', async ({ page, mixer }) => {
+  Object.assign(mixer.state, { mgmask: 0, 'i.0.mgmask': 1, 'i.4.mgmask': 0, 'mg.2.name': 'Choir' });
+  await page.goto('/');
+  await key(page, 'Assign').tap();
+  await page.getByRole('region', { name: 'Assign' }).getByRole('button', { name: 'Choir' }).tap();
+  for (const id of ['i.0', 'i.4']) await strip(page, id).getByRole('button', { name: 'SEL' }).tap();
+  await expect.poll(() => [mixer.state['i.0.mgmask'], mixer.state['i.4.mgmask']]).toEqual([5, 4]);
+  expect(mixer.state['var.unsaved.mutegroups']).toBe(1);
+
+  await page.getByRole('button', { name: 'Mute group Choir' }).tap();
+  for (const id of ['i.0', 'i.4']) await expect(strip(page, id).getByRole('button', { name: 'ON' })).toHaveClass(/blink/);
+  await expect(strip(page, 'i.1').getByRole('button', { name: 'ON' })).not.toHaveClass(/lit/);
+});
+
+test('layers: put a channel on a fader and name the bank, also in the other window', async ({ page, context }) => {
+  await page.goto('/');
+  const second = await context.newPage();
+  await second.goto('/');
+  await expect(strip(second, 'i.0')).toBeVisible();
+
+  await key(page, 'Setup').tap();
+  await page.getByRole('button', { name: 'Set up fader 1', exact: true }).first().tap();
+  await page.getByRole('dialog').getByRole('button', { name: 'DCA 3' }).tap();
+  await page.getByRole('button', { name: 'Set up fader 2', exact: true }).first().tap();
+  await page.getByRole('dialog').getByRole('button', { name: 'Empty' }).tap();
+  await page.getByRole('button', { name: 'Rename' }).first().tap();
+  await page.getByRole('textbox', { name: 'Bank name' }).fill('Band');
+  await page.getByRole('button', { name: 'Save' }).tap();
+  await key(page, 'Done').tap();
+
+  for (const window of [page, second]) {
+    await expect(strip(window, 'v.2')).toBeVisible();
+    await expect(strip(window, 'i.0')).toHaveCount(0);
+    await expect(strip(window, 'i.1')).toHaveCount(0);
+    await expect(window.getByRole('button', { name: 'Bank 1' }).first()).toHaveText('Band');
+  }
+  await page.reload();
+  await expect(strip(page, 'v.2')).toBeVisible();
+});
+
+test('user keys: tap tempo, sends and snapshot', async ({ page, mixer }) => {
+  await page.goto('/');
+  await key(page, 'Setup').tap();
+  const setUp = async (number: number, name: string) => {
+    await page.getByRole('button', { name: `Set up key ${number}` }).tap();
+    await page.getByRole('dialog').getByRole('button', { name, exact: true }).tap();
+  };
+  await setUp(1, 'Tap all delays');
+  await setUp(2, 'AUX 4');
+  await setUp(3, 'Base');
+  expect(mixer.state.mgmask).toBe(0);
+  await key(page, 'Done').tap();
+
+  // f.2 is the only delay
+  const tap = page.getByRole('button', { name: 'Tap tempo all delays' });
+  const times: number[] = [];
+  for (let i = 0; i < 5; i++) {
+    await page.waitForTimeout(250);
+    await tap.tap();
+    times.push(performance.now());
+  }
+  const expected = 60_000 * 4 / (times[4] - times[0]);
+  await expect.poll(() => Math.abs(Number(mixer.state['f.2.bpm']) / expected - 1)).toBeLessThan(0.1);
+  expect(mixer.state['f.2.bpm']).not.toBe(120);
+  expect(mixer.state['f.0.bpm']).toBe(120);
+
+  const sends = page.getByRole('button', { name: 'Sends on fader AUX 4' });
+  await sends.tap();
+  await expect(strip(page, 'i.0').getByRole('slider', { name: 'Send' })).toBeVisible();
+  await sends.tap();
+  await expect(strip(page, 'i.0').getByRole('slider', { name: 'Fader' })).toBeVisible();
+
+  // a short tap must not load anything
+  const snapshot = page.getByRole('button', { name: 'Load snapshot Base, hold' });
+  await snapshot.tap();
+  expect(mixer.messages.filter(message => message.startsWith('LOADSNAPSHOT'))).toEqual([]);
+  await snapshot.click({ delay: 1000 });
+  await expect.poll(() => mixer.messages.filter(message => message.startsWith('LOADSNAPSHOT'))).toHaveLength(1);
+});

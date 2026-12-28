@@ -65,10 +65,10 @@ Check: select in one window, edit in the other, and move another fader meanwhile
 
 ### 3. Layers, sends on fader, groups and keys
 
-- [ ] Layers: assign any channel to any fader on the screen, name the banks. Same layers in all windows
-- [ ] Sends on fader for AUX and FX, clearly visible while active
-- [ ] Mute groups and VCAs: mute, and an assign mode where members are picked with the SEL buttons
-- [ ] User keys: free assignment of mute groups, MUTE ALL, MUTE FX, tap tempo, sends on fader, snapshot load
+- [x] Layers: assign any channel to any fader on the screen, name the banks. Same layers in all windows
+- [x] Sends on fader for AUX and FX, clearly visible while active
+- [x] Mute groups and VCAs: mute, and an assign mode where members are picked with the SEL buttons
+- [x] User keys: free assignment of mute groups, MUTE ALL, MUTE FX, tap tempo, sends on fader, snapshot load
 
 Check: monitor mix with sends on fader, edit VCA and mute groups during a mix.
 
@@ -123,3 +123,5 @@ Used unless the owner says otherwise:
 - 2026-12-28: The 8 user keys switch the 6 mute groups, MUTE FX and MUTE ALL until they can be assigned (milestone 3).
 - 2026-12-28: The spectrum (RTA) is switched on by hand, because it changes for all clients. Then it follows the selection.
 - 2026-12-28: 48V must be held for a moment. Double tap on a knob or a band of the graphic EQ sets it to its neutral value.
+- 2026-12-28: Setup of faders, user keys and bank names is done on the screen ("Setup"), and stored in the browser.
+- 2026-12-28: A drag ends when the fader gets another function, so that no send jumps to the level of the channel.

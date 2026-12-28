@@ -13,7 +13,7 @@ const READ_COMMANDS = [
 ];
 
 /** Not part of a snapshot, so loading one would not restore them */
-const BLOCKED_PATHS = [/^settings\./, /^var\.(?!rta$|currentSnapshot$|currentCue$)/, /^(firmware|model|type|flavour|schema)/, /^casc/];
+const BLOCKED_PATHS = [/^settings\./, /^var\.(?!rta$|currentSnapshot$|currentCue$|unsaved\.mutegroups$)/, /^(firmware|model|type|flavour|schema)/, /^casc/];
 
 /**
  * @param {string} message without the `3:::` prefix

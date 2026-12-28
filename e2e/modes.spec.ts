@@ -9,12 +9,16 @@ test('scenario: monitor mix with sends on fader', async ({ page, mixer, touch })
   await page.goto('/');
   const top = async () => (await strip(page, 'i.0').getByRole('button', { name: 'SEL' }).boundingBox())?.y;
   const before = await top();
-  // only possible with a selected mix
-  await expect(key(page, 'Sends on fader')).toBeDisabled();
+  const fader = strip(page, 'i.0').getByRole('slider', { name: 'Fader' });
+  // can always be switched on, but the faders keep their function until a mix is selected
   await strip(page, 'i.0').getByRole('button', { name: 'SEL' }).tap();
-  await expect(key(page, 'Sends on fader')).toBeDisabled();
+  await key(page, 'Sends on fader').tap();
+  await expect(key(page, 'Sends on fader')).toHaveClass(/lit/);
+  await expect(fader).toHaveAttribute('aria-valuenow', '60');
+  // a selected mix alone changes nothing either
+  await key(page, 'Sends on fader').tap();
   await strip(page, 'a.2').getByRole('button', { name: 'SEL' }).tap();
-  await expect(strip(page, 'i.0').getByRole('slider', { name: 'Fader' })).toHaveAttribute('aria-valuenow', '60');
+  await expect(fader).toHaveAttribute('aria-valuenow', '60');
   await key(page, 'Sends on fader').tap();
 
   const sends = ['i.0', 'i.1'].map(id => strip(page, id).getByRole('slider', { name: 'Send' }));
@@ -37,12 +41,36 @@ test('scenario: monitor mix with sends on fader', async ({ page, mixer, touch })
   await touch.up();
   await expect.poll(() => Number(mixer.state['a.2.mix'])).toBeGreaterThan(0.52);
 
-  // selecting a channel ends it, and the main mix did not change
+  // with a selected channel the main mix is back and did not change, the key stays on for the next mix
   await strip(page, 'i.0').getByRole('button', { name: 'SEL' }).tap();
+  await expect(key(page, 'Sends on fader')).toHaveClass(/lit/);
   await expect(strip(page, 'm')).toHaveCount(1);
   await expect(strip(page, 'i.0').getByRole('slider', { name: 'Fader' })).toHaveAttribute('aria-valuenow', '60');
   expect([mixer.state['i.0.mix'], mixer.state['m.mix']]).toEqual([0.6, 0.7]);
   expect(mixer.state['i.0.mute']).toBe(0);
+});
+
+test('sends on fader with a sub group or DCA shows its members', async ({ page, mixer, touch }) => {
+  Object.assign(mixer.state, { 'i.0.subgroup': 1, 'i.1.subgroup': -1, 'i.1.vca': 0, 'i.0.vca': -1, 'i.0.mix': 0.5 });
+  await page.goto('/');
+  await key(page, 'Sends on fader').tap();
+  await page.getByRole('button', { name: 'Bank 3' }).last().tap();
+  await strip(page, 's.1').getByRole('button', { name: 'SEL' }).tap();
+  await expect(strip(page, 'i.0')).toHaveClass(/on-mix/);
+  await expect(strip(page, 'i.1')).toHaveClass(/not-in-mix/);
+  // the output of the group is on the master fader
+  await expect(strip(page, 's.1')).toHaveCount(2);
+
+  // there is no send level, so it is the fader of the channel
+  await touch.down(strip(page, 'i.0').getByRole('slider', { name: 'Fader' }));
+  await touch.move({ x: 0, y: 60 });
+  await touch.up();
+  await expect.poll(() => Number(mixer.state['i.0.mix'])).toBeLessThan(0.5);
+
+  await page.getByRole('button', { name: 'Bank 4' }).last().tap();
+  await strip(page, 'v.0').getByRole('button', { name: 'SEL' }).tap();
+  await expect(strip(page, 'i.0')).toHaveClass(/not-in-mix/);
+  await expect(strip(page, 'i.1')).toHaveClass(/on-mix/);
 });
 
 test('a held fader does not change the send when the mode changes', async ({ page, mixer, touch }) => {

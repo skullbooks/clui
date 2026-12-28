@@ -16,8 +16,9 @@ import FaderBlock from './ui/faderBlock';
 import LockOverlay from './ui/lockOverlay';
 import SystemView from './ui/system/systemView';
 import UserKey from './ui/userKey';
-import { ALL_MIXES, formatChannelId } from './utils/channels';
+import { formatChannelId } from './utils/channels';
 import { saveLayout, withUserKey } from './utils/layoutStore';
+import { isMix } from './utils/sends';
 
 declare global {
   /** for debugging in the browser console */
@@ -45,11 +46,11 @@ function App({mixer}: {mixer: SoundcraftUI}) {
 
   const connection = useConnection(mixer);
   const [{ selectedChannel, mode, isLocked }, changeLinkedState] = useLinkedState();
-  const isMixSelected = ALL_MIXES.includes(selectedChannel);
-  const sendsMix = mode.type === 'sends' && isMixSelected ? selectedChannel : null;
+  // "Sends" can always be switched. It has an effect while an AUX, FX, sub group or DCA is selected.
+  const isSendsOn = mode.type === 'sends';
+  const sendsMix = isSendsOn && isMix(selectedChannel) ? selectedChannel : null;
   const setMode = (next: Mode, channelId = selectedChannel) => changeLinkedState({ mode: next, selectedChannel: channelId });
-  // sends on fader only works with a selected AUX or FX
-  const selectChannel = (channelId: string) => setMode(mode.type === 'sends' && !ALL_MIXES.includes(channelId) ? { type: 'normal' } : mode, channelId);
+  const selectChannel = (channelId: string) => setMode(mode, channelId);
   const toggleMode = (type: 'sends' | 'edit') => setMode({ type: mode.type === type ? 'normal' : type });
   const layout = useLayout();
   useFollowingSpectrum(mixer, selectedChannel);
@@ -67,8 +68,9 @@ function App({mixer}: {mixer: SoundcraftUI}) {
       <Button label='Lock all windows' onPress={() => changeLinkedState({ isLocked: true })}>Lock</Button>
       <div className='button-group' role='group' aria-label='Mode'>
         <div className='button-group-title'>Mode</div>
-        <Button label='Sends on fader' className='user-key' lit={sendsMix !== null} color='yellow' disabled={!isMixSelected} onPress={() => toggleMode('sends')}>
-          Sends<small>{isMixSelected ? formatChannelId(selectedChannel) : 'SEL a mix'}</small>
+        <Button label='Sends on fader' className='user-key' lit={isSendsOn} color='yellow' onPress={() => toggleMode('sends')}>
+          Sends
+          {isSendsOn && <small>{sendsMix ? formatChannelId(sendsMix) : 'SEL a mix'}</small>}
         </Button>
         <Button label='Assign groups' onPress={() => setIsAssigning(true)}>Assign</Button>
         <Button lit={mode.type === 'edit'} color='yellow' onPress={() => toggleMode('edit')}>Setup</Button>

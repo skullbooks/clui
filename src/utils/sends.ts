@@ -7,7 +7,23 @@ export function getSendPath(channelId: string, mix: string | null): string | nul
   const [type, bus] = mix.split('.');
   const { auxSends, fxSends } = getChannelFeatures(channelId);
   if (type === 'a') return auxSends ? `${channelId}.aux.${bus}` : null;
-  return fxSends ? `${channelId}.fx.${bus}` : null;
+  if (type === 'f') return fxSends ? `${channelId}.fx.${bus}` : null;
+  return null;
+}
+
+/** Everything that "sends on fader" can show */
+export const isMix = (channelId: string) => /^[afsv]\./.test(channelId);
+
+/**
+ * Sub groups and DCAs have no sends: a channel is a member or not, and its own fader is the level in the group.
+ * @returns null if the mix is no group, or the channel can never be a member
+ */
+export function isInGroupMix(state: MixerState, channelId: string, mix: string | null): boolean | null {
+  const [type, index] = (mix ?? '').split('.');
+  const { subGroup, dca } = getChannelFeatures(channelId);
+  if (type === 's' && subGroup) return state[`${channelId}.subgroup`] === Number(index);
+  if (type === 'v' && dca) return state[`${channelId}.vca`] === Number(index);
+  return null;
 }
 
 /** A muted channel also mutes its sends, if they are post fader or AUX sends are linked to the mute in the settings */

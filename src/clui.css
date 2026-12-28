@@ -437,7 +437,12 @@ body {
 
 /* sends on fader: these strips must look different at the first glance */
 .channel-strip.on-mix { --mix: var(--led-blue); background: color-mix(in srgb, var(--mix) 13%, var(--background)); }
-.channel-strip.on-mix.fx { --mix: var(--led-green); }
+.channel-strip.on-mix.mix-f { --mix: var(--led-green); }
+.channel-strip.on-mix.mix-s { --mix: var(--led-yellow); }
+.channel-strip.on-mix.mix-v { --mix: var(--led-teal); }
+
+/* the channel is not in the selected sub group or DCA */
+.channel-strip.not-in-mix { opacity: .35; }
 
 .on-mix .fader-cap {
   background: linear-gradient(color-mix(in srgb, var(--mix) 60%, #000), color-mix(in srgb, var(--mix) 40%, #000) 46%, #fff 46%, #fff 54%, color-mix(in srgb, var(--mix) 40%, #000) 54%, #24272c);

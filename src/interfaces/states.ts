@@ -47,7 +47,7 @@ export interface Layout {
 /** Changes the function of the faders */
 export type Mode =
     | { type: 'normal' }
-    /** the faders control the sends to the selected AUX or FX */
+    /** the faders control the mix of the selected AUX, FX, sub group or DCA. Without one they keep their function. */
     | { type: 'sends' }
     | { type: 'edit' };
 
@@ -63,7 +63,7 @@ export interface AppState extends Omit<LinkedState, 'isLocked'> {
     selectChannel: (channelId: string) => void,
     /** Change the mode, and the selected channel if it is given */
     setMode: (mode: Mode, channelId?: string) => void,
-    /** AUX or FX like `a.0` whose sends are on the faders */
+    /** AUX, FX, sub group or DCA like `a.0` whose mix is on the faders */
     sendsMix: string | null,
     bankKnobMode: FaderBankKnobMode,
     changeBankKnobMode: (mode: FaderBankKnobMode) => void

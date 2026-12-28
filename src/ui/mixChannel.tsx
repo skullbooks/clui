@@ -1,13 +1,16 @@
+import { useCallback } from 'react';
 import { MasterBus, MasterChannel, SoundcraftUI } from 'soundcraft-ui-connection';
 import Button from '../components/button';
 import Knob from '../components/knob';
+import { useMixerState } from '../hooks/useMixerState';
 import { useObservable } from '../hooks/useObservable';
 import { useParam } from '../hooks/useParam';
 import { AppState, FaderBankKnobMode } from '../interfaces/states';
 import { channelColors } from '../statics/channelColors';
 import { formatChannelId } from '../utils/channels';
 import { formatPan } from '../utils/format';
-import { getSendPath } from '../utils/sends';
+import { MixerState } from '../utils/muteState';
+import { getSendPath, isInGroupMix } from '../utils/sends';
 import ChannelFader, { SendFader } from './channelFader';
 import GainKnob from './gainKnob';
 import VuMeter from './vuMeter';
@@ -31,7 +34,13 @@ function MixChannel({mixer, channelId, channel, appState, isMixMaster}: {
   const [color] = useParam(mixer, `${channelId}.color`, 0);
 
   const sendPath = getSendPath(channelId, sendsMix);
-  const mixClass = (sendPath || isMixMaster) ? `on-mix ${sendsMix?.startsWith('f.') ? 'fx' : 'aux'}` : '';
+  // 'none' if this makes no difference for the channel
+  const membership = useMixerState(mixer, useCallback((state: MixerState) => {
+    const isMember = isInGroupMix(state, channelId, sendsMix);
+    return isMember === null ? 'none' : isMember ? 'member' : 'other';
+  }, [channelId, sendsMix]), 'none');
+  const isOnMix = sendPath || isMixMaster || membership === 'member';
+  const mixClass = isOnMix ? `on-mix mix-${sendsMix?.[0]}` : membership === 'other' ? 'not-in-mix' : '';
 
   const meter = !channelId.startsWith('v.') && <VuMeter mixer={mixer} channelId={channelId} />;
 

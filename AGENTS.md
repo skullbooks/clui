@@ -106,10 +106,12 @@ Channel IDs are the zero-based ones of the mixer protocol: `i.0` input 1, `l` li
 - ON button: red when the channel is muted, blinking red when it is only muted by a mute group or VCA. Pressing it then
   opens the channel (`forceunmute`), like the Soundcraft app.
 - No mode may move or cover the controls, e.g. by an additional line. A finger could be on them.
-- Sends on fader: the "Sends" key only works while an AUX or FX is selected, and SEL on another one changes the mix. SEL
-  on any other channel ends it, so the lit SEL always shows what is on the faders. The strips are coloured, and the
-  master fader controls the output of the mix. Strips without a send to it keep their normal function. A user key can
-  select a mix and start it in one step.
+- Sends on fader: the "Sends" key can always be switched, and SEL always selects the channel for the channel view, too.
+  While both are true, "Sends" is on and an AUX or FX is selected, the faders control the sends to this mix. With any other
+  channel selected they control the main mix, and the key stays on. The strips are coloured, and the master fader controls
+  the output of the mix. Strips without a send to it keep their normal function.
+- The Ui24R has no send level to a sub group or DCA. With one of them selected, "Sends" highlights the members and dims
+  the other channels. The faders stay the channel faders, because they are the level in the group.
 - Colours of the sends in the channel view: AUX pre fader green, AUX post fader yellow, FX blue.
 - Load, replace and delete always ask first. Mute group members are not part of a snapshot, "Save mute groups" saves them.
 - "Assign" opens a dialog: first pick a DCA or mute group, then toggle its channels in a list.

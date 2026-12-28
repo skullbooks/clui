@@ -60,11 +60,11 @@ src/utils/storage.ts        localStorage that components can follow
 src/ui/channel/             channel view: channelView.tsx places one panel per section
 src/hooks/useLinkedState.ts selected channel and mode, shared between linked windows
 src/utils/layoutStore.ts    current layout of the user, `useLayout()` in components
-src/ui/assignDialog.tsx     members of DCAs and mute groups: pick the group, then toggle the channels
+src/ui/assignDialog.tsx     members of DCAs, sub groups and mute groups: pick the group, then toggle the channels
 src/ui/pickers.tsx          dialogs of the setup: channel of a fader, function of a user key, bank name
 src/ui/channelFader.tsx     ON, level and fader, of a channel or of a send
 src/utils/sends.ts          paths and mute rules for sends on fader
-src/utils/groups.ts         members of DCAs and mute groups
+src/utils/groups.ts         members of DCAs, sub groups and mute groups
 src/utils/tapTempo.ts       tap tempo with the limits of the Soundcraft app
 src/hooks/useDrag.ts        relative multi-touch dragging
 src/hooks/useMixerState.ts  values and actions that depend on several mixer values
@@ -114,7 +114,7 @@ Channel IDs are the zero-based ones of the mixer protocol: `i.0` input 1, `l` li
   the other channels. The faders stay the channel faders, because they are the level in the group.
 - Colours of the sends in the channel view: AUX pre fader green, AUX post fader yellow, FX blue.
 - Load, replace and delete always ask first. Mute group members are not part of a snapshot, "Save mute groups" saves them.
-- "Assign" opens a dialog: first pick a DCA or mute group, then toggle its channels in a list.
+- "Assign" opens a dialog: first pick a DCA, sub group or mute group, then toggle its channels in a list.
 - The space beside the faders is for the faders: no additional columns. Mute groups, tap tempo and so on are on the user
   keys, which the user can configure.
 - User keys that load a snapshot must be held, and only work while the show of the snapshot is loaded.

@@ -6,15 +6,18 @@ import { useMixerAction, useMixerState } from '../hooks/useMixerState';
 import { useParam } from '../hooks/useParam';
 import { GROUP_COUNT } from '../statics/channelFeatures';
 import { formatChannelId } from '../utils/channels';
-import { canBeMember, getMemberToggle, Group, isMember } from '../utils/groups';
+import { canBeMember, getMemberToggle, Group, isMember, SINGLE_GROUP_VALUES } from '../utils/groups';
 import { MixerState } from '../utils/muteState';
 import NamedButton from './namedButton';
 import { CHANNEL_GROUPS, getChannelIds, PickerGroup } from './pickers';
 
 const TYPES = [
-  { type: 'dca', title: 'DCA', namePath: 'v' },
-  { type: 'mute', title: 'Mute group', namePath: 'mg' },
+  { type: 'dca', title: 'DCA', namePath: 'v', color: 'teal' },
+  { type: 'sub', title: 'Sub group', namePath: 's', color: 'yellow' },
+  { type: 'mute', title: 'Mute group', namePath: 'mg', color: 'red' },
 ] as const;
+
+const getType = (type: Group['type']) => TYPES.find(entry => entry.type === type)!;
 
 const INDEXES = Array.from({ length: GROUP_COUNT }, (_, i) => i);
 
@@ -23,22 +26,24 @@ function MemberButton({ mixer, channelId, group }: { mixer: SoundcraftUI, channe
   const { type, index } = group;
   const lit = useMixerState(mixer, useCallback((state: MixerState) => isMember(state, channelId, { type, index }), [channelId, type, index]), false);
   const [name] = useParam(mixer, `${channelId}.name`, '');
-  const [dca] = useParam(mixer, `${channelId}.vca`, -1);
+  // in mute groups a channel can be in several ones
+  const single = type === 'mute' ? null : type;
+  const [current] = useParam(mixer, single ? `${channelId}.${SINGLE_GROUP_VALUES[single]}` : '', -1);
   const run = useMixerAction(mixer);
   const text = formatChannelId(channelId);
 
   return (
-    <Button className='named-button' label={text} lit={lit} color={type === 'dca' ? 'teal' : 'red'} onPress={() => run(state => getMemberToggle(state, channelId, group))}>
+    <Button className='named-button' label={text} lit={lit} color={getType(type).color} onPress={() => run(state => getMemberToggle(state, channelId, group))}>
       <span>{text}</span>
       {name && <small>{name}</small>}
-      {/* a channel is in one DCA at most, so adding it here takes it out of the other one */}
-      {type === 'dca' && dca >= 0 && !lit && <small className='other-group'>in DCA {dca + 1}</small>}
+      {/* adding it here takes it out of the other one */}
+      {single && current >= 0 && !lit && <small className='other-group'>in {single.toUpperCase()} {current + 1}</small>}
     </Button>
   );
 }
 
 function MemberList({ mixer, group, onBack, onClose }: { mixer: SoundcraftUI, group: Group, onBack: () => void, onClose: () => void }) {
-  const { title, namePath } = TYPES.find(({ type }) => type === group.type)!;
+  const { title, namePath } = getType(group.type);
   const [name] = useParam(mixer, `${namePath}.${group.index}.name`, '');
   return (
     <Dialog title={`${title} ${group.index + 1}${name && `: ${name}`}`} closeText='Done' onBack={onBack} onClose={onClose}>
@@ -54,7 +59,7 @@ function MemberList({ mixer, group, onBack, onClose }: { mixer: SoundcraftUI, gr
   );
 }
 
-/** Edit the members of DCAs and mute groups: first pick the group, then its channels */
+/** Edit the members of DCAs, sub groups and mute groups: first pick the group, then its channels */
 function AssignDialog({ mixer, onClose }: { mixer: SoundcraftUI, onClose: () => void }) {
   const [group, setGroup] = useState<Group | null>(null);
   if (group) return <MemberList mixer={mixer} group={group} onBack={() => setGroup(null)} onClose={onClose} />;

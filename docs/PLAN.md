@@ -136,4 +136,4 @@ Used unless the owner says otherwise:
 - 2026-12-28: "Lock" covers all linked windows, meters stay visible. It is released by holding a button, without password.
 - 2026-12-28: No extra line or column for modes and groups. "Sends" can always be switched,
   and shows the mix of the selected AUX, FX, sub group or DCA. "Assign" opens
-  a dialog to pick a DCA or mute group, and then its channels. The user keys start with the mute groups and tap tempo.
+  a dialog to pick a DCA, sub group or mute group, and then its channels. The user keys start with the mute groups and tap tempo.

@@ -108,6 +108,21 @@ test('scenario: edit the members of a DCA', async ({ page, mixer }) => {
   await expect(dialog).toHaveCount(0);
 });
 
+test('assign channels to a sub group', async ({ page, mixer }) => {
+  Object.assign(mixer.state, { 's.0.name': 'Brass', 'i.0.subgroup': -1, 'i.1.subgroup': 0, 'i.2.subgroup': 4 });
+  await page.goto('/');
+  await key(page, 'Assign groups').tap();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Sub group 1' }).tap();
+  await expect(page.getByRole('dialog', { name: 'Sub group 1: Brass' })).toBeVisible();
+  const channel = (name: string) => dialog.getByRole('button', { name, exact: true });
+  await expect(channel('CH 2')).toHaveClass(/lit/);
+  await expect(channel('CH 3')).toContainText('in SUB 5');
+  for (const name of ['AUX 1', 'SUB 2', 'DCA 1']) await expect(channel(name)).toHaveCount(0);
+  for (const name of ['CH 1', 'CH 2', 'CH 3']) await channel(name).tap();
+  await expect.poll(() => [0, 1, 2].map(i => mixer.state[`i.${i}.subgroup`])).toEqual([0, -1, 0]);
+});
+
 test('scenario: edit a mute group and mute it', async ({ page, mixer }) => {
   Object.assign(mixer.state, { mgmask: 0, 'i.0.mgmask': 1, 'i.4.mgmask': 0, 'mg.2.name': 'Choir' });
   await page.goto('/');

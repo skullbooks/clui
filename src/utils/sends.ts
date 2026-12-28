@@ -1,4 +1,5 @@
 import { getChannelFeatures } from '../statics/channelFeatures';
+import { canBeMember, Group, isMember } from './groups';
 import { getMuteState, MixerState, MuteState } from './muteState';
 
 /** Path of the send from a channel to a mix like `a.2` or `f.0`, `null` if there is none */
@@ -20,10 +21,9 @@ export const isMix = (channelId: string) => /^[afsv]\./.test(channelId);
  */
 export function isInGroupMix(state: MixerState, channelId: string, mix: string | null): boolean | null {
   const [type, index] = (mix ?? '').split('.');
-  const { subGroup, dca } = getChannelFeatures(channelId);
-  if (type === 's' && subGroup) return state[`${channelId}.subgroup`] === Number(index);
-  if (type === 'v' && dca) return state[`${channelId}.vca`] === Number(index);
-  return null;
+  if (type !== 's' && type !== 'v') return null;
+  const group: Group = { type: type === 's' ? 'sub' : 'dca', index: Number(index) };
+  return canBeMember(channelId, group) ? isMember(state, channelId, group) : null;
 }
 
 /** A muted channel also mutes its sends, if they are post fader or AUX sends are linked to the mute in the settings */

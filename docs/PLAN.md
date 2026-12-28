@@ -43,7 +43,7 @@ Each milestone ends with a version that can be tried out, a short list of what t
 - [x] Mixer address can be set in the app and is stored in the browser (now it is fixed in the build)
 - [x] Clear warning when the connection is lost, controls locked until the mixer state is back
 - [x] Meter with peak, gate and compressor indication on each strip
-- [x] CUE button and channel colour on each strip, as on the CL surface
+- [x] Channel colour on each strip (the CUE button was removed again, see the decisions)
 - [x] Mute logic corrected: channel, mute group, VCA, MUTE ALL, MUTE FX
 
 Check: 8 faders at once, two windows, mute priorities, pulling the network cable.
@@ -114,6 +114,7 @@ Used unless the owner says otherwise:
 - 2026-12-28: Work stops after each milestone for feedback of the owner. No questions in between.
 - 2026-12-28: ON on a channel that is muted by a mute group or VCA opens the channel (`forceunmute`), as in the original app.
 - 2026-12-28: Sends on fader: a mode key plus SEL on the AUX or FX (Yamaha CL), and mixes can also be put on user keys.
-- 2026-12-28: Meters show sources before the fader and mixes after the fader. CUE follows the solo setting of the mixer
-  (one channel at a time, or several). SEL is teal and CUE yellow, close to the colours of the CL surface.
+- 2026-12-28: No CUE buttons, because the headphone outputs of the mixer are not used for soloing.
+- 2026-12-28: Meters show both levels in one bar like the Soundcraft app: grey-blue before the fader, green, yellow and red
+  after it. They are in the upper third of the fader.
 - 2026-12-28: The 8 user keys switch the 6 mute groups, MUTE FX and MUTE ALL until they can be assigned (milestone 3).

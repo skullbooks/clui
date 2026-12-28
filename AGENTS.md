@@ -56,7 +56,7 @@ src/hooks/useLinkedSelection.ts  selected channel, shared between linked windows
 src/hooks/useDrag.ts        relative multi-touch dragging
 src/hooks/useMixerState.ts  values and actions that depend on several mixer values
 src/hooks/useConnection.ts  connecting, online or lost
-src/utils/muteState.ts      rules for mute, mute groups, VCAs and CUE, measured with the real mixer
+src/utils/muteState.ts      rules for mute, mute groups and VCAs, measured with the real mixer
 src/utils/meters.ts         level, gain reduction and gate from the VU2 messages
 src/utils/watchdogWebSocket.ts  notices a dead connection after 3 seconds
 src/ui/vuMeter.tsx          meter of a strip, writes to the DOM without React

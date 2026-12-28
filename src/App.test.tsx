@@ -122,7 +122,7 @@ test('user keys show and switch the mute groups', async () => {
   expect(screen.getByRole('button', { name: 'Mute group BAND' })).toHaveClass('lit');
 });
 
-test('master strip has no CUE and ON', () => {
+test('master strip has no ON', () => {
   render(<App mixer={mixer} />);
-  for (const name of ['CUE', 'ON']) expect(within(getStrip('m')).getByRole('button', { name })).toBeDisabled();
+  expect(getButton('m', 'ON')).toBeDisabled();
 });

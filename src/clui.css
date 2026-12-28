@@ -284,9 +284,16 @@ body {
 
 .meter {
   display: grid;
-  grid-template: 6px 6px 1fr / 4px 8px;
+  grid-template: 7px 7px 1fr / 5px 13px;
   gap: 3px 2px;
-  margin: 24px 0;
+  height: 100%;
+}
+
+/* in the upper third of the fader, like on a console */
+.fader-row .meter {
+  height: 36%;
+  min-height: 130px;
+  margin-top: 20px;
 }
 
 .meter-peak,
@@ -301,14 +308,27 @@ body {
 
 .meter-level,
 .meter-reduction {
+  position: relative;
   background: #000;
 }
 
-.meter-level div {
-  height: 100%;
-  background: linear-gradient(var(--led-red) 0 5%, var(--led-yellow) 5% 25%, var(--led-green) 25%);
+/* gaps between the LEDs */
+.meter-level::after {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(transparent 0 5px, #000 5px 7px);
+  content: '';
+}
+
+.meter-pre,
+.meter-post {
+  position: absolute;
+  inset: 0;
   clip-path: inset(100% 0 0 0);
 }
+
+.meter-pre { background: #5d7489; }
+.meter-post { background: linear-gradient(var(--led-red) 0 10%, var(--led-yellow) 10% 30%, var(--led-green) 30%); }
 
 .meter-reduction div {
   height: 0;

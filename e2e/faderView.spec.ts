@@ -72,8 +72,8 @@ test('shows level, gain reduction and gate', async ({ page, mixer }) => {
   const meter = page.locator('[data-channel="i.0"]').getByRole('meter');
   await expect(meter).toHaveAttribute('aria-valuenow', '-80');
 
-  mixer.setMeter('i.0', [180, 180, 0, 0, 0, 100]);
-  await expect(meter).toHaveAttribute('aria-valuenow', '-20');
+  mixer.setMeter('i.0', [180, 180, 120, 0, 0, 100]);
+  await expect(meter).toHaveAttribute('aria-valuetext', '-40 dB, before the fader -20 dB');
   await expect(meter).toHaveClass(/gate-closed/);
 
   mixer.setMeter('i.0', [240, 240, 0, 0, 0, 247]);

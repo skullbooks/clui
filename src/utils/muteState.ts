@@ -99,13 +99,3 @@ export function getLinkedChannelIds(state: MixerState, channelId: string): strin
       return [channelId];
   }
 }
-
-/** CUE button. Only one channel at a time, unless the mixer is set to multiple solos. */
-export function getSoloToggle(state: MixerState, channelId: string): Changes {
-  const linked = getLinkedChannelIds(state, channelId);
-  const value = state[`${channelId}.solo`] ? 0 : 1;
-  const others = (value && !state['settings.multiplesolo'])
-    ? Object.keys(state).filter(path => /^[ilpfsav]\.\d+\.solo$/.test(path) && state[path] && !linked.includes(path.slice(0, -5)))
-    : [];
-  return [...others.map((path): Changes[number] => [path, 0]), ...linked.map((id): Changes[number] => [`${id}.solo`, value])];
-}

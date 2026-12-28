@@ -24,29 +24,33 @@ function getMeters$(mixer: SoundcraftUI) {
 }
 
 /**
- * Level, gain reduction and gate of a channel. Sources show the level before the fader, so that you see a
- * signal before you open the channel. Mixes show what goes out.
+ * Level, gain reduction and gate of a channel. The grey bar is the level before the fader, so that you see a signal
+ * before you open the channel. The coloured bar is what passes the fader and the mutes.
  *
  * It writes to the DOM directly, because rendering 18 strips 30 times per second with React is too slow.
  */
 function VuMeter({ mixer, channelId }: { mixer: SoundcraftUI, channelId: string }) {
   const root = useRef<HTMLDivElement>(null);
-  const level = useRef<HTMLDivElement>(null);
+  const pre = useRef<HTMLDivElement>(null);
+  const post = useRef<HTMLDivElement>(null);
   const reduction = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const isSource = /^[ilp]/.test(channelId);
     let peakTimer: ReturnType<typeof setTimeout>;
+    const showLevel = (bar: HTMLDivElement | null, db: number) => {
+      if (bar) bar.style.clipPath = `inset(${(1 - toMeterPosition(db)) * 100}% 0 0 0)`;
+    };
 
     const subscription = getMeters$(mixer).subscribe(meters => {
       const meter = meters[channelId];
-      if (!meter || !root.current || !level.current || !reduction.current) return;
-      const db = isSource ? meter.pre : meter.post;
-      level.current.style.clipPath = `inset(${(1 - toMeterPosition(db)) * 100}% 0 0 0)`;
-      reduction.current.style.height = `${Math.min(1, meter.reduction / REDUCTION_RANGE) * 100}%`;
-      root.current.setAttribute('aria-valuenow', `${Math.round(db)}`);
+      if (!meter || !root.current) return;
+      showLevel(pre.current, meter.pre);
+      showLevel(post.current, meter.post);
+      if (reduction.current) reduction.current.style.height = `${Math.min(1, meter.reduction / REDUCTION_RANGE) * 100}%`;
+      root.current.setAttribute('aria-valuenow', `${Math.round(meter.post)}`);
+      root.current.setAttribute('aria-valuetext', `${Math.round(meter.post)} dB, before the fader ${Math.round(meter.pre)} dB`);
       root.current.classList.toggle('gate-closed', !meter.gateOpen);
-      if (db > -0.5) {
+      if (Math.max(meter.pre, meter.post) > -0.5) {
         root.current.classList.add('peak');
         clearTimeout(peakTimer);
         peakTimer = setTimeout(() => root.current?.classList.remove('peak'), PEAK_HOLD_MS);
@@ -60,7 +64,7 @@ function VuMeter({ mixer, channelId }: { mixer: SoundcraftUI, channelId: string 
       <div className='meter-gate' title='Gate closed' />
       <div className='meter-peak' title='Peak' />
       <div className='meter-reduction'><div ref={reduction} /></div>
-      <div className='meter-level'><div ref={level} /></div>
+      <div className='meter-level'><div className='meter-pre' ref={pre} /><div className='meter-post' ref={post} /></div>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { Changes, getMuteGroupToggle, getMuteState, getMuteToggle, getSoloToggle, isMuteGroupActive, MixerState } from './muteState';
+import { Changes, getMuteGroupToggle, getMuteState, getMuteToggle, isMuteGroupActive, MixerState } from './muteState';
 
 const MUTE_ALL = 1 << 23;
 const MUTE_FX = 1 << 22;
@@ -66,10 +66,4 @@ describe('mute groups', () => {
     expect(getMuteGroupToggle({ mgmask: 1 }, 'all')).toEqual([['mgmask', MUTE_ALL + 1]]);
     expect(getMuteGroupToggle({ 'i.0.forceunmute': 1, 'f.0.forceunmute': 1 }, 'fx')).toEqual([['f.0.forceunmute', 0], ['mgmask', MUTE_FX]]);
   });
-});
-
-test('CUE replaces the other solo, unless multiple solos are allowed', () => {
-  expect(getSoloToggle({ 'i.0.solo': 0, 'i.1.solo': 1 }, 'i.0')).toEqual([['i.1.solo', 0], ['i.0.solo', 1]]);
-  expect(getSoloToggle({ 'i.1.solo': 1, 'settings.multiplesolo': 1 }, 'i.0')).toEqual([['i.0.solo', 1]]);
-  expect(getSoloToggle({ 'i.0.solo': 1, 'i.1.solo': 1 }, 'i.0')).toEqual([['i.0.solo', 0]]);
 });

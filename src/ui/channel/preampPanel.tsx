@@ -6,9 +6,11 @@ import Knob from '../../components/knob';
 import { useParam, useSwitch } from '../../hooks/useParam';
 import { channelColors } from '../../statics/channelColors';
 import { getChannelFeatures } from '../../statics/channelFeatures';
+import { getChannelById } from '../../utils/channelFinder';
 import { formatMs } from '../../utils/dynamics';
 import { formatPan } from '../../utils/format';
 import { formatSource, SOURCES } from '../../utils/sources';
+import ChannelFader from '../channelFader';
 import GainKnob from '../gainKnob';
 import VuMeter from '../vuMeter';
 
@@ -53,7 +55,10 @@ function InputControls({ mixer, channelId }: { mixer: SoundcraftUI, channelId: s
   const [invert, toggleInvert] = useSwitch(mixer, `${channelId}.invert`);
 
   return <>
-    <Button label='Patch' onPress={() => setIsPatching(true)}>{formatSource(source)}</Button>
+    <div className='button-row'>
+      <Button label='Patch' onPress={() => setIsPatching(true)}>{formatSource(source)}</Button>
+      {channelId.startsWith('i.') && <ColorButton mixer={mixer} channelId={channelId} />}
+    </div>
     <GainKnob mixer={mixer} channelId={channelId} />
     <div className='button-row'>
       <Button label='Phantom power, hold' hold lit={isPreamp && phantom} color='red' disabled={!isPreamp} onPress={togglePhantom}>48V</Button>
@@ -81,17 +86,18 @@ function PanControl({ mixer, channelId }: { mixer: SoundcraftUI, channelId: stri
 
 function PreampPanel({ mixer, channelId }: { mixer: SoundcraftUI, channelId: string }) {
   const { isInput, maxDelay, pan } = getChannelFeatures(channelId);
+  const channel = getChannelById(channelId, mixer);
 
   return (
     <section className='panel preamp-panel' aria-label='Channel'>
       <div className='preamp-controls'>
         <NameField mixer={mixer} channelId={channelId} />
-        {channelId.startsWith('i.') && <ColorButton mixer={mixer} channelId={channelId} />}
         {isInput && <InputControls mixer={mixer} channelId={channelId} />}
         <div className='button-row'>
           {maxDelay && <DelayKnob mixer={mixer} channelId={channelId} max={maxDelay} />}
           {pan && <PanControl mixer={mixer} channelId={channelId} />}
         </div>
+        {channel && <ChannelFader mixer={mixer} channelId={channelId} channel={channel} />}
       </div>
       {!channelId.startsWith('v.') && <VuMeter mixer={mixer} channelId={channelId} />}
     </section>

@@ -119,7 +119,7 @@ Used unless the owner says otherwise:
 - 2026-12-28: Sends on fader: a mode key plus SEL on the AUX or FX (Yamaha CL), and mixes can also be put on user keys.
 - 2026-12-28: No CUE buttons, because the headphone outputs of the mixer are not used for soloing.
 - 2026-12-28: Meters show both levels in one bar like the Soundcraft app: grey-blue before the fader, green, yellow and red
-  after it. They are in the upper third of the fader.
+  after it. They are in the upper quarter of the fader.
 - 2026-12-28: The 8 user keys switch the 6 mute groups, MUTE FX and MUTE ALL until they can be assigned (milestone 3).
 - 2026-12-28: The spectrum (RTA) is switched on by hand, because it changes for all clients. Then it follows the selection.
 - 2026-12-28: 48V must be held for a moment. Double tap on a knob or a band of the graphic EQ sets it to its neutral value.

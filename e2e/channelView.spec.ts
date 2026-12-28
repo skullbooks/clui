@@ -96,3 +96,14 @@ test('the channel view fits on the screen', async ({ page }) => {
     expect(overflow, channelId).toEqual([0, 0]);
   }
 });
+
+test('fader and mute in the channel view', async ({ page, mixer, touch }) => {
+  mixer.state['i.0.mix'] = 0.5;
+  await openChannel(page, 'i.0');
+  const panel = page.getByRole('region', { name: 'Channel' });
+  await touch.down(panel.getByRole('slider', { name: 'Fader' }), panel.getByRole('button', { name: 'ON' }));
+  await touch.move({ x: 0, y: -40 });
+  await touch.up();
+  await expect.poll(() => mixer.state['i.0.mute']).toBe(1);
+  expect(mixer.state['i.0.mix']).toBeGreaterThan(0.55);
+});

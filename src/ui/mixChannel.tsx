@@ -1,14 +1,14 @@
 import { useCallback } from 'react';
-import { isMasterChannel, MasterBus, MasterChannel, SoundcraftUI } from 'soundcraft-ui-connection';
+import { MasterBus, MasterChannel, SoundcraftUI } from 'soundcraft-ui-connection';
 import Button from '../components/button';
-import Fader from '../components/fader';
 import Knob from '../components/knob';
-import { useMixerAction, useMixerState } from '../hooks/useMixerState';
+import { useMixerState } from '../hooks/useMixerState';
 import { useObservable } from '../hooks/useObservable';
 import { AppState, FaderBankKnobMode } from '../interfaces/states';
 import { channelColors } from '../statics/channelColors';
 import { formatPan } from '../utils/format';
-import { getMuteState, getMuteToggle, MixerState } from '../utils/muteState';
+import { MixerState } from '../utils/muteState';
+import ChannelFader from './channelFader';
 import GainKnob from './gainKnob';
 import VuMeter from './vuMeter';
 
@@ -26,28 +26,18 @@ function MixChannel({mixer, channelId, channel, appState}: {
   const { selectedChannel, selectChannel, bankKnobMode } = appState;
 
   const channelNumber = (channelId === 'm') ? 'M' : Number(channelId.split('.')[1])+1;
-  // the master bus has no mute
-  const isMaster = !isMasterChannel(channel);
 
   const channelName = useObservable(channel.name$, `${channelNumber}`);
-  const muteState = useMixerState(mixer, useCallback((state: MixerState) => getMuteState(state, channelId), [channelId]), 'on');
   const color = useMixerState(mixer, useCallback((state: MixerState) => Number(state[`${channelId}.color`] ?? 0), [channelId]), 0);
-  const run = useMixerAction(mixer);
-  const faderLevel = useObservable(channel.faderLevel$, 0);
-  const faderLevelDB = useObservable(channel.faderLevelDB$, -Infinity);
-  const levelText = `${(faderLevelDB === -Infinity) ? '-∞' : faderLevelDB} dB`;
 
   return (
     <div className='channel-strip' data-channel={channelId}>
       {(bankKnobMode === FaderBankKnobMode.pan) ? <PanKnob channel={channel} /> : <GainKnob small mixer={mixer} channelId={channelId} />}
       <Button lit={selectedChannel === channelId} color='teal' onPress={() => selectChannel(channelId)}>SEL</Button>
       <div className='channel-label' style={{ borderBottomColor: channelColors[color] }}><span>CH {channelNumber}</span>{channelName}</div>
-      <Button lit={muteState !== 'on'} blink={muteState === 'indirect'} color='red' disabled={isMaster} onPress={() => run(state => getMuteToggle(state, channelId))}>ON</Button>
-      <div className='channel-level'>{levelText}</div>
-      <div className='fader-row'>
-        <Fader label='Fader' text={levelText} value={faderLevel} onChange={value => channel.setFaderLevel(value)} />
+      <ChannelFader mixer={mixer} channelId={channelId} channel={channel}>
         {!channelId.startsWith('v.') && <VuMeter mixer={mixer} channelId={channelId} />}
-      </div>
+      </ChannelFader>
     </div>
   );
 }

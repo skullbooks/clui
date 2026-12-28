@@ -56,7 +56,6 @@ function PreampControls({ mixer, channelId }: { mixer: SoundcraftUI, channelId: 
   const [invert, toggleInvert] = useSwitch(mixer, `${channelId}.invert`);
 
   return <>
-    <GainKnob mixer={mixer} channelId={channelId} />
     <Button label='Phantom power, hold' hold lit={isPreamp && phantom} color='red' disabled={!isPreamp} onPress={togglePhantom}>48V</Button>
     <Button label='Polarity' lit={invert} color='yellow' onPress={toggleInvert}>Ø</Button>
   </>;
@@ -101,15 +100,20 @@ function PreampPanel({ mixer, channelId, onSelect }: { mixer: SoundcraftUI, chan
     <section className='panel preamp-panel' aria-label='Channel'>
       <NameField mixer={mixer} id={channelId} />
       {isInput && <InputPatch mixer={mixer} channelId={channelId} />}
-      <div className='preamp-columns'>
-        <div className='preamp-column'>
-          {isInput && <PreampControls mixer={mixer} channelId={channelId} />}
-          {pan && <PanControl mixer={mixer} channelId={channelId} />}
-          {maxDelay && <DelayKnob mixer={mixer} channelId={channelId} max={maxDelay} />}
-          {isInput && <HiZButton mixer={mixer} channelId={channelId} />}
-        </div>
-        <div className='preamp-column'>
-          {channel && <ChannelFader mixer={mixer} channelId={channelId} channel={channel} />}
+      <div className='preamp-main'>
+        <div className='preamp-controls'>
+          {isInput && <GainKnob mixer={mixer} channelId={channelId} />}
+          <div className='preamp-columns'>
+            <div className='preamp-column'>
+              {isInput && <PreampControls mixer={mixer} channelId={channelId} />}
+              {pan && <PanControl mixer={mixer} channelId={channelId} />}
+              {maxDelay && <DelayKnob mixer={mixer} channelId={channelId} max={maxDelay} />}
+              {isInput && <HiZButton mixer={mixer} channelId={channelId} />}
+            </div>
+            <div className='preamp-column'>
+              {channel && <ChannelFader mixer={mixer} channelId={channelId} channel={channel} />}
+            </div>
+          </div>
         </div>
         {!channelId.startsWith('v.') && <VuMeter mixer={mixer} channelId={channelId} />}
       </div>

@@ -139,6 +139,6 @@ Used unless the owner says otherwise:
 - 2026-12-28: No extra line or column for modes and groups. "Sends" can always be switched,
   and shows the mix of the selected AUX, FX, sub group or DCA. "Assign" opens
   a dialog to pick a DCA, sub group or mute group, and then its channels. The user keys start with the mute groups and tap tempo.
-- 2026-12-28: Input section of the channel view in two columns: gain, 48V, polarity, pan and delay on the left, ON and fader
-  on the right. "<" and ">" below step through all channels in the order of the channel picker, and stop at both ends.
+- 2026-12-28: Input section of the channel view in two columns: 48V, polarity, pan and delay on the left, ON and fader on
+  the right, below a big gain knob over both columns. "<" and ">" below step through all channels in the order of the channel picker, and stop at both ends.
 - 2026-12-28: The master block has one fader. The channel window is opened from the system view.

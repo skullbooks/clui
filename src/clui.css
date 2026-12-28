@@ -133,11 +133,21 @@ body {
   gap: 10px;
 }
 
+.preamp-main,
 .preamp-columns {
   display: flex;
   flex: 1;
   gap: 10px;
 }
+
+.preamp-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* the gain is the most important knob of an input */
+.preamp-controls > .knob { width: 130px; }
 
 .preamp-column {
   display: flex;

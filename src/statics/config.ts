@@ -35,10 +35,8 @@ export const defaultLayout: Layout = {
         ],
         masterBlock: [bank('Master', ['m'], 2)],
     },
-    // the mute groups have their own keys
     userKeys: [
+        ...([0, 1, 2, 3, 4, 5, 'all'] as const).map(group => ({ type: 'mute' as const, group })),
         { type: 'tap', fx: null },
-        ...range('a', 0, 6).map(mix => ({ type: 'sends' as const, mix })),
-        { type: 'none' },
     ],
 };

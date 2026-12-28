@@ -16,7 +16,7 @@ what is missing or wrong. Extend it, its test and `UserKeyPicker` when you add a
 
 ## Modes
 
-`appState.mode` changes what faders or SEL buttons do. It is the same in all linked windows. The key of a mode must be
+`appState.mode` changes what the faders do. It is the same in all linked windows. The key of a mode must be
 lit while it is active. A mode must not move the controls. When a control gets another target, give it another `key`: a finger that is still on it would otherwise
 send the old value to the new target.
 

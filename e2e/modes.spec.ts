@@ -58,41 +58,40 @@ test('a held fader does not change the send when the mode changes', async ({ pag
   expect(mixer.state['i.0.fx.0.value']).toBe(0.1);
 });
 
-test('scenario: edit DCAs during the mix', async ({ page, mixer, touch }) => {
-  Object.assign(mixer.state, { 'v.1.name': 'Drums', 'i.0.vca': -1, 'i.1.vca': 1, 'i.2.vca': 3, 'i.7.mix': 0.5 });
+test('scenario: edit the members of a DCA', async ({ page, mixer }) => {
+  Object.assign(mixer.state, { 'v.1.name': 'Drums', 'i.0.vca': -1, 'i.1.vca': 1, 'i.2.vca': 3 });
   await page.goto('/');
-  const sel = (id: string) => strip(page, id).getByRole('button', { name: 'SEL' });
-  await page.getByRole('button', { name: 'Bank 4' }).last().tap();
   await key(page, 'Assign groups').tap();
-  // nothing can be changed until a group is picked
-  await expect(sel('i.0')).toBeDisabled();
-  await sel('v.0').tap();
-  await expect(sel('i.1')).not.toHaveClass(/lit/);
-  await sel('v.1').tap();
-  await expect(sel('i.1')).toHaveClass(/lit/);
-  await expect(sel('i.2')).not.toHaveClass(/lit/);
-  for (const id of ['i.0', 'i.1', 'i.2']) await sel(id).tap();
-  await expect.poll(() => [0, 1, 2].map(i => mixer.state[`i.${i}.vca`])).toEqual([1, -1, 1]);
-  await expect(strip(page, 'm').getByRole('button', { name: 'SEL' })).toBeDisabled();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'DCA 1' }).tap();
+  await dialog.getByRole('button', { name: 'Back' }).tap();
+  await dialog.getByRole('button', { name: 'DCA 2' }).tap();
+  await expect(page.getByRole('dialog', { name: 'DCA 2: Drums' })).toBeVisible();
 
-  // the faders still work
-  await touch.down(strip(page, 'i.7').getByRole('slider', { name: 'Fader' }));
-  await touch.move({ x: 0, y: 60 });
-  await touch.up();
-  await expect.poll(() => Number(mixer.state['i.7.mix'])).toBeLessThan(0.5);
+  const channel = (name: string) => dialog.getByRole('button', { name, exact: true });
+  await expect(channel('CH 2')).toHaveClass(/lit/);
+  await expect(channel('CH 3')).not.toHaveClass(/lit/);
+  await expect(channel('CH 3')).toContainText('in DCA 4');
+  // sub groups and the master cannot be in a DCA
+  for (const name of ['SUB 1', 'MASTER']) await expect(channel(name)).toHaveCount(0);
+  for (const name of ['CH 1', 'CH 2', 'CH 3']) await channel(name).tap();
+  await expect.poll(() => [0, 1, 2].map(i => mixer.state[`i.${i}.vca`])).toEqual([1, -1, 1]);
+  await dialog.getByRole('button', { name: 'Done' }).tap();
+  await expect(dialog).toHaveCount(0);
 });
 
 test('scenario: edit a mute group and mute it', async ({ page, mixer }) => {
   Object.assign(mixer.state, { mgmask: 0, 'i.0.mgmask': 1, 'i.4.mgmask': 0, 'mg.2.name': 'Choir' });
   await page.goto('/');
   await key(page, 'Assign groups').tap();
-  await key(page, 'Edit members of Choir').tap();
-  expect(mixer.state.mgmask).toBe(0);
-  for (const id of ['i.0', 'i.4']) await strip(page, id).getByRole('button', { name: 'SEL' }).tap();
-  await expect.poll(() => [mixer.state['i.0.mgmask'], mixer.state['i.4.mgmask']]).toEqual([5, 4]);
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Mute group 3' }).tap();
+  for (const name of ['CH 1', 'CH 5', 'DCA 1']) await dialog.getByRole('button', { name, exact: true }).tap();
+  await expect.poll(() => ['i.0', 'i.4', 'v.0'].map(id => mixer.state[`${id}.mgmask`])).toEqual([5, 4, 4]);
   expect(mixer.state['var.unsaved.mutegroups']).toBe(1);
+  expect(mixer.state.mgmask).toBe(0);
+  await dialog.getByRole('button', { name: 'Done' }).tap();
 
-  await key(page, 'Assign groups').tap();
   await page.getByRole('button', { name: 'Mute group Choir' }).tap();
   for (const id of ['i.0', 'i.4']) await expect(strip(page, id).getByRole('button', { name: 'ON' })).toHaveClass(/blink/);
   await expect(strip(page, 'i.1').getByRole('button', { name: 'ON' })).not.toHaveClass(/lit/);
@@ -137,7 +136,7 @@ test('user keys: tap tempo, sends and snapshot', async ({ page, mixer }) => {
   await key(page, 'Setup').tap();
 
   // f.2 is the only delay
-  const tap = page.getByRole('button', { name: 'Tap tempo all delays' });
+  const tap = page.getByRole('button', { name: 'Tap tempo all delays' }).first();
   const times: number[] = [];
   for (let i = 0; i < 5; i++) {
     await page.waitForTimeout(250);

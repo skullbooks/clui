@@ -1,4 +1,3 @@
-import { Group } from '../utils/groups';
 import { MuteGroupId } from '../utils/muteState';
 
 export enum FaderBlockType {
@@ -45,13 +44,11 @@ export interface Layout {
     userKeys: UserKeyAction[]
 }
 
-/** Changes the function of the faders or of the SEL buttons */
+/** Changes the function of the faders */
 export type Mode =
     | { type: 'normal' }
     /** the faders control the sends to the selected AUX or FX */
     | { type: 'sends' }
-    /** `group` is null until the user picks one */
-    | { type: 'assign', group: Group | null }
     | { type: 'edit' };
 
 /** The same in all linked windows */

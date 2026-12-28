@@ -67,7 +67,7 @@ Check: select in one window, edit in the other, and move another fader meanwhile
 
 - [x] Layers: assign any channel to any fader on the screen, name the banks. Same layers in all windows
 - [x] Sends on fader for AUX and FX, clearly visible while active
-- [x] Mute groups and VCAs: mute, and an assign mode where members are picked with the SEL buttons
+- [x] Mute groups and VCAs: mute, and an assign dialog with a list of all channels
 - [x] User keys: free assignment of mute groups, MUTE ALL, MUTE FX, tap tempo, sends on fader, snapshot load
 
 Check: monitor mix with sends on fader, edit VCA and mute groups during a mix.
@@ -134,5 +134,5 @@ Used unless the owner says otherwise:
 - 2026-12-28: "New" creates an empty show, but does not load it like the Soundcraft app does, so the mix stays as it is.
 - 2026-12-28: The patch matrix is locked until "Edit" is pressed, and has an undo. A wrong tap would cut a channel.
 - 2026-12-28: "Lock" covers all linked windows, meters stay visible. It is released by holding a button, without password.
-- 2026-12-28: No extra line for modes, because it moved the controls. Sends on fader follows the selected AUX or FX. Mute
-  groups have fixed keys with "Assign", DCAs are picked with SEL. The user keys start with tap tempo and sends instead.
+- 2026-12-28: No extra line or column for modes and groups. Sends on fader follows the selected AUX or FX. "Assign" opens
+  a dialog to pick a DCA or mute group, and then its channels. The user keys start with the mute groups and tap tempo.

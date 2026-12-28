@@ -6,10 +6,23 @@ import { useObservable } from '../hooks/useObservable';
 import { useParam } from '../hooks/useParam';
 import { AppState, UserKeyAction } from '../interfaces/states';
 import { formatChannelId } from '../utils/channels';
-import { MixerState } from '../utils/muteState';
+import { getMuteGroupToggle, isMuteGroupActive, MixerState, MuteGroupId } from '../utils/muteState';
 import { getTempoPaths, TapTempo } from '../utils/tapTempo';
-import MuteGroupKey from './muteGroupKey';
 import { UserKeyPicker } from './pickers';
+
+/** Has the name of the group, and is red while the group is muted */
+function MuteGroupKey({ mixer, group }: { mixer: SoundcraftUI, group: MuteGroupId }) {
+  const isActive = useMixerState(mixer, useCallback((state: MixerState) => isMuteGroupActive(state, group), [group]), false);
+  const [name] = useParam(mixer, `mg.${group}.name`, '');
+  const run = useMixerAction(mixer);
+  const text = name || (typeof group === 'number' ? `Mute ${group + 1}` : `Mute ${group.toUpperCase()}`);
+
+  return (
+    <Button lit={isActive} color='red' className='user-key' label={`Mute group ${text}`} onPress={() => run(state => getMuteGroupToggle(state, group))}>
+      {text}
+    </Button>
+  );
+}
 
 function TapKey({ mixer, fx }: { mixer: SoundcraftUI, fx: number | null }) {
   const tempo = useRef(new TapTempo());

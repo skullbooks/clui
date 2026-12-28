@@ -8,11 +8,11 @@ import { useLayout } from './hooks/useLayout';
 import { openChannelWindow, useLinkedState } from './hooks/useLinkedState';
 import { AppState, FaderBankKnobMode, FaderBlockType, Mode } from './interfaces/states';
 import { mixerUiConfig } from './statics/config';
+import AssignDialog from './ui/assignDialog';
 import ChannelView from './ui/channel/channelView';
 import { useFollowingSpectrum } from './ui/channel/spectrum';
 import ConnectionOverlay from './ui/connectionOverlay';
 import FaderBlock from './ui/faderBlock';
-import GroupsColumn from './ui/groupsColumn';
 import LockOverlay from './ui/lockOverlay';
 import SystemView from './ui/system/systemView';
 import UserKey from './ui/userKey';
@@ -55,6 +55,7 @@ function App({mixer}: {mixer: SoundcraftUI}) {
   useFollowingSpectrum(mixer, selectedChannel);
   const [bankKnobMode, changeBankKnobMode] = useState(FaderBankKnobMode.gain);
   const [view, setView] = useState(getInitialView);
+  const [isAssigning, setIsAssigning] = useState(false);
 
   const appState: AppState = { selectedChannel, selectChannel, mode, setMode, sendsMix, bankKnobMode, changeBankKnobMode };
 
@@ -69,6 +70,7 @@ function App({mixer}: {mixer: SoundcraftUI}) {
         <Button label='Sends on fader' className='user-key' lit={sendsMix !== null} color='yellow' disabled={!isMixSelected} onPress={() => toggleMode('sends')}>
           Sends<small>{isMixSelected ? formatChannelId(selectedChannel) : 'SEL a mix'}</small>
         </Button>
+        <Button label='Assign groups' onPress={() => setIsAssigning(true)}>Assign</Button>
         <Button lit={mode.type === 'edit'} color='yellow' onPress={() => toggleMode('edit')}>Setup</Button>
       </div>
       <div className='sidebar-space' />
@@ -103,7 +105,7 @@ function App({mixer}: {mixer: SoundcraftUI}) {
   return (
     <main className='app'>
       {content[view]}
-      <GroupsColumn mixer={mixer} appState={appState} />
+      {isAssigning && <AssignDialog mixer={mixer} onClose={() => setIsAssigning(false)} />}
       {isLocked && <LockOverlay onUnlock={() => changeLinkedState({ isLocked: false })} />}
       <ConnectionOverlay connection={connection} />
     </main>

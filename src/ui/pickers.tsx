@@ -8,7 +8,7 @@ import { UserKeyAction } from '../interfaces/states';
 import { ALL_CHANNELS, ALL_MIXES, formatChannelId } from '../utils/channels';
 import NamedButton from './namedButton';
 
-function PickerGroup({ title, children }: { title: string, children: ReactNode }) {
+export function PickerGroup({ title, children }: { title: string, children: ReactNode }) {
   return (
     <div role='group' aria-label={title}>
       <div className='picker-title'>{title}</div>
@@ -17,7 +17,10 @@ function PickerGroup({ title, children }: { title: string, children: ReactNode }
   );
 }
 
-const CHANNEL_GROUPS: [title: string, types: string][] = [['Inputs', 'i'], ['Line, player and FX', 'lpf'], ['Sub groups and DCAs', 'sv'], ['AUX', 'a'], ['Master', 'm']];
+export const CHANNEL_GROUPS: [title: string, types: string][] = [['Inputs', 'i'], ['Line, player and FX', 'lpf'], ['Sub groups and DCAs', 'sv'], ['AUX', 'a'], ['Master', 'm']];
+
+/** @param types one letter per channel type, e.g. `lpf` */
+export const getChannelIds = (types: string) => ALL_CHANNELS.filter(id => types.includes(id[0]));
 
 /** Choose the channel for a fader, `null` for an empty slot */
 export function ChannelPicker({ mixer, title, value, onPick, onClose }: {
@@ -28,7 +31,7 @@ export function ChannelPicker({ mixer, title, value, onPick, onClose }: {
       <div className='picker'>
         {CHANNEL_GROUPS.map(([groupTitle, types]) =>
           <PickerGroup key={types} title={groupTitle}>
-            {ALL_CHANNELS.filter(id => types.includes(id[0])).map(id =>
+            {getChannelIds(types).map(id =>
               <NamedButton key={id} mixer={mixer} namePath={`${id}.name`} text={formatChannelId(id)} lit={id === value} color='teal' onPress={() => onPick(id)} />)}
             {types === 'm' && <Button lit={value === null} color='teal' onPress={() => onPick(null)}>Empty</Button>}
           </PickerGroup>)}

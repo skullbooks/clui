@@ -147,6 +147,18 @@ body {
   grid-template-columns: repeat(12, 84px);
 }
 
+.button-grid.big {
+  grid-template-columns: repeat(6, 110px);
+}
+
+.button-grid.big .button {
+  min-height: 64px;
+}
+
+.other-group {
+  color: var(--led-yellow);
+}
+
 .picker {
   max-height: 80vh;
   overflow-y: auto;
@@ -690,10 +702,6 @@ h2 {
 }
 
 /* ---------- modes ---------- */
-
-/* keys that select a group instead of muting it */
-.button.assignable { border: 1px dashed var(--led-yellow); }
-.button.target { outline: 3px solid var(--led-yellow); }
 
 .channel-strip .setup-strip {
   flex: 1;

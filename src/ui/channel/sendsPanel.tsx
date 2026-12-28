@@ -17,13 +17,15 @@ function Send({ mixer, channelId, type, bus }: { mixer: SoundcraftUI, channelId:
   const [value, setValue] = useParam(mixer, `${path}.value`, 0);
   const [muted, toggleMute] = useSwitch(mixer, `${path}.mute`);
   const [post, togglePost] = useSwitch(mixer, `${path}.post`);
+  // the owner wants to see at a glance where a send is taken from
+  const color = type === 'fx' ? 'var(--led-blue)' : post ? 'var(--led-yellow)' : 'var(--led-green)';
   const number = `${type.toUpperCase()} ${bus + 1}`;
 
   return (
     <div className='send' role='group' aria-label={number}>
       <small>{number}</small>
       <strong>{name || '-'}</strong>
-      <Knob medium label={`${number} Send`} text={formatLevel(value)} value={value} resetValue={UNITY} color={type === 'aux' ? 'var(--led-blue)' : 'var(--led-green)'} onChange={setValue} />
+      <Knob medium label={`${number} Send`} text={formatLevel(value)} value={value} resetValue={UNITY} color={color} onChange={setValue} />
       <Button lit={muted} color='red' onPress={toggleMute}>ON</Button>
       <Button lit={post} color='yellow' label={`${number} post fader`} onPress={togglePost}>{post ? 'POST' : 'PRE'}</Button>
     </div>

@@ -124,4 +124,6 @@ Used unless the owner says otherwise:
 - 2026-12-28: The spectrum (RTA) is switched on by hand, because it changes for all clients. Then it follows the selection.
 - 2026-12-28: 48V must be held for a moment. Double tap on a knob or a band of the graphic EQ sets it to its neutral value.
 - 2026-12-28: Setup of faders, user keys and bank names is done on the screen ("Setup"), and stored in the browser.
+- 2026-12-28: 8 banks per block, the last 4 are empty for the user. 8 user keys are enough.
+- 2026-12-28: Colours of the sends in the channel view: AUX pre fader green, AUX post fader yellow, FX blue.
 - 2026-12-28: A drag ends when the fader gets another function, so that no send jumps to the level of the channel.

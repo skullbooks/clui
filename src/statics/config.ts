@@ -14,6 +14,9 @@ const range = (type: string, from: number, count: number) => Array.from({ length
 const bank = (name: string, channels: (string | null)[], count = 8): Bank =>
     ({ name, channels: Array.from({ length: count }, (_, i) => channels[i] ?? null) });
 
+/** Empty banks for the user */
+const userBanks = Array.from({ length: 4 }, (_, i) => bank(`User ${i + 1}`, []));
+
 export const defaultLayout: Layout = {
     banks: {
         leftBlock: [
@@ -21,12 +24,14 @@ export const defaultLayout: Layout = {
             bank('9-16', range('i', 8, 8)),
             bank('17-24', range('i', 16, 8)),
             bank('Line', ['l.0', 'l.1', 'p.0', 'p.1']),
+            ...userBanks,
         ],
         centerBlock: [
             bank('AUX', range('a', 0, 8)),
             bank('AUX / FX', ['a.8', 'a.9', null, null, ...range('f', 0, 4)]),
             bank('Sub', range('s', 0, 6)),
             bank('DCA', range('v', 0, 6)),
+            ...userBanks,
         ],
         masterBlock: [bank('Master', ['m'], 2)],
     },

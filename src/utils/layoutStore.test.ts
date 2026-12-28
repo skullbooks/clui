@@ -22,7 +22,7 @@ test('changes are stored and reported', () => {
 
   saveLayout(withUserKey(withBank(getLayout(), 'leftBlock', 1, { name: 'Band' }), 0, { type: 'tap', fx: null }));
   expect(listener).toHaveBeenCalledOnce();
-  expect(getLayout().banks.leftBlock.map(bank => bank.name)).toEqual(['1-8', 'Band', '17-24', 'Line']);
+  expect(getLayout().banks.leftBlock.map(bank => bank.name)).toEqual(['1-8', 'Band', '17-24', 'Line', 'User 1', 'User 2', 'User 3', 'User 4']);
   expect(getLayout().userKeys[0]).toEqual({ type: 'tap', fx: null });
 
   saveLayout(null);

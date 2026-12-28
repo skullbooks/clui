@@ -8,8 +8,9 @@ import { AppState, Bank, FaderBankKnobMode, FaderBlockType } from '../interfaces
 import { getChannelById } from '../utils/channelFinder';
 import { formatChannelId } from '../utils/channels';
 import { saveLayout, withBank } from '../utils/layoutStore';
+import { NameDialog } from './dialogs';
 import MixChannel from './mixChannel';
-import { BankNameDialog, ChannelPicker } from './pickers';
+import { ChannelPicker } from './pickers';
 
 const knobModes = [
   { key: FaderBankKnobMode.gain, text: 'Gain' },
@@ -84,7 +85,7 @@ function FaderBlock({identifier, channelCount, mixer, appState, type}:{
         <div className='sidebar-space' />
         {mode.type === 'edit' && <Button onPress={() => setIsRenaming(true)}>Rename</Button>}
         <ButtonGroup title='Bank' items={banks.map((bank, i) => ({ key: `${i}`, text: bank.name, label: `Bank ${i + 1}` }))} value={activeBank} onPress={setActiveBank} />
-        {isRenaming && <BankNameDialog name={name} onClose={() => setIsRenaming(false)} onSave={next => { changeBank({ name: next }); setIsRenaming(false); }} />}
+        {isRenaming && <NameDialog title='Bank name' initial={name} maxLength={12} onClose={() => setIsRenaming(false)} onSave={next => changeBank({ name: next })} />}
       </aside>
       }
     </>

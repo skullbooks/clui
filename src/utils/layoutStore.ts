@@ -1,6 +1,7 @@
 import { Bank, Layout, UserKeyAction } from '../interfaces/states';
 import { defaultLayout } from '../statics/config';
 import { ALL_CHANNELS, ALL_MIXES } from './channels';
+import { readText, writeText } from './storage';
 
 const KEY = 'clui.layout';
 
@@ -39,31 +40,17 @@ export function parseLayout(text: string | null): Layout {
   return { banks: Object.fromEntries(banks), userKeys };
 }
 
-const listeners = new Set<() => void>();
 let cache: { text: string | null, layout: Layout } | null = null;
 
 /** Returns the same object until the layout changes, as `useSyncExternalStore` needs it */
 export function getLayout(): Layout {
-  const text = localStorage.getItem(KEY);
+  const text = readText(KEY);
   if (!cache || cache.text !== text) cache = { text, layout: parseLayout(text) };
   return cache.layout;
 }
 
-export function saveLayout(layout: Layout | null) {
-  if (layout) localStorage.setItem(KEY, JSON.stringify(layout));
-  else localStorage.removeItem(KEY);
-  listeners.forEach(listener => listener());
-}
-
-export function subscribeLayout(listener: () => void) {
-  listeners.add(listener);
-  // sent by the browser when another window changes the layout
-  window.addEventListener('storage', listener);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener('storage', listener);
-  };
-}
+/** `null` resets it to the default */
+export const saveLayout = (layout: Layout | null) => writeText(KEY, layout && JSON.stringify(layout));
 
 export const withBank = (layout: Layout, block: string, index: number, change: Partial<Bank>): Layout =>
   ({ ...layout, banks: { ...layout.banks, [block]: layout.banks[block].map((bank, i) => i === index ? { ...bank, ...change } : bank) } });

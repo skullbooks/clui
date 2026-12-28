@@ -1,6 +1,7 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { defaultLayout } from '../statics/config';
-import { getLayout, parseLayout, saveLayout, subscribeLayout, withBank, withUserKey } from './layoutStore';
+import { getLayout, parseLayout, saveLayout, withBank, withUserKey } from './layoutStore';
+import { subscribeStorage } from './storage';
 
 beforeEach(() => localStorage.clear());
 
@@ -17,7 +18,7 @@ test('unknown channels are empty slots, and the number of slots stays', () => {
 
 test('changes are stored and reported', () => {
   const listener = vi.fn();
-  const unsubscribe = subscribeLayout(listener);
+  const unsubscribe = subscribeStorage(listener);
   expect(getLayout()).toBe(getLayout());
 
   saveLayout(withUserKey(withBank(getLayout(), 'leftBlock', 1, { name: 'Band' }), 0, { type: 'tap', fx: null }));

@@ -36,8 +36,13 @@ test('sends and groups, also for the other side of a stereo link', async ({ page
   const send = page.getByRole('group', { name: 'AUX 2' });
   await expect(send.getByText('DRUMS')).toBeVisible();
   await send.getByRole('slider').press('ArrowUp');
+  // pre fader green, post fader yellow, FX blue
+  const led = (name: string) => page.getByRole('group', { name, exact: true }).locator('.knob-led').first();
+  await expect(led('AUX 2')).toHaveCSS('fill', 'rgb(67, 160, 71)');
+  await expect(led('FX 1')).toHaveCSS('fill', 'rgb(79, 195, 247)');
   await send.getByRole('button', { name: 'ON' }).tap();
   await send.getByRole('button', { name: 'AUX 2 post fader' }).tap();
+  await expect(led('AUX 2')).toHaveCSS('fill', 'rgb(255, 179, 0)');
   await expect.poll(() => ['value', 'mute', 'post'].map(name => mixer.state[`i.1.aux.1.${name}`])).toEqual([0.01, 1, 1]);
 
   await page.getByRole('button', { name: 'DCA 3' }).tap();

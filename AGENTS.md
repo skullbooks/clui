@@ -43,16 +43,23 @@ The development plan with rules, milestones and decisions is `docs/PLAN.md`. Wor
 
 ```
 src/index.tsx               creates the one SoundcraftUI instance
-src/App.tsx                 connects, holds the UI state, switches between the two views
+src/App.tsx                 connects, holds the UI state, switches between the three views
 src/statics/config.ts       fader blocks, and the default layout (banks and user keys)
 src/interfaces/states.ts    types for the layout, the modes and the shared AppState
 src/utils/channelFinder.ts  channel ID -> library object (channel, preamp, EQ)
 src/hooks/useObservable.ts  mixer value (RxJS) -> React state
 src/ui/faderBlock.tsx       group of channel strips with a bank switch
 src/ui/mixChannel.tsx       one channel strip: gain/pan knob, SEL, name, ON, fader
+src/ui/system/              system view: shows, patch, names, recorder, settings (layouts and mixer address)
+src/ui/dialogs.tsx          dialogs to confirm something or to enter a name
+src/ui/lockOverlay.tsx      blocks the touch screens of all linked windows
+src/utils/showCommands.ts   commands for shows and snapshots that the library does not have
+src/utils/patch.ts          sources and targets of the patch matrix
+src/utils/configStore.ts    layouts saved by name, and as a file
+src/utils/storage.ts        localStorage that components can follow
 src/ui/channel/             channel view: channelView.tsx places one panel per section
 src/hooks/useLinkedState.ts selected channel and mode, shared between linked windows
-src/utils/layoutStore.ts    layout of the user in localStorage, `useLayout()` in components
+src/utils/layoutStore.ts    current layout of the user, `useLayout()` in components
 src/ui/modeBar.tsx          bar on top while a mode is active: sends on fader, assign, setup
 src/ui/pickers.tsx          dialogs of the setup: channel of a fader, function of a user key, bank name
 src/ui/channelFader.tsx     ON, level and fader, of a channel or of a send
@@ -100,6 +107,8 @@ Channel IDs are the zero-based ones of the mixer protocol: `i.0` input 1, `l` li
   opens the channel (`forceunmute`), like the Soundcraft app.
 - Sends on fader: "Sends" key and SEL on an AUX or FX, or a user key for one mix. The strips are coloured, and the master
   fader controls the output of the mix. Strips without a send to it keep their normal function.
+- Colours of the sends in the channel view: AUX pre fader green, AUX post fader yellow, FX blue.
+- Load, replace and delete always ask first. Mute group members are not part of a snapshot, "Save mute groups" saves them.
 - Assign mode: SEL adds or removes channels of a DCA or mute group. Everything else keeps working.
 - User keys that load a snapshot must be held, and only work while the show of the snapshot is loaded.
 
@@ -127,8 +136,9 @@ and is the same in all windows of the browser. The active bank is separate per w
 - No de-esser, and no pan for the sends to a stereo AUX.
 - The scale of the gain reduction meter is not checked with the real mixer yet (`tools/real-mixer/dynamics.mixer.ts`).
 - The EQ curve is calculated with standard formulas and may differ slightly from the mixer.
-- Changed mute group assignments are lost when the mixer loads another show, until the show is saved
-  (`var.unsaved.mutegroups` is 1). The app cannot save shows yet.
+- Commands for whole shows (`SAVESHOW`, `CREATESHOW`, ...) and the recorder are taken from the source of the Soundcraft
+  app, and only tested with the mock. The guard blocks them on the real mixer.
+- No cues, no soundcheck, and no list of multitrack sessions.
 - The number of faders, banks and user keys is fixed in `config.ts`.
 
 ## Skills

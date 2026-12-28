@@ -3,7 +3,7 @@ import { LinkedState } from '../interfaces/states';
 
 type LinkMessage = { type: 'hello' } | { type: 'state', state: LinkedState };
 
-const INITIAL: LinkedState = { selectedChannel: '', mode: { type: 'normal' } };
+const INITIAL: LinkedState = { selectedChannel: '', mode: { type: 'normal' }, isLocked: false };
 
 /** The link ID is part of the URL, so that windows stay linked after a reload or as a bookmark */
 export function getLinkId(): string {

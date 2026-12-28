@@ -56,10 +56,12 @@ export type Mode =
 /** The same in all linked windows */
 export interface LinkedState {
     selectedChannel: string,
-    mode: Mode
+    mode: Mode,
+    /** protected against accidental touches */
+    isLocked: boolean
 }
 
-export interface AppState extends LinkedState {
+export interface AppState extends Omit<LinkedState, 'isLocked'> {
     selectChannel: (channelId: string) => void,
     setMode: (mode: Mode) => void,
     bankKnobMode: FaderBankKnobMode,

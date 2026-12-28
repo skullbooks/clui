@@ -12,7 +12,9 @@ import ChannelView from './ui/channel/channelView';
 import { useFollowingSpectrum } from './ui/channel/spectrum';
 import ConnectionOverlay from './ui/connectionOverlay';
 import FaderBlock from './ui/faderBlock';
+import LockOverlay from './ui/lockOverlay';
 import ModeBar from './ui/modeBar';
+import SystemView from './ui/system/systemView';
 import UserKey from './ui/userKey';
 import { ALL_MIXES } from './utils/channels';
 import { saveLayout, withUserKey } from './utils/layoutStore';
@@ -22,11 +24,12 @@ declare global {
   interface Window { mixer: SoundcraftUI; }
 }
 
-type View = 'fader' | 'channel';
+type View = 'fader' | 'channel' | 'system';
 
 const views: { key: View, text: string }[] = [
   { key: 'fader', text: 'Faders' },
   { key: 'channel', text: 'Channel' },
+  { key: 'system', text: 'System' },
 ];
 
 const modes: { key: Mode['type'], text: string }[] = [
@@ -48,7 +51,8 @@ function getMode(type: Mode['type'], selectedChannel: string): Mode {
 }
 
 function getInitialView(): View {
-  return (new URLSearchParams(window.location.search).get('view') === 'channel') ? 'channel' : 'fader';
+  const view = new URLSearchParams(window.location.search).get('view');
+  return views.find(({ key }) => key === view)?.key ?? 'fader';
 }
 
 function App({mixer}: {mixer: SoundcraftUI}) {
@@ -58,7 +62,7 @@ function App({mixer}: {mixer: SoundcraftUI}) {
   }, [mixer]);
 
   const connection = useConnection(mixer);
-  const [{ selectedChannel, mode }, changeLinkedState] = useLinkedState();
+  const [{ selectedChannel, mode, isLocked }, changeLinkedState] = useLinkedState();
   const selectChannel = useCallback((channelId: string) => changeLinkedState({ selectedChannel: channelId }), [changeLinkedState]);
   const setMode = useCallback((next: Mode) => changeLinkedState({ mode: next }), [changeLinkedState]);
   const layout = useLayout();
@@ -73,6 +77,7 @@ function App({mixer}: {mixer: SoundcraftUI}) {
       <div className='logo'>CL Ui</div>
       <ButtonGroup title='Views' items={views} value={view} onPress={setView} />
       <Button label='Open channel window' onPress={openChannelWindow}>2nd</Button>
+      <Button label='Lock all windows' onPress={() => changeLinkedState({ isLocked: true })}>Lock</Button>
       <ButtonGroup title='Mode' items={modes} value={mode.type} onPress={type => setMode(type === mode.type ? { type: 'normal' } : getMode(type, selectedChannel))} />
       <div className='sidebar-space' />
       <div className='button-group' role='group' aria-label='User keys'>
@@ -82,19 +87,6 @@ function App({mixer}: {mixer: SoundcraftUI}) {
       </div>
     </aside>
   );
-
-  if (view === 'channel') {
-    return (
-      <main className='app'>
-        <ModeBar mixer={mixer} appState={appState} />
-        <div className='app-content'>
-          <ChannelView mixer={mixer} channelId={selectedChannel} />
-          {mainSidebar}
-        </div>
-        <ConnectionOverlay connection={connection} />
-      </main>
-    );
-  }
 
   // the main sidebar is placed left of the master block
   const faderBlocks = mixerUiConfig.faderBlocks.map(({ channelCount, identifier, type }) =>
@@ -110,10 +102,17 @@ function App({mixer}: {mixer: SoundcraftUI}) {
   const hasMasterBlock = mixerUiConfig.faderBlocks.some(({ type }) => type === FaderBlockType.master);
   faderBlocks.splice(hasMasterBlock ? faderBlocks.length-1 : faderBlocks.length, 0, mainSidebar);
 
+  const content = {
+    fader: faderBlocks,
+    channel: <><ChannelView mixer={mixer} channelId={selectedChannel} />{mainSidebar}</>,
+    system: <><SystemView mixer={mixer} />{mainSidebar}</>,
+  };
+
   return (
     <main className='app'>
       <ModeBar mixer={mixer} appState={appState} />
-      <div className='app-content'>{faderBlocks}</div>
+      <div className='app-content'>{content[view]}</div>
+      {isLocked && <LockOverlay onUnlock={() => changeLinkedState({ isLocked: false })} />}
       <ConnectionOverlay connection={connection} />
     </main>
   );

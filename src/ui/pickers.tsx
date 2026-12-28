@@ -1,8 +1,9 @@
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode } from 'react';
 import { SoundcraftUI } from 'soundcraft-ui-connection';
 import Button from '../components/button';
 import Dialog from '../components/dialog';
 import { useObservable } from '../hooks/useObservable';
+import { useShows } from '../hooks/useShows';
 import { UserKeyAction } from '../interfaces/states';
 import { ALL_CHANNELS, ALL_MIXES, formatChannelId } from '../utils/channels';
 import NamedButton from './namedButton';
@@ -43,9 +44,7 @@ export function UserKeyPicker({ mixer, title, value, onPick, onClose }: {
   mixer: SoundcraftUI, title: string, value: UserKeyAction, onPick: (action: UserKeyAction) => void, onClose: () => void
 }) {
   const show = useObservable(mixer.shows.currentShow$, '');
-  const snapshots = useObservable(mixer.shows.shows$, {})[show]?.snapshots ?? [];
-  // somebody else may have saved a snapshot since the start
-  useEffect(() => mixer.shows.refreshShows(), [mixer]);
+  const snapshots = useShows(mixer)[show]?.snapshots ?? [];
 
   return (
     <Dialog title={title} onClose={onClose}>
@@ -70,19 +69,6 @@ export function UserKeyPicker({ mixer, title, value, onPick, onClose }: {
           <Button lit={value.type === 'none'} color='teal' onPress={() => onPick({ type: 'none' })}>Empty</Button>
         </PickerGroup>
       </div>
-    </Dialog>
-  );
-}
-
-export function BankNameDialog({ name, onSave, onClose }: { name: string, onSave: (name: string) => void, onClose: () => void }) {
-  const [draft, setDraft] = useState(name);
-  const save = () => onSave(draft.trim() || name);
-  return (
-    <Dialog title='Bank name' onClose={onClose}>
-      <form onSubmit={e => { e.preventDefault(); save(); }}>
-        <input className='text-field' aria-label='Bank name' maxLength={12} autoFocus value={draft} onChange={e => setDraft(e.target.value)} />
-        <Button onPress={save}>Save</Button>
-      </form>
     </Dialog>
   );
 }

@@ -12,24 +12,11 @@ import { formatPan } from '../../utils/format';
 import { formatSource, SOURCES } from '../../utils/sources';
 import ChannelFader from '../channelFader';
 import GainKnob from '../gainKnob';
+import NameField from '../nameField';
 import VuMeter from '../vuMeter';
 
 /** Values above 20 Hz/ms are rare: a square curve makes short delays easier to set */
 const toDelay = (position: number, max: number) => Math.round(position ** 2 * max * 10000) / 10000;
-
-function NameField({ mixer, channelId }: { mixer: SoundcraftUI, channelId: string }) {
-  const [name, setName] = useParam(mixer, `${channelId}.name`, '');
-  // null while nobody is typing, so that changes of other clients are visible
-  const [draft, setDraft] = useState<string | null>(null);
-  // ^ separates the parts of a protocol message
-  const save = () => {
-    if (draft !== null && draft !== name) setName(draft.replace(/\^/g, '_').trim());
-    setDraft(null);
-  };
-
-  return <input className='text-field' aria-label='Name' placeholder='Name' maxLength={20} value={draft ?? name}
-    onChange={e => setDraft(e.target.value)} onBlur={save} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }} />;
-}
 
 function ColorButton({ mixer, channelId }: { mixer: SoundcraftUI, channelId: string }) {
   const [color, setColor] = useParam(mixer, `${channelId}.color`, 0);
@@ -91,7 +78,7 @@ function PreampPanel({ mixer, channelId }: { mixer: SoundcraftUI, channelId: str
   return (
     <section className='panel preamp-panel' aria-label='Channel'>
       <div className='preamp-controls'>
-        <NameField mixer={mixer} channelId={channelId} />
+        <NameField mixer={mixer} id={channelId} />
         {isInput && <InputControls mixer={mixer} channelId={channelId} />}
         <div className='button-row'>
           {maxDelay && <DelayKnob mixer={mixer} channelId={channelId} max={maxDelay} />}

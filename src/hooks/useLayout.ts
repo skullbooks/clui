@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
-import { getLayout, subscribeLayout } from '../utils/layoutStore';
+import { getLayout } from '../utils/layoutStore';
+import { subscribeStorage } from '../utils/storage';
 
 /** Banks and user keys of this browser. Change them with `saveLayout()`. */
-export const useLayout = () => useSyncExternalStore(subscribeLayout, getLayout);
+export const useLayout = () => useSyncExternalStore(subscribeStorage, getLayout);

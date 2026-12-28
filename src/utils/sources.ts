@@ -5,5 +5,6 @@ export function formatSource(source: string): string {
   const [type, index] = source.split('.');
   if (type === 'hw') return `In ${Number(index) + 1}`;
   if (type === 'li') return index === '0' ? 'Line L' : 'Line R';
+  if (type === 'ua' || type === 'ub') return `USB ${type === 'ua' ? 'A' : 'B'} ${Number(index) + 1}`;
   return 'No input';
 }

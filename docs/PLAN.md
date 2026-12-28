@@ -74,11 +74,15 @@ Check: monitor mix with sends on fader, edit VCA and mute groups during a mix.
 
 ### 4. System view
 
-- [ ] Shows and snapshots: list, load, save, save as, rename, delete. Load and overwrite ask first
-- [ ] Input and output patching as a matrix, naming of all channels
-- [ ] App settings and layers: save by name in the browser, export and import as a file
-- [ ] Lock screen
-- [ ] Recorder and player: transport, time and track list
+- [x] Shows and snapshots: list, load, save, save as, rename, delete. Load and overwrite ask first
+- [x] Input and output patching as a matrix, naming of all channels
+- [x] App settings and layers: save by name in the browser, export and import as a file
+- [x] Lock screen
+- [x] Recorder and player: transport, time and track list
+- [ ] Compare the commands for whole shows and the recorder with the real mixer. The mock follows the source of the
+  Soundcraft app, and the guard blocks them on purpose, because the mixer has shows that are in use
+
+Not included: cues, soundcheck, and sessions of the multitrack recorder.
 
 Check: load an old snapshot, change, save as new, load old, load new, compare all values.
 
@@ -127,3 +131,6 @@ Used unless the owner says otherwise:
 - 2026-12-28: 8 banks per block, the last 4 are empty for the user. 8 user keys are enough.
 - 2026-12-28: Colours of the sends in the channel view: AUX pre fader green, AUX post fader yellow, FX blue.
 - 2026-12-28: A drag ends when the fader gets another function, so that no send jumps to the level of the channel.
+- 2026-12-28: "New" creates an empty show, but does not load it like the Soundcraft app does, so the mix stays as it is.
+- 2026-12-28: The patch matrix is locked until "Edit" is pressed, and has an undo. A wrong tap would cut a channel.
+- 2026-12-28: "Lock" covers all linked windows, meters stay visible. It is released by holding a button, without password.

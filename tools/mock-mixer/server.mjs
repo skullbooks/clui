@@ -19,6 +19,8 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { WebSocketServer, WebSocket } from 'ws';
 
+/** Saved with the show, not in a snapshot */
+const SHOW_VALUES = /\.(mgmask|safe)$/;
 const PREFIX = '3:::';
 const HEARTBEAT_MS = 100;
 /** Channels per type in a VU2 message: input, player, sub, fx, aux, master, line, and the bytes per channel */
@@ -48,8 +50,17 @@ export async function startMockMixer(port, log = () => {}) {
   state['var.currentShow'] = 'CLUI';
   state['var.currentSnapshot'] = 'Base';
   state['var.currentCue'] = '';
-  /** @type {Record<'SNAPSHOT' | 'CUE', Map<string, Record<string, string | number>>>} */
-  const saved = { SNAPSHOT: new Map([['Base', { ...state }]]), CUE: new Map() };
+  /**
+   * `groups` are the mute group assignments and safe channels, which are saved with the show and not in a snapshot
+   * @typedef {Record<string, string | number>} Values
+   * @typedef {{ SNAPSHOT: Map<string, Values>, CUE: Map<string, Values>, groups: Values }} Show
+   */
+  const getGroups = () => Object.fromEntries(Object.entries(state).filter(([path]) => SHOW_VALUES.test(path)));
+  /** @type {Map<string, Show>} */
+  const shows = new Map(['CLUI', 'Default'].map(name =>
+    [name, { SNAPSHOT: new Map([[name === 'CLUI' ? 'Base' : '* Init *', { ...state }]]), CUE: new Map(), groups: getGroups() }]));
+  /** @type {Record<string, string[]>} */
+  const playlists = { Music: ['Intro.mp3', 'Break.mp3'], Jingles: ['Start.wav'] };
 
   // header with the channel counts, then the channels
   const meters = Buffer.alloc(8 + METER_LAYOUT.reduce((sum, [, count, length]) => sum + Number(count) * Number(length), 0));
@@ -86,9 +97,9 @@ export async function startMockMixer(port, log = () => {}) {
    * @param {WebSocket} socket
    */
   const handleShowCommand = (type, action, [show, name, , newName], socket) => {
-    const list = saved[type];
+    const list = shows.get(show)?.[type];
     const current = type === 'CUE' ? 'var.currentCue' : 'var.currentSnapshot';
-    if (show !== state['var.currentShow']) return;
+    if (!list || (action === 'LOAD' && show !== state['var.currentShow'])) return;
 
     if (action === 'SAVE') {
       list.set(name, { ...state });
@@ -100,7 +111,7 @@ export async function startMockMixer(port, log = () => {}) {
       socket.send(`${PREFIX}MSG^$SNAPLOAD^${name}`);
       // Only the differences are sent. Settings, mute group assignments and "safe" are not part of a snapshot.
       for (const [path, value] of Object.entries(list.get(name) ?? {})) {
-        if (/^(var|settings)\.|\.(mgmask|safe)$/.test(path)) continue;
+        if (/^(var|settings)\./.test(path) || SHOW_VALUES.test(path)) continue;
         const isSafe = state[`${path.split('.').slice(0, 2).join('.')}.safe`] === 1;
         if (!isSafe) change(path, value);
       }
@@ -115,6 +126,61 @@ export async function startMockMixer(port, log = () => {}) {
       list.delete(name);
       broadcast('UPDATE_SHOWS');
     }
+  };
+
+  /**
+   * Same commands as in the Soundcraft app. What the real mixer does was not compared, because the tests must not
+   * touch its other shows.
+   * @param {string} action
+   * @param {string} name
+   * @param {string} newName
+   */
+  const handleWholeShow = (action, name, newName) => {
+    const show = shows.get(name);
+    if (action === 'CREATE') shows.set(name, { SNAPSHOT: new Map([['* Init *', { ...state }]]), CUE: new Map(), groups: getGroups() });
+    if (!show) return;
+    if (action === 'SAVE') show.groups = getGroups();
+    if (action === 'DELETE') shows.delete(name);
+    if (action === 'RENAME') {
+      shows.set(newName, show);
+      shows.delete(name);
+    }
+    if (action === 'LOAD') {
+      Object.entries(show.groups).forEach(([path, value]) => change(path, value));
+      change('var.unsaved.mutegroups', 0);
+      change('var.currentSnapshot', '');
+      change('var.currentShow', name);
+    }
+  };
+
+  /** @type {Record<string, (...args: string[]) => void>} */
+  const mediaCommands = {
+    MEDIA_PLAY: () => {
+      if (!state['var.currentTrack']) mediaCommands.MEDIA_SWITCH_PLIST(Object.keys(playlists)[0]);
+      change('var.currentState', 2);
+    },
+    MEDIA_PAUSE: () => change('var.currentState', 3),
+    MEDIA_STOP: () => change('var.currentState', 0),
+    MEDIA_NEXT: () => switchTrack(1),
+    MEDIA_PREV: () => switchTrack(-1),
+    MEDIA_SWITCH_PLIST: list => mediaCommands.MEDIA_SWITCH_TRACK(list, playlists[list][0]),
+    MEDIA_SWITCH_TRACK: (list, track) => {
+      change('var.currentPlaylist', list);
+      change('var.currentTrack', track);
+      change('var.currentLength', 185);
+    },
+    RECTOGGLE: () => change('var.isRecording', state['var.isRecording'] ? 0 : 1),
+    MTK_PLAY: () => change('var.mtk.currentState', 2),
+    MTK_PAUSE: () => change('var.mtk.currentState', 1),
+    MTK_STOP: () => change('var.mtk.currentState', 0),
+    MTK_REC_TOGGLE: () => change('var.mtk.rec.currentState', state['var.mtk.rec.currentState'] ? 0 : 1),
+  };
+  /** @param {number} step */
+  const switchTrack = step => {
+    const list = `${state['var.currentPlaylist'] || Object.keys(playlists)[0]}`;
+    const tracks = playlists[list];
+    const next = tracks.indexOf(`${state['var.currentTrack']}`) + step;
+    mediaCommands.MEDIA_SWITCH_TRACK(list, tracks[(next + tracks.length) % tracks.length]);
   };
 
   // the real mixer always sends something, clients use that to notice a lost connection
@@ -139,10 +205,20 @@ export async function startMockMixer(port, log = () => {}) {
         handleShowCommand(/** @type {'SNAPSHOT' | 'CUE'} */ (showCommand[2]), showCommand[1], [path, ...rest], socket);
         return;
       }
-      if (type === 'SHOWLIST') socket.send(`${PREFIX}SHOWLIST^${state['var.currentShow']}`);
+      const wholeShowCommand = /^(SAVE|LOAD|DELETE|RENAME|CREATE)SHOW$/.exec(type);
+      if (wholeShowCommand || type in mediaCommands) {
+        messages.push(message);
+        log(message);
+        if (wholeShowCommand) handleWholeShow(wholeShowCommand[1], path, rest[0]);
+        else mediaCommands[type](path, ...rest);
+        return;
+      }
+      if (type === 'SHOWLIST') socket.send(`${PREFIX}SHOWLIST^${[...shows.keys()].join('^')}`);
+      if (type === 'MEDIA_GET_PLISTS') socket.send(`${PREFIX}PLISTS^${Object.keys(playlists).join('^')}`);
+      if (type === 'MEDIA_GET_PLIST_TRACKS') socket.send(`${PREFIX}PLIST_TRACKS^${path}^${(playlists[path] ?? []).join('^')}`);
       if (type === 'SNAPSHOTLIST' || type === 'CUELIST') {
-        const names = path === state['var.currentShow'] ? [...saved[type === 'CUELIST' ? 'CUE' : 'SNAPSHOT'].keys()] : [];
-        socket.send(`${PREFIX}${type}^${path}^${names.join('^')}`);
+        const names = shows.get(path)?.[type === 'CUELIST' ? 'CUE' : 'SNAPSHOT'].keys() ?? [];
+        socket.send(`${PREFIX}${type}^${path}^${[...names].join('^')}`);
       }
       if (type !== 'SETD' && type !== 'SETS') return; // e.g. the ALIVE keepalive
 

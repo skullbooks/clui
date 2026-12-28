@@ -17,6 +17,8 @@ export default defineConfig({
   use: {
     baseURL: APP_URL,
     trace: 'retain-on-failure',
+    // a missing button is reported soon, not at the end of the test time
+    actionTimeout: 5_000,
   },
   projects: [
     // one of the 22 inch touch screens

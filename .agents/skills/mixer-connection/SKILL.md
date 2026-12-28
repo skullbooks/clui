@@ -69,3 +69,14 @@ original app (search for `VtoTHRESH` and similar in its source). The spectrum us
 ## Updating the library
 
 Read the breaking changes in its CHANGELOG first, then run typecheck, tests and the `run-clui` check.
+
+## Shows, playlists and patching
+
+- The library requests the show list only once. Use `useShows()`, which does it again when the mixer sends `UPDATE_SHOWS`.
+- Commands that the library does not have are in `src/utils/showCommands.ts`: `CREATESHOW^name`, `RENAMESHOW^old^new`,
+  `RENAMESNAPSHOT^show^old^show^new`, `SAVESHOW^show` (mute group members and safe channels). After renaming the loaded show
+  or snapshot, the client has to set `var.currentShow` or `var.currentSnapshot`.
+- Errors arrive as `MSG^$ERR_<command>`. Names that start with `*` belong to the mixer. Replace `^` in names (`cleanName()`).
+- The reply to `MEDIA_GET_PLISTS` is `PLISTS^...`, and to `MEDIA_GET_PLIST_TRACKS^list` it is `PLIST_TRACKS^list^...`.
+- Patching sets the source on the target: `i.0.src` = `hw.4`, `hwoutaux.0.src` = `m.0`, or `none`. The Soundcraft app does not
+  allow it while the multitrack recorder is running.

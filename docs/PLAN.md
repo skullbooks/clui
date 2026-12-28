@@ -52,11 +52,14 @@ Check: 8 faders at once, two windows, mute priorities, pulling the network cable
 
 One page in the order of the iLive surface: preamp, gate, EQ, compressor, sends.
 
-- [ ] Name, colour, input meter, gain, phantom power, polarity, delay, patch, mute groups
-- [ ] Gate and compressor: LED knobs, curve, gain reduction meter
-- [ ] EQ with the live spectrum (RTA) behind the curve
-- [ ] AUX and FX sends with pre/post, assignment to VCA, sub group and mute groups
-- [ ] Suitable sections for AUX, FX, sub group, VCA and master
+- [x] Name, colour, input meter, gain, phantom power, polarity, delay, patch, mute groups
+- [x] Gate and compressor: LED knobs, curve, gain reduction meter
+- [x] EQ with the live spectrum (RTA) behind the curve
+- [x] AUX and FX sends with pre/post, assignment to VCA, sub group and mute groups
+- [x] Suitable sections for AUX, FX, sub group, VCA and master
+
+Not included: de-esser, and pan of the sends to a stereo AUX.
+- [ ] Check the gain reduction scale on the real mixer: `tools/real-mixer/dynamics.mixer.ts` is written, but did not run yet
 
 Check: select in one window, edit in the other, and move another fader meanwhile.
 
@@ -118,3 +121,5 @@ Used unless the owner says otherwise:
 - 2026-12-28: Meters show both levels in one bar like the Soundcraft app: grey-blue before the fader, green, yellow and red
   after it. They are in the upper third of the fader.
 - 2026-12-28: The 8 user keys switch the 6 mute groups, MUTE FX and MUTE ALL until they can be assigned (milestone 3).
+- 2026-12-28: The spectrum (RTA) is switched on by hand, because it changes for all clients. Then it follows the selection.
+- 2026-12-28: 48V must be held for a moment. Double tap on a knob or a band of the graphic EQ sets it to its neutral value.

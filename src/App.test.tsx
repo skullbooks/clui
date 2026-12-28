@@ -71,18 +71,19 @@ test('switching the bank shows the other channels', async () => {
 });
 
 test.each([
-  ['i.0', true],
-  ['f.0', true], // has no low-pass filter
-  ['a.0', false],
-  ['m', false],
-])('channel view of %s: parametric EQ available = %s', async (channelId, hasEq) => {
+  ['i.0', 'Parametric EQ', true],
+  ['f.0', 'Parametric EQ', true], // has no low-pass filter
+  ['a.0', 'Graphic EQ', false],
+  ['m', 'Graphic EQ', false],
+])('channel view of %s has %s, sends: %s', async (channelId, eq, hasSends) => {
   render(<App mixer={mixer} />);
   if (channelId === 'f.0') await userEvent.click(screen.getAllByRole('button', { name: 'Bank 2' })[1]);
   await userEvent.click(getButton(channelId, 'SEL'));
   await userEvent.click(screen.getByRole('button', { name: 'Channel' }));
 
-  expect(screen.queryByText('Parametric EQ') !== null).toBe(hasEq);
-  expect(screen.queryByText('This channel has no parametric EQ.') === null).toBe(hasEq);
+  expect(screen.getByRole('region', { name: eq })).toBeInTheDocument();
+  expect(screen.getByRole('region', { name: 'Compressor' })).toBeInTheDocument();
+  expect(screen.queryByRole('region', { name: 'Sends' }) !== null).toBe(hasSends);
 });
 
 test('ON button blinks when muted by a group, and opens the channel', async () => {

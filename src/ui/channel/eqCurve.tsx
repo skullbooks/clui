@@ -1,9 +1,9 @@
 import { useRef } from 'react';
 import { faderValueToFrequency, frequencyToFaderValue } from 'soundcraft-ui-connection';
-import { useDrag } from '../hooks/useDrag';
+import { useDrag } from '../../hooks/useDrag';
 
 const WIDTH = 1000;
-const HEIGHT = 310;
+const HEIGHT = 380;
 /** The band gain goes to 20 dB, leave some space for the touch points */
 const RANGE_DB = 24;
 const FREQUENCY_LINES = [50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];

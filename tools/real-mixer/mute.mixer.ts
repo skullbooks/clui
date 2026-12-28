@@ -21,7 +21,7 @@ beforeAll(async () => {
   proxy = await startGuardedProxy(PORT, console.log);
   mixer = new TestClient(PORT);
   await wait(1500);
-  mixer.remember();
+  await mixer.remember();
   set({
     mgmask: 0, 'hw.0.gain': 1, 'i.0.gate.enabled': 0, 'i.0.mix': UNITY, 'i.0.mgmask': 1, 'i.0.vca': 0, 'i.0.subgroup': 0,
     'v.0.mix': UNITY, 'v.0.mgmask': 2, 's.0.mix': UNITY, 'a.0.mix': 1, 'f.0.mix': 1,

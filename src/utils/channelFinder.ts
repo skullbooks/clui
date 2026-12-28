@@ -1,4 +1,4 @@
-import { HwChannel, MasterBus, MasterChannel, SoundcraftUI } from 'soundcraft-ui-connection';
+import { MasterBus, MasterChannel, SoundcraftUI } from 'soundcraft-ui-connection';
 
 /** Channel types that have a parametric EQ. `channel.eq` throws on all others. */
 const EQ_CHANNEL_TYPES = ['i', 'l', 'p', 'f', 's'];
@@ -33,13 +33,6 @@ export function getChannelById(channelId: string | null | undefined, mixer: Soun
       default:
         return null;
     }
-}
-
-/** Get the preamp (gain, phantom power) of an input channel, `null` for all other channels */
-export function getHwChannelById(channelId: string | null | undefined, mixer: SoundcraftUI): HwChannel | null {
-    if (!channelId) return null;
-    const [type, index] = channelId.split('.');
-    return (type === 'i') ? mixer.hw(Number(index) + 1) : null;
 }
 
 /** Get the parametric EQ of a channel, `null` if the channel has none */

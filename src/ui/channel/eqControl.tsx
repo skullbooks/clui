@@ -1,10 +1,13 @@
-import { ChannelEq, EqBand, EqFilter, faderValueToFrequency, faderValueToQ, frequencyToFaderValue, qToFaderValue } from 'soundcraft-ui-connection';
-import Button from '../components/button';
-import Knob from '../components/knob';
-import { useObservable } from '../hooks/useObservable';
-import { bellGainDB, highPassGainDB, lowPassGainDB } from '../utils/eqCurve';
-import { LedMode } from '../utils/knobLeds';
+import { ChannelEq, EqBand, EqFilter, faderValueToFrequency, faderValueToQ, frequencyToFaderValue, qToFaderValue, SoundcraftUI } from 'soundcraft-ui-connection';
+import Button from '../../components/button';
+import Knob from '../../components/knob';
+import { useObservable } from '../../hooks/useObservable';
+import { formatDB } from '../../utils/dynamics';
+import { bellGainDB, highPassGainDB, lowPassGainDB } from '../../utils/eqCurve';
+import { formatFrequency } from '../../utils/format';
+import { LedMode } from '../../utils/knobLeds';
 import EqCurve from './eqCurve';
+import { Spectrum, SpectrumButton } from './spectrum';
 
 const BAND_COLORS = ['#ff5252', '#ffb300', '#66bb6a', '#42a5f5'];
 const FILTER_COLOR = '#ce93d8';
@@ -13,8 +16,6 @@ const FILTER_COLOR = '#ce93d8';
 const HPF_RANGE = [20, 1000];
 const LPF_RANGE = [1000, 22050];
 
-const formatFrequency = (hz: number) => (hz < 1000) ? `${hz} Hz` : `${(hz / 1000).toFixed(2)} k`;
-const formatGain = (db: number) => `${db > 0 ? '+' : ''}${db.toFixed(1)} dB`;
 
 function useBand(band: EqBand) {
   return {
@@ -32,12 +33,14 @@ function BandKnobs({ band, color, frequency, q, gain, gainDB }: ReturnType<typeo
   return (
     <div className='eq-column' style={{ borderTopColor: color }}>
       <strong>{name}</strong>
-      <Knob label={`${name} Gain`} caption='Gain' text={formatGain(gainDB)} value={gain} leds='center' resetValue={0.5} color={color}
+      <div className='button-row'>
+        <Knob medium label={`${name} Frequency`} caption='Freq' text={formatFrequency(frequency)} value={frequencyToFaderValue(frequency)} leds='point' color={color}
+          onChange={value => band.setFrequency(faderValueToFrequency(value))} />
+        <Knob medium label={`${name} Q`} caption='Q' text={q.toFixed(2)} value={qToFaderValue(q)} leds='width' color={color}
+          onChange={value => band.setQ(faderValueToQ(value))} />
+      </div>
+      <Knob medium label={`${name} Gain`} caption='Gain' text={formatDB(gainDB)} value={gain} leds='center' resetValue={0.5} color={color}
         onChange={value => band.setGain(value)} />
-      <Knob label={`${name} Frequency`} caption='Freq' text={formatFrequency(frequency)} value={frequencyToFaderValue(frequency)} leds='point' color={color}
-        onChange={value => band.setFrequency(faderValueToFrequency(value))} />
-      <Knob label={`${name} Q`} caption='Q' text={q.toFixed(2)} value={qToFaderValue(q)} leds='width' color={color}
-        onChange={value => band.setQ(faderValueToQ(value))} />
     </div>
   );
 }
@@ -47,13 +50,13 @@ function FilterKnob({ name, leds, filter, frequency, range, isOff }: {
   name: string, leds: LedMode, filter: EqFilter, frequency: number, range: number[], isOff: boolean
 }) {
   const [min, max] = range.map(frequencyToFaderValue);
-  return <Knob label={name} caption={name} text={isOff ? 'OFF' : formatFrequency(frequency)} color={FILTER_COLOR} leds={isOff ? 'off' : leds}
+  return <Knob medium label={name} caption={name} text={isOff ? 'OFF' : formatFrequency(frequency)} color={FILTER_COLOR} leds={isOff ? 'off' : leds}
     value={(frequencyToFaderValue(frequency) - min) / (max - min)}
     onChange={value => filter.setFrequency(faderValueToFrequency(min + value * (max - min)))} />;
 }
 
 /** @param hasLowPass only input channels have a low-pass filter, `eq.lpf` throws on all others */
-function EqControl({ eq, hasLowPass }: { eq: ChannelEq, hasLowPass: boolean }) {
+function EqControl({ mixer, channelId, eq, hasLowPass }: { mixer: SoundcraftUI, channelId: string, eq: ChannelEq, hasLowPass: boolean }) {
   const lpf = hasLowPass ? eq.lpf : null;
   const bypass = useObservable(eq.bypass$, false);
   const bands = [useBand(eq.band(1)), useBand(eq.band(2)), useBand(eq.band(3)), useBand(eq.band(4))];
@@ -78,12 +81,16 @@ function EqControl({ eq, hasLowPass }: { eq: ChannelEq, hasLowPass: boolean }) {
   }));
 
   return (
-    <section className='panel eq-panel'>
+    <section className='panel eq-panel' aria-label='Parametric EQ'>
       <header>
         <strong>Parametric EQ</strong>
+        <SpectrumButton mixer={mixer} channelId={channelId} />
         <Button lit={!bypass} color='green' onPress={() => eq.setBypass(!bypass)}>EQ ON</Button>
       </header>
-      <EqCurve bands={curveBands} getGainDB={getGainDB} active={!bypass} />
+      <div className='eq-display'>
+        <Spectrum mixer={mixer} channelId={channelId} />
+        <EqCurve bands={curveBands} getGainDB={getGainDB} active={!bypass} />
+      </div>
       <div className='eq-columns'>
         <div className='eq-column' style={{ borderTopColor: FILTER_COLOR }}>
           <strong>Filter</strong>

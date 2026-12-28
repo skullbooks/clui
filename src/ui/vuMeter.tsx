@@ -1,27 +1,11 @@
 import { useEffect, useRef } from 'react';
-import { filter, map, Observable, shareReplay } from 'rxjs';
 import { SoundcraftUI } from 'soundcraft-ui-connection';
-import { Meter, parseMeters, toMeterPosition } from '../utils/meters';
+import { toMeterPosition } from '../utils/meters';
+import { getMeters$ } from '../utils/meterStream';
 
 const PEAK_HOLD_MS = 2000;
 /** Full height of the gain reduction bar in dB */
 const REDUCTION_RANGE = 20;
-
-const cache = new WeakMap<SoundcraftUI, Observable<Record<string, Meter>>>();
-
-/** The mixer sends meters only when they change, so new subscribers get the last ones */
-function getMeters$(mixer: SoundcraftUI) {
-  let meters$ = cache.get(mixer);
-  if (!meters$) {
-    meters$ = mixer.conn.inbound$.pipe(
-      filter(message => message.startsWith('VU2^')),
-      map(message => parseMeters(message.slice(4))),
-      shareReplay(1)
-    );
-    cache.set(mixer, meters$);
-  }
-  return meters$;
-}
 
 /**
  * Level, gain reduction and gate of a channel. The grey bar is the level before the fader, so that you see a signal

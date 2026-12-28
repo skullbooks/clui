@@ -1,0 +1,98 @@
+import { Page } from '@playwright/test';
+import { expect, test } from './fixtures';
+
+async function openChannel(page: Page, channelId: string) {
+  await page.goto('/');
+  await page.locator(`[data-channel="${channelId}"]`).getByRole('button', { name: 'SEL' }).tap();
+  await page.getByRole('button', { name: 'Channel', exact: true }).tap();
+}
+
+test('gate and compressor', async ({ page, mixer, touch }) => {
+  Object.assign(mixer.state, { 'i.0.gate.thresh': 0.5, 'i.0.gate.bypass': 1, 'i.0.dyn.ratio': 0.25 });
+  await openChannel(page, 'i.0');
+  const threshold = page.getByRole('slider', { name: 'Gate Threshold' });
+  const ratio = page.getByRole('slider', { name: 'Compressor Ratio' });
+  await expect(threshold).toHaveAttribute('aria-valuetext', '-42.0 dB');
+  await expect(ratio).toHaveAttribute('aria-valuetext', '4.0 : 1');
+
+  // both at the same time, turning right gives more ratio
+  await touch.down(threshold, ratio);
+  await touch.move({ x: 0, y: -60 }, { x: 0, y: -30 });
+  await touch.up();
+  await expect.poll(() => mixer.state['i.0.dyn.ratio']).toBeCloseTo(0.15, 2);
+  expect(mixer.state['i.0.gate.thresh']).toBeCloseTo(0.7, 2);
+
+  await page.getByRole('button', { name: 'Gate ON' }).tap();
+  await expect.poll(() => mixer.state['i.0.gate.bypass']).toBe(0);
+
+  mixer.setMeter('i.0', [200, 200, 200, 0, 0, 110]);
+  await expect(page.getByRole('status', { name: 'Gate state' })).toHaveText('Closed');
+  await expect(page.getByRole('meter', { name: 'Gain reduction' }).locator('.lit')).not.toHaveCount(0);
+});
+
+test('sends and groups, also for the other side of a stereo link', async ({ page, mixer }) => {
+  Object.assign(mixer.state, { 'i.0.stereoIndex': 0, 'i.1.stereoIndex': 1, 'a.1.name': 'DRUMS', 'i.0.mgmask': 1 });
+  await openChannel(page, 'i.0');
+  const send = page.getByRole('group', { name: 'AUX 2' });
+  await expect(send.getByText('DRUMS')).toBeVisible();
+  await send.getByRole('slider').press('ArrowUp');
+  await send.getByRole('button', { name: 'ON' }).tap();
+  await send.getByRole('button', { name: 'AUX 2 post fader' }).tap();
+  await expect.poll(() => ['value', 'mute', 'post'].map(name => mixer.state[`i.1.aux.1.${name}`])).toEqual([0.01, 1, 1]);
+
+  await page.getByRole('button', { name: 'DCA 3' }).tap();
+  await page.getByRole('button', { name: 'Mute group 2' }).tap();
+  await expect.poll(() => [mixer.state['i.1.vca'], mixer.state['i.1.mgmask']]).toEqual([2, 3]);
+  await page.getByRole('button', { name: 'DCA 3' }).tap();
+  await expect.poll(() => mixer.state['i.0.vca']).toBe(-1);
+});
+
+test('preamp follows the patch, 48V must be held', async ({ page, mixer }) => {
+  await openChannel(page, 'i.0');
+  await page.getByRole('button', { name: 'Patch' }).tap();
+  await page.getByRole('dialog').getByRole('button', { name: 'In 6', exact: true }).tap();
+  await expect.poll(() => mixer.state['i.0.src']).toBe('hw.5');
+
+  const phantom = page.getByRole('button', { name: 'Phantom power, hold' });
+  await phantom.tap();
+  await page.waitForTimeout(1000);
+  expect(mixer.state['hw.5.phantom']).toBe(0);
+  await phantom.click({ delay: 1000 });
+  await expect.poll(() => mixer.state['hw.5.phantom']).toBe(1);
+  expect(mixer.state['hw.0.phantom']).toBe(0);
+
+  await page.getByRole('textbox', { name: 'Name' }).fill('Kick^in');
+  await page.getByRole('textbox', { name: 'Name' }).press('Enter');
+  await expect.poll(() => mixer.state['i.0.name']).toBe('Kick_in');
+});
+
+test('graphic EQ of an AUX', async ({ page, mixer, touch }) => {
+  await openChannel(page, 'a.0');
+  const [first, second] = ['20 Hz', '1k Hz'].map(name => page.getByRole('slider', { name, exact: true }));
+  await touch.down(first, second);
+  await touch.move({ x: 0, y: 50 }, { x: 0, y: -50 });
+  await touch.up();
+  await expect.poll(() => Number(mixer.state['a.0.eq.peak.17'])).toBeGreaterThan(0.55);
+  expect(mixer.state['a.0.eq.peak.0']).toBeLessThan(0.45);
+});
+
+test('spectrum is switched on by hand and then follows the selection', async ({ page, context, mixer }) => {
+  mixer.state['var.rta'] = '';
+  await openChannel(page, 'i.0');
+  await page.getByRole('button', { name: 'Spectrum' }).tap();
+  await expect.poll(() => mixer.state['var.rta']).toBe('i.0');
+  await expect(page.locator('.spectrum polygon')).toHaveAttribute('points', /,/);
+
+  const second = await context.newPage();
+  await second.goto(page.url());
+  await second.locator('[data-channel="i.3"]').getByRole('button', { name: 'SEL' }).tap();
+  await expect.poll(() => mixer.state['var.rta']).toBe('i.3');
+});
+
+test('the channel view fits on the screen', async ({ page }) => {
+  for (const channelId of ['i.0', 'a.0', 'm']) {
+    await openChannel(page, channelId);
+    const overflow = await page.locator('.channel-view').evaluate(view => [view.scrollHeight - view.clientHeight, view.scrollWidth - view.clientWidth]);
+    expect(overflow, channelId).toEqual([0, 0]);
+  }
+});

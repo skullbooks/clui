@@ -22,7 +22,7 @@ function ConnectionOverlay({ connection }: { connection: Connection }) {
           ? 'The mixer keeps playing with its last settings. Controls are locked until it answers again.'
           : `Waiting for the mixer at ${getMixerAddress()}`}</p>
         <form onSubmit={e => { e.preventDefault(); save(); }}>
-          <label>Mixer address <input value={address} onChange={e => setAddress(e.target.value)} /></label>
+          <label>Mixer address <input className='text-field' value={address} onChange={e => setAddress(e.target.value)} /></label>
           <Button onPress={save}>Connect</Button>
         </form>
       </section>

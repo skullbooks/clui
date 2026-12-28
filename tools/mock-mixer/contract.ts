@@ -1,3 +1,4 @@
+import { parseMeters } from '../../src/utils/meters';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 
 /** Client without any library, to see exactly what a mixer sends */
@@ -40,13 +41,22 @@ export class TestClient {
     return this.messages;
   }
 
-  /** Remember the state, to return to it with `restore()` */
-  remember() {
+  /** Remember the state, to return to it with `restore()`. Throws while somebody uses the mixer. */
+  async remember() {
+    this.messages = [];
+    await wait(this.replyTime);
+    const isPlaying = this.state['var.currentState'] === 2;
+    const { post } = parseMeters(this.meters).m;
+    if (isPlaying || post > -70 || this.messages.some(message => message.startsWith('SET'))) {
+      throw new Error('Somebody is using the mixer. Try again later.');
+    }
     this.initial = { ...this.state };
   }
 
   /** Load the snapshot, then set what is not part of it. Returns the paths that are still different. */
   async restore() {
+    // never touch a mixer that is in use
+    if (!Object.keys(this.initial).length) return [];
     const isChanged = (path: string) => !path.startsWith('var.') && this.state[path] !== this.initial[path];
     const write = () => Object.keys(this.initial).filter(isChanged).forEach(path => {
       const value = this.initial[path];
@@ -86,7 +96,7 @@ export function describeMixerContract(replyTime: number, start: () => Promise<{ 
       other = new TestClient(mixer.port, replyTime);
       await vi.waitFor(() => expect(Object.keys(client.state).length).toBeGreaterThan(6000), { timeout: 5000 });
       await wait(500);
-      client.remember();
+      await client.remember();
     });
 
     afterAll(async () => {

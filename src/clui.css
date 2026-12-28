@@ -69,31 +69,293 @@ body {
 .channel-view {
   display: flex;
   flex: 1;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 10px;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px;
   overflow: auto;
 }
 
+.channel-row {
+  display: flex;
+  flex: 1 0 auto;
+  gap: 8px;
+}
+
+.channel-row.bottom {
+  flex: 0 0 auto;
+}
+
 .panel {
-  padding: 16px;
+  padding: 12px;
   border-radius: 8px;
   background: var(--surface);
 }
 
 .panel header {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
-  margin-bottom: 12px;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.panel header strong {
+  flex: 1;
+}
+
+.panel header .button {
+  min-width: 60px;
 }
 
 .preamp-panel {
   display: flex;
-  flex: 0 0 170px;
+  flex: 0 0 236px;
+  gap: 12px;
+}
+
+.preamp-controls {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.button-row {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  justify-content: center;
+  gap: 8px;
+}
+
+.button-row .button {
+  flex: 1;
+}
+
+.button-row .knob {
+  flex: 0 1 100px;
+}
+
+.button-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 80px);
+  gap: 8px;
+}
+
+.swatch {
+  display: block;
+  min-width: 40px;
+  height: 26px;
+  border-radius: 4px;
+  line-height: 26px;
+}
+
+.text-field {
+  width: 100%;
+  height: var(--touch-size);
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+  color: inherit;
+  font: inherit;
+  font-weight: bold;
+}
+
+/* ---------- dynamics ---------- */
+
+.dynamics-panel {
+  flex: 0 0 276px;
+}
+
+.dynamics-curve {
+  display: block;
+  width: 170px;
+  margin: 0 auto 10px;
+  border: 1px solid var(--led-off);
+  border-radius: 6px;
+  background: #101114;
+}
+
+.knob-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+}
+
+.reduction-meter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin-bottom: 10px;
+}
+
+.reduction-meter span {
+  width: 22px;
+  border-radius: 3px;
+  background: var(--led-off);
+  color: var(--text-dim);
+  font-size: 11px;
+  text-align: center;
+}
+
+.reduction-meter .lit {
+  background: var(--led-red);
+  color: #111;
+}
+
+.gate-led {
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--led-yellow);
+  color: #111;
+  font-size: 12px;
+}
+
+.gate-led.open {
+  background: var(--led-off);
+  color: var(--text-dim);
+}
+
+/* ---------- sends and groups ---------- */
+
+.sends-panel {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 6px;
+}
+
+.send {
+  display: flex;
+  flex: 1 1 0;
   flex-direction: column;
   align-items: stretch;
-  gap: 12px;
+  gap: 6px;
+  max-width: 120px;
+  min-width: 0;
+  text-align: center;
+}
+
+.send strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.send small {
+  color: var(--text-dim);
+}
+
+.groups-panel {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.group-row > div:last-child {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.group-button {
+  width: 62px;
+  overflow: hidden;
+}
+
+.group-button span,
+.group-button small {
+  display: block;
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+}
+
+.group-button span {
+  font-size: 14px;
+}
+
+/* ---------- graphic EQ ---------- */
+
+.geq-panel {
+  display: flex;
+  flex: 1 0 340px;
+  gap: 14px;
+}
+
+.geq-side {
+  display: flex;
+  flex: 0 0 100px;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.geq-bands {
+  position: relative;
+  display: flex;
+  flex: 1;
+}
+
+.geq-band {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  color: var(--text-dim);
+}
+
+.geq-band.changed {
+  color: var(--text);
+}
+
+.geq-track {
+  position: relative;
+  flex: 1;
+  width: 4px;
+  border-radius: 2px;
+  background: linear-gradient(#000 0 calc(50% - 1px), var(--text-dim) 0 calc(50% + 1px), #000 0);
+  box-shadow: 0 0 0 1px var(--led-off);
+}
+
+.geq-level {
+  position: absolute;
+  width: 100%;
+  background: var(--led-blue);
+}
+
+.geq-cap {
+  position: absolute;
+  left: 50%;
+  width: 46px;
+  height: 40px;
+  margin-left: -23px;
+  transform: translateY(50%);
+  border: 1px solid #000;
+  border-radius: 5px;
+  background: linear-gradient(#5b6069, #3d4148 45%, #fff 45%, #fff 55%, #3d4148 55%, #24272c);
+  box-shadow: 0 2px 6px #000a;
+  cursor: grab;
+  touch-action: none;
+}
+
+.spectrum {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.spectrum polygon {
+  fill: #2ed3c0;
+  fill-opacity: .28;
 }
 
 /* ---------- channel strip ---------- */
@@ -173,6 +435,16 @@ body {
 
 .button.blink {
   animation: blink 1s step-end infinite;
+}
+
+/* fills up while a button is held */
+.button.holding {
+  background: linear-gradient(var(--led), var(--led)) left / 100% 100% no-repeat var(--surface-raised);
+  animation: hold .8s linear;
+}
+
+@keyframes hold {
+  from { background-size: 0 100%; }
 }
 
 @keyframes blink {
@@ -357,23 +629,20 @@ body {
   border-color: var(--led-red);
 }
 
+.overlay .dialog {
+  max-width: none;
+}
+
 .overlay form {
   display: flex;
   align-items: end;
   gap: 10px;
 }
 
-.overlay input {
+.overlay form .text-field {
   display: block;
   width: 260px;
-  height: var(--touch-size);
   margin-top: 4px;
-  padding: 0 10px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--background);
-  color: inherit;
-  font: inherit;
 }
 
 /* ---------- knob ---------- */
@@ -389,6 +658,12 @@ body {
 .knob.small {
   width: 100%;
   max-width: 84px;
+}
+
+.knob.medium {
+  width: 100px;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .knob[aria-disabled=true] {
@@ -419,11 +694,11 @@ body {
 
 .eq-panel {
   flex: 1;
-  max-width: 1300px;
+  min-width: 0;
 }
 
-.eq-panel header .button {
-  min-width: 90px;
+.eq-display {
+  position: relative;
 }
 
 .eq-curve {
@@ -435,14 +710,18 @@ body {
   touch-action: none; /* dragging must not scroll the page. Has no effect on elements inside of the svg */
 }
 
+.eq-display .spectrum {
+  z-index: 1;
+}
+
 .eq-point {
   cursor: grab;
 }
 
 .eq-columns {
   display: flex;
-  gap: 12px;
-  margin-top: 16px;
+  gap: 8px;
+  margin-top: 10px;
 }
 
 .eq-column {
@@ -450,8 +729,9 @@ body {
   flex: 1;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 10px 0;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px 4px;
   border-top: 4px solid;
   background: #22252a;
 }

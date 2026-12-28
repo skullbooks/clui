@@ -34,7 +34,8 @@ call takes effect immediately, for everyone. Use the mock mixer for development 
 When a check needs the real mixer, never connect to it directly. Use `pnpm real-mixer` (a guarded proxy on
 `ws://localhost:8098`) or `pnpm test:mixer`. The guard only allows changes while the show `CLUI` is loaded, and only saves
 under names that start with `test-`. Loading the snapshot `Base` afterwards is not
-enough, because mute group assignments are not part of it: use `remember()` and `restore()` of `TestClient`. Do not weaken the guard to get a check done.
+enough, because mute group assignments are not part of it: use `remember()` and `restore()` of `TestClient`. The checks do not start while somebody
+uses the mixer (player running, signal, or changes by others). Do not weaken any of this to get a check done.
 
 The development plan with rules, milestones and decisions is `docs/PLAN.md`. Work on the branch `claude-dev`.
 
@@ -49,9 +50,7 @@ src/utils/channelFinder.ts  channel ID -> library object (channel, preamp, EQ)
 src/hooks/useObservable.ts  mixer value (RxJS) -> React state
 src/ui/faderBlock.tsx       group of channel strips with a bank switch
 src/ui/mixChannel.tsx       one channel strip: gain/pan knob, SEL, name, ON, fader
-src/ui/soloChannel.tsx      "Channel" view of the selected channel
-src/ui/eqControl.tsx        parametric EQ: LED knobs per band, filters, EQ ON
-src/ui/eqCurve.tsx          frequency response with a touch point per band
+src/ui/channel/             channel view: channelView.tsx places one panel per section
 src/hooks/useLinkedSelection.ts  selected channel, shared between linked windows
 src/hooks/useDrag.ts        relative multi-touch dragging
 src/hooks/useMixerState.ts  values and actions that depend on several mixer values
@@ -62,7 +61,11 @@ src/utils/watchdogWebSocket.ts  notices a dead connection after 3 seconds
 src/ui/vuMeter.tsx          meter of a strip, writes to the DOM without React
 src/ui/userKey.tsx          user key, switches a mute group
 src/ui/connectionOverlay.tsx    locks the controls without connection, sets the mixer address
-src/ui/gainKnob.tsx         preamp gain, used in both views
+src/ui/gainKnob.tsx         gain of the patched preamp, used in both views
+src/hooks/useParam.ts       read and write any mixer value by its path, also on linked channels
+src/statics/channelFeatures.ts  what each channel type has (gate, sends, groups, ...)
+src/utils/dynamics.ts       gate and compressor values in dB, ms and ratio
+src/utils/linkedPaths.ts    which values are the same on both sides of a stereo link
 src/components/             Knob, Fader, Button, ButtonGroup: own touch components, without mixer knowledge
 src/clui.css                all styles, colours are variables at the top
 tools/mock-mixer/           mock server and state dump of a real Ui24R
@@ -110,7 +113,8 @@ the selected channel by `BroadcastChannel`, so this works within one browser, no
 
 ## Known gaps
 
-- The channel view only has gain and EQ. Gate, compressor and sends are missing.
+- No de-esser, and no pan for the sends to a stereo AUX.
+- The scale of the gain reduction meter is not checked with the real mixer yet (`tools/real-mixer/dynamics.mixer.ts`).
 - The EQ curve is calculated with standard formulas and may differ slightly from the mixer.
 - User keys can only switch mute groups, and their assignment is hard-coded.
 - The layout in `config.ts` is hard-coded. View and bank are separate per window.

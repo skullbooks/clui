@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { SoundcraftUI } from 'soundcraft-ui-connection';
 import ButtonGroup from '../components/buttonGroup';
 import { AppState, FaderBankKnobMode, FaderBlockType, UserUiConfig } from '../interfaces/states';
-import { getChannelById, getHwChannelById } from '../utils/channelFinder';
+import { getChannelById } from '../utils/channelFinder';
 import MixChannel from './mixChannel';
 
 const knobModes = [
@@ -41,7 +41,6 @@ function FaderBlock({channelCount, mixer, appState, userFaderBlockConfig, bankCo
       mixer={mixer}
       channelId={channelId}
       channel={channel}
-      hwChannel={getHwChannelById(channelId, mixer)}
       appState={appState}
     />;
   });

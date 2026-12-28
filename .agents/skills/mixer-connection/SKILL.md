@@ -40,13 +40,12 @@ All state is a flat list of paths, e.g. `i.0.eq.b1.freq`. Search `tools/mock-mix
 for the path, then:
 
 ```ts
-mixer.store.state$.pipe(map(state => state['i.0.gate.thresh']), distinctUntilChanged()) // read
-mixer.conn.setd('i.0.gate.thresh', 0.5)   // numbers: SETD^path^value
-mixer.conn.sets('i.0.name', 'Kick')       // strings: SETS^path^value
+const [threshold, setThreshold] = useParam(mixer, `${channelId}.gate.thresh`, 0)
+const [bypass, toggleBypass] = useSwitch(mixer, `${channelId}.gate.bypass`)
 ```
 
-Raw writes are not applied to stereo-linked channels. If the function is generally useful, propose it to
-https://github.com/fmalcher/soundcraft-ui instead of maintaining a fork.
+These also write to the other side of a stereo link, which `mixer.conn.setd()` does not. Conversions to dB or ms are in the
+original app (search for `VtoTHRESH` and similar in its source). The spectrum uses `var.rta`, which is shared by all clients.
 
 ## Finding out how the mixer behaves
 

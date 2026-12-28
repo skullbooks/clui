@@ -7,9 +7,10 @@ import { useConnection } from './hooks/useConnection';
 import { openChannelWindow, useLinkedSelection } from './hooks/useLinkedSelection';
 import { AppState, FaderBankKnobMode, FaderBlockType } from './interfaces/states';
 import { mixerUiConfig, userUiConfig } from './statics/config';
+import ChannelView from './ui/channel/channelView';
+import { useFollowingSpectrum } from './ui/channel/spectrum';
 import ConnectionOverlay from './ui/connectionOverlay';
 import FaderBlock from './ui/faderBlock';
-import SoloChannel from './ui/soloChannel';
 import UserKey from './ui/userKey';
 
 declare global {
@@ -36,6 +37,7 @@ function App({mixer}: {mixer: SoundcraftUI}) {
 
   const connection = useConnection(mixer);
   const [selectedChannel, selectChannel] = useLinkedSelection();
+  useFollowingSpectrum(mixer, selectedChannel);
   const [bankKnobMode, changeBankKnobMode] = useState(FaderBankKnobMode.gain);
   const [view, setView] = useState(getInitialView);
 
@@ -57,7 +59,7 @@ function App({mixer}: {mixer: SoundcraftUI}) {
   if (view === 'channel') {
     return (
       <main className='app'>
-        <SoloChannel key={selectedChannel} mixer={mixer} channelId={selectedChannel} />
+        <ChannelView mixer={mixer} channelId={selectedChannel} />
         {mainSidebar}
         <ConnectionOverlay connection={connection} />
       </main>

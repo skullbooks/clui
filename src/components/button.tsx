@@ -11,7 +11,7 @@ function Button({ children, onPress, lit, color = 'white', blink, disabled, labe
   onPress: () => void,
   /** LED state, leave it out for buttons without a state */
   lit?: boolean,
-  color?: 'white' | 'red' | 'green' | 'yellow',
+  color?: 'white' | 'red' | 'green' | 'yellow' | 'teal',
   blink?: boolean,
   disabled?: boolean,
   /** full name, if the visible text is not clear enough */

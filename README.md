@@ -25,6 +25,7 @@ Without a mixer, start the simulated one with `pnpm mock-mixer` and set `VITE_MI
 pnpm test                # unit and component tests
 pnpm test:e2e:install    # once: browser for the next command
 pnpm test:e2e            # browser tests with a simulated mixer
+pnpm test:mixer          # checks on the real mixer, only changes the show CLUI
 ```
 
 Structure, conventions and known gaps are described in [AGENTS.md](AGENTS.md).

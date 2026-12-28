@@ -1,0 +1,34 @@
+import { expect, test } from 'vitest';
+import { parseMeters, toMeterPosition } from './meters';
+
+// recorded from a real Ui24R: input 1 with the noise of the open preamp
+const RECORDED = [24, 2, 6, 4, 10, 2, 2, 0];
+
+function build(channels: Record<number, number[]>) {
+  const bytes = new Uint8Array(306);
+  bytes.set(RECORDED);
+  for (const [offset, values] of Object.entries(channels)) bytes.set(values, Number(offset));
+  return parseMeters(btoa(String.fromCharCode(...bytes)));
+}
+
+test('finds every channel type at its position', () => {
+  const meters = build({
+    8: [34, 50, 28, 34, 50, 247], // i.0
+    164: [60, 120, 60, 120, 0, 0, 119], // s.0
+    206: [0, 60, 0, 240, 0, 0, 247], // f.0
+    234: [120, 180, 0, 0, 247], // a.0
+    284: [60, 120, 0, 0, 247, 0, 180, 0, 0, 247], // m.0 and m.1
+    300: [0, 60, 0, 0, 0, 247], // l.1
+  });
+  expect(meters['i.0'].pre).toBeCloseTo(-63.3, 1);
+  expect(meters['i.0']).toMatchObject({ reduction: 0, gateOpen: true });
+  expect(meters['s.0']).toMatchObject({ pre: -40, post: -40, gateOpen: false });
+  expect(meters['f.0']).toMatchObject({ pre: -60, post: 0 });
+  expect(meters['a.0']).toMatchObject({ pre: -40, post: -20 });
+  expect(meters.m).toMatchObject({ pre: -60, post: -20 });
+  expect(meters['l.1'].pre).toBe(-60);
+});
+
+test('scale shows the upper 60 dB', () => {
+  expect([-80, -60, -30, 0].map(toMeterPosition)).toEqual([0, 0, 0.5, 1]);
+});

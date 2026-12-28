@@ -3,11 +3,14 @@ import { SoundcraftUI } from 'soundcraft-ui-connection';
 import './clui.css';
 import Button from './components/button';
 import ButtonGroup from './components/buttonGroup';
+import { useConnection } from './hooks/useConnection';
 import { openChannelWindow, useLinkedSelection } from './hooks/useLinkedSelection';
 import { AppState, FaderBankKnobMode, FaderBlockType } from './interfaces/states';
 import { mixerUiConfig, userUiConfig } from './statics/config';
+import ConnectionOverlay from './ui/connectionOverlay';
 import FaderBlock from './ui/faderBlock';
 import SoloChannel from './ui/soloChannel';
+import UserKey from './ui/userKey';
 
 declare global {
   /** for debugging in the browser console */
@@ -21,12 +24,6 @@ const views: { key: View, text: string }[] = [
   { key: 'channel', text: 'Channel' },
 ];
 
-const customKeys = Array.from({ length: mixerUiConfig.customKeysCount }, (_, i) => ({
-  key: `${i + 1}`,
-  text: `${i + 1}`,
-  label: userUiConfig.customKeys?.[i + 1]?.name ?? `Custom key ${i + 1}`,
-}));
-
 function getInitialView(): View {
   return (new URLSearchParams(window.location.search).get('view') === 'channel') ? 'channel' : 'fader';
 }
@@ -34,20 +31,15 @@ function getInitialView(): View {
 function App({mixer}: {mixer: SoundcraftUI}) {
   useEffect(() => {
     window.mixer = mixer;
-    const subscription = mixer.status$.subscribe(status => console.log('Mixer Status:', status));
     mixer.connect();
-    return () => subscription.unsubscribe();
   }, [mixer]);
 
+  const connection = useConnection(mixer);
   const [selectedChannel, selectChannel] = useLinkedSelection();
   const [bankKnobMode, changeBankKnobMode] = useState(FaderBankKnobMode.gain);
   const [view, setView] = useState(getInitialView);
 
   const appState: AppState = { selectedChannel, selectChannel, bankKnobMode, changeBankKnobMode };
-
-  const onCustomKeyPressed = (key: string) => {
-    console.log("DEBUG CustomKey", key);
-  };
 
   const mainSidebar = (
     <aside key='mainSidebar' className='sidebar'>
@@ -55,7 +47,10 @@ function App({mixer}: {mixer: SoundcraftUI}) {
       <ButtonGroup title='Views' items={views} value={view} onPress={setView} />
       <Button label='Open channel window' onPress={openChannelWindow}>2nd</Button>
       <div className='sidebar-space' />
-      <ButtonGroup title='Custom Keys' items={customKeys} onPress={onCustomKeyPressed} />
+      <div className='button-group' role='group' aria-label='User keys'>
+        <div className='button-group-title'>User keys</div>
+        {userUiConfig.userKeys.map((action, i) => <UserKey key={i} mixer={mixer} action={action} />)}
+      </div>
     </aside>
   );
 
@@ -64,6 +59,7 @@ function App({mixer}: {mixer: SoundcraftUI}) {
       <main className='app'>
         <SoloChannel key={selectedChannel} mixer={mixer} channelId={selectedChannel} />
         {mainSidebar}
+        <ConnectionOverlay connection={connection} />
       </main>
     );
   }
@@ -83,7 +79,12 @@ function App({mixer}: {mixer: SoundcraftUI}) {
   const hasMasterBlock = mixerUiConfig.faderBlocks.some(({ type }) => type === FaderBlockType.master);
   faderBlocks.splice(hasMasterBlock ? faderBlocks.length-1 : faderBlocks.length, 0, mainSidebar);
 
-  return <main className='app'>{faderBlocks}</main>;
+  return (
+    <main className='app'>
+      {faderBlocks}
+      <ConnectionOverlay connection={connection} />
+    </main>
+  );
 }
 
 export default App;

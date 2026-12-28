@@ -12,6 +12,7 @@
   --led-red: #f44336;
   --led-green: #43a047;
   --led-yellow: #ffb300;
+  --led-teal: #2ed3c0;
   --led-blue: #4fc3f7;
   --touch-size: 48px;
 }
@@ -113,6 +114,7 @@ body {
   overflow: hidden;
   padding: 3px 4px 6px;
   border: 1px solid #2f6f9f;
+  border-bottom-width: 6px; /* colour of the channel */
   border-radius: 5px;
   background: #16344b;
   color: #b9e2ff;
@@ -159,6 +161,7 @@ body {
 .led-white { --led: var(--led-white); }
 .led-red { --led: var(--led-red); }
 .led-green { --led: var(--led-green); }
+.led-teal { --led: var(--led-teal); }
 .led-yellow { --led: var(--led-yellow); }
 
 .button.lit {
@@ -178,6 +181,12 @@ body {
     color: var(--led);
     box-shadow: none;
   }
+}
+
+.user-key {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
 }
 
 .button-group {
@@ -264,6 +273,87 @@ body {
   background: linear-gradient(#5b6069, #3d4148 46%, #fff 46%, #fff 54%, #3d4148 54%, #24272c);
   box-shadow: 0 3px 8px #000a;
   cursor: grab;
+}
+
+/* ---------- meter ---------- */
+
+.fader-row {
+  display: flex;
+  flex: 1;
+}
+
+.meter {
+  display: grid;
+  grid-template: 6px 6px 1fr / 4px 8px;
+  gap: 3px 2px;
+  margin: 24px 0;
+}
+
+.meter-peak,
+.meter-gate {
+  grid-column: 1 / 3;
+  border-radius: 2px;
+  background: var(--led-off);
+}
+
+.meter.peak .meter-peak { background: var(--led-red); }
+.meter.gate-closed .meter-gate { background: var(--led-yellow); }
+
+.meter-level,
+.meter-reduction {
+  background: #000;
+}
+
+.meter-level div {
+  height: 100%;
+  background: linear-gradient(var(--led-red) 0 5%, var(--led-yellow) 5% 25%, var(--led-green) 25%);
+  clip-path: inset(100% 0 0 0);
+}
+
+.meter-reduction div {
+  height: 0;
+  background: var(--led-yellow);
+}
+
+/* ---------- connection ---------- */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000a;
+  touch-action: none;
+}
+
+.overlay .panel {
+  max-width: 480px;
+  border: 2px solid var(--border);
+}
+
+.overlay.lost .panel {
+  border-color: var(--led-red);
+}
+
+.overlay form {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+}
+
+.overlay input {
+  display: block;
+  width: 260px;
+  height: var(--touch-size);
+  margin-top: 4px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+  color: inherit;
+  font: inherit;
 }
 
 /* ---------- knob ---------- */

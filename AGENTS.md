@@ -17,20 +17,25 @@ Stack: React 19, TypeScript, Vite, RxJS, plain CSS with own components, and
 | `pnpm test` | Unit and component tests with Vitest (`src/**/*.test.ts(x)`), `pnpm test:watch` while working |
 | `pnpm test:e2e` | Browser tests with Playwright (`e2e/*.spec.ts`), including multi-touch |
 | `pnpm test:e2e:install` | Installs the browser for Playwright, needed once per (rebuilt) container |
+| `pnpm test:mixer` | Checks on the real mixer (`tools/**/*.mixer.ts`), through the guard. Only while the owner allows it |
+| `pnpm real-mixer` | Guarded access to the real mixer for the app and scripts, see below |
 | `pnpm lint` / `pnpm typecheck` | Static checks |
 
 Run lint, typecheck, both kinds of tests and the build before you finish a change.
 
-`VITE_MIXER_IP` sets the mixer address (default in `.env`, personal override in `.env.local`).
+`VITE_MIXER_IP` sets the default mixer address (`.env`, personal override in `.env.local`). An address that is entered in the
+app is stored in the browser (`localStorage`) and wins.
 
 ## Safety: the mixer may be live
 
-The default address is a real mixer that can be connected to a PA. Every `set…()` call takes effect
-immediately, for everyone. Use the mock mixer for development and automated checks, and only connect
-to the real one when the user asks for it.
+The default address is a real mixer that can be connected to a PA, and it stores shows that are in use. Every `set…()`
+call takes effect immediately, for everyone. Use the mock mixer for development and automated checks.
 
-The real mixer (192.168.101.196) also stores shows that are in use. Save, load, rename or delete only inside the show
-`CLUI`, and never overwrite its snapshot `Base`. The development plan with all rules and milestones is `docs/PLAN.md`.
+When a check needs the real mixer, never connect to it directly. Use `pnpm real-mixer` (a guarded proxy on
+`ws://localhost:8098`) or `pnpm test:mixer`. The guard only allows changes while the show `CLUI` is loaded, and only saves
+under names that start with `test-`. Load the snapshot `Base` of `CLUI` afterwards. Do not weaken the guard to get a check done.
+
+The development plan with rules, milestones and decisions is `docs/PLAN.md`. Work on the branch `claude-dev`.
 
 ## Structure
 
@@ -48,11 +53,20 @@ src/ui/eqControl.tsx        parametric EQ: LED knobs per band, filters, EQ ON
 src/ui/eqCurve.tsx          frequency response with a touch point per band
 src/hooks/useLinkedSelection.ts  selected channel, shared between linked windows
 src/hooks/useDrag.ts        relative multi-touch dragging
-src/hooks/useMute.ts        mute state including mute groups and VCAs
+src/hooks/useMixerState.ts  values and actions that depend on several mixer values
+src/hooks/useConnection.ts  connecting, online or lost
+src/utils/muteState.ts      rules for mute, mute groups, VCAs and CUE, measured with the real mixer
+src/utils/meters.ts         level, gain reduction and gate from the VU2 messages
+src/utils/watchdogWebSocket.ts  notices a dead connection after 3 seconds
+src/ui/vuMeter.tsx          meter of a strip, writes to the DOM without React
+src/ui/userKey.tsx          user key, switches a mute group
+src/ui/connectionOverlay.tsx    locks the controls without connection, sets the mixer address
 src/ui/gainKnob.tsx         preamp gain, used in both views
 src/components/             Knob, Fader, Button, ButtonGroup: own touch components, without mixer knowledge
 src/clui.css                all styles, colours are variables at the top
 tools/mock-mixer/           mock server and state dump of a real Ui24R
+tools/mock-mixer/contract.ts    protocol test that the mock and the real mixer must pass
+tools/real-mixer/           guard, proxy and checks for the real mixer
 e2e/                        browser tests, fixtures.ts provides the mock mixer and touch input
 ```
 
@@ -71,7 +85,8 @@ Channel IDs are the zero-based ones of the mixer protocol: `i.0` input 1, `l` li
 - Controls never jump to the touched position. Touching the fader track does nothing, only the cap moves.
 - All controls work at the same time with several fingers, e.g. mute while holding a fader.
 - SEL selects the channel in all linked windows, but never switches the view of a window.
-- ON button: red when the channel is muted, blinking red when it is only muted by a mute group or VCA.
+- ON button: red when the channel is muted, blinking red when it is only muted by a mute group or VCA. Pressing it then
+  opens the channel (`forceunmute`), like the Soundcraft app.
 - Planned: "sends on fader" to control the AUX mixes with the main faders.
 
 ## Linked windows
@@ -95,11 +110,9 @@ the selected channel by `BroadcastChannel`, so this works within one browser, no
 ## Known gaps
 
 - The channel view only has gain and EQ. Gate, compressor and sends are missing.
-- `src/utils/muteState.ts`: which channels MUTE ALL and MUTE FX affect is an assumption, not checked with a real mixer.
 - The EQ curve is calculated with standard formulas and may differ slightly from the mixer.
-- Custom keys only log to the console.
+- User keys can only switch mute groups, and their assignment is hard-coded.
 - The layout in `config.ts` is hard-coded. View and bank are separate per window.
-- There is no indication in the UI when the mixer connection is lost.
 
 ## Skills
 

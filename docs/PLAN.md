@@ -10,7 +10,8 @@ Tick items here when they are done, and note decisions in the last section.
    Save, load, rename and delete only inside the show `CLUI`. The snapshot `Base` is the starting point: load it, never
    overwrite it. Tests save under their own names that start with `test-` and delete them afterwards.
 2. This rule is enforced by code: all scripts and tests for the real mixer use one connection helper that rejects
-   every show command for another show, and that refuses to write while another show than `CLUI` is loaded.
+   every show command for another show, and that refuses to write while another show than `CLUI` is loaded
+   (`tools/real-mixer/`, start it with `pnpm real-mixer`).
    Settings, network, firmware and reset commands are always rejected.
 3. **No backend:** the build is a folder of static files. Settings and layers are in `localStorage`, windows talk by
    `BroadcastChannel`. The mixer stays the single source of truth for everything that is audio.
@@ -26,7 +27,7 @@ Tick items here when they are done, and note decisions in the last section.
 | Missing in the library | gate, compressor, de-esser, VCA, sub group and mute group assignment, patching, colours, gain reduction, RTA, create/rename/delete of shows and snapshots. All of it works with raw messages (`SETD`, `SETS`, `LOADSNAPSHOT^show^name`, ...) |
 | Meters | `VU2` messages also contain gain reduction and gate state per channel, `RTA` the spectrum |
 | RTA | There is one RTA for the whole mixer (`var.rta`). Showing it for a channel moves it for all other clients too |
-| Mute | In the original app, `forceunmute` beats everything, and MUTE ALL affects every strip. `src/utils/muteState.ts` assumes inputs only, which must be corrected after a check on the mixer |
+| Mute | Measured, see `src/utils/muteState.ts`: `forceunmute` beats everything, also the channel's own mute. MUTE ALL affects every channel type. The mixer does not reset `forceunmute`, that is the job of the app |
 | VCA | A muted VCA mutes its channels, and VCAs can be in mute groups |
 | Patching | `i.N.src` = `hw.N`, `li.N`, `none` ..., outputs in `hwoutaux`, `hwoutm`, `hwouthp`. Preamp gain belongs to the socket (`hw.N`), not to the channel |
 
@@ -36,13 +37,13 @@ Each milestone ends with a version that can be tried out, a short list of what t
 
 ### 1. Solid base and live fader view
 
-- [ ] Guarded connection helper and `pnpm test:mixer`, which runs checks on the real mixer. Never part of `pnpm test`
-- [ ] Mock with meters, RTA, shows, snapshots and patching, compared with recordings of the real mixer
-- [ ] Mixer address can be set in the app and is stored in the browser (now it is fixed in the build)
-- [ ] Clear warning when the connection is lost, controls locked until the mixer state is back
-- [ ] Meter with peak, gate and compressor indication on each strip
-- [ ] CUE button and channel colour on each strip, as on the CL surface
-- [ ] Mute logic corrected: channel, mute group, VCA, MUTE ALL, MUTE FX
+- [x] Guarded connection helper and `pnpm test:mixer`, which runs checks on the real mixer. Never part of `pnpm test`
+- [x] Mock with meters, RTA, shows, snapshots and patching, compared with recordings of the real mixer
+- [x] Mixer address can be set in the app and is stored in the browser (now it is fixed in the build)
+- [x] Clear warning when the connection is lost, controls locked until the mixer state is back
+- [x] Meter with peak, gate and compressor indication on each strip
+- [x] CUE button and channel colour on each strip, as on the CL surface
+- [x] Mute logic corrected: channel, mute group, VCA, MUTE ALL, MUTE FX
 
 Check: 8 faders at once, two windows, mute priorities, pulling the network cable.
 
@@ -112,3 +113,6 @@ Used unless the owner says otherwise:
 - 2026-12-28: Work stops after each milestone for feedback of the owner. No questions in between.
 - 2026-12-28: ON on a channel that is muted by a mute group or VCA opens the channel (`forceunmute`), as in the original app.
 - 2026-12-28: Sends on fader: a mode key plus SEL on the AUX or FX (Yamaha CL), and mixes can also be put on user keys.
+- 2026-12-28: Meters show sources before the fader and mixes after the fader. CUE follows the solo setting of the mixer
+  (one channel at a time, or several). SEL is teal and CUE yellow, close to the colours of the CL surface.
+- 2026-12-28: The 8 user keys switch the 6 mute groups, MUTE FX and MUTE ALL until they can be assigned (milestone 3).

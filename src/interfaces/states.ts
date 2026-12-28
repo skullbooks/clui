@@ -1,3 +1,5 @@
+import { MuteGroupId } from '../utils/muteState';
+
 export enum FaderBlockType {
     primary,
     master,
@@ -15,8 +17,7 @@ export interface UiConfig {
         channelCount: number,
         bankCount: number,
         type: FaderBlockType,
-    }[],
-    readonly customKeysCount: number
+    }[]
 }
 
 export interface UserUiConfig {
@@ -28,11 +29,13 @@ export interface UserUiConfig {
             }[]
         };
     },
-    customKeys?: {
-        [identifier: number]: {
-            name: string
-        };
-    }
+    /** from top to bottom */
+    userKeys: UserKeyAction[]
+}
+
+/** What a user key does */
+export interface UserKeyAction {
+    muteGroup: MuteGroupId
 }
 
 export interface AppState {

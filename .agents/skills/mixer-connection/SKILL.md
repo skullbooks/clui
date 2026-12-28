@@ -48,6 +48,24 @@ mixer.conn.sets('i.0.name', 'Kick')       // strings: SETS^path^value
 Raw writes are not applied to stereo-linked channels. If the function is generally useful, propose it to
 https://github.com/fmalcher/soundcraft-ui instead of maintaining a fork.
 
+## Finding out how the mixer behaves
+
+1. Search the original app: `curl http://<mixer>/mixer.html` has the whole source inline. Many rules (mute groups, solo,
+   linked channels) are code of the client, not of the mixer.
+2. Try it on the mixer through the guard, see "Safety" in `AGENTS.md`. `TestClient` in `tools/mock-mixer/contract.ts` shows
+   the raw messages. An open preamp has enough noise to measure levels: `hw.0.gain` to 1, then read the meters.
+   Wait 1.3 s after a change, because reverb needs time to fade.
+3. Add what you found to the mock, and to `contract.ts` or a `*.mixer.ts` test, so that both stay the same.
+
+| Topic | Behaviour |
+| --- | --- |
+| Changes | Go to all clients except the sender |
+| `SAVESNAPSHOT^show^name` | Answer: `UPDATE_SHOWS` and the new `var.currentSnapshot` |
+| `LOADSNAPSHOT^show^name` | Only sends the values that differ from the current state |
+| `RENAMESNAPSHOT^show^old^show^new` | The show is there twice. Wrong arguments are ignored without an error |
+| `RTA` | About 30 messages per second, also without a signal |
+| `VU2` | Only when a level changes |
+
 ## Updating the library
 
 Read the breaking changes in its CHANGELOG first, then run typecheck, tests and the `run-clui` check.

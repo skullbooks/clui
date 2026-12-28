@@ -30,7 +30,7 @@ function Fader({ label, text, value, onChange }: {
     <div className='fader'>
       <div className='fader-travel' ref={travel}>
         {SCALE.map(({ position, label, isUnity }) =>
-          <div key={label} className={isUnity ? 'fader-mark unity' : 'fader-mark'} style={{ bottom: `${position * 100}%` }}>{label}</div>)}
+          <div key={position} className={isUnity ? 'fader-mark unity' : 'fader-mark'} style={{ bottom: `${position * 100}%` }}>{label}</div>)}
         <div className='fader-track'><div className='fader-level' style={{ height: `${value * 100}%` }} /></div>
         <div
           className='fader-cap'

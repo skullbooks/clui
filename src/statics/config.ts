@@ -17,8 +17,7 @@ export const mixerUiConfig:UiConfig = {
         channelCount: 2,
         bankCount: 1,
         type: FaderBlockType.master
-    }],
-    customKeysCount: 8
+    }]
 }
 
 
@@ -63,9 +62,5 @@ export const userUiConfig:UserUiConfig = {
             }] 
         }
     },
-    customKeys: {
-        1: {
-            name: 'Mute All'
-        }
-    }
+    userKeys: [0, 1, 2, 3, 4, 5, 'fx' as const, 'all' as const].map(muteGroup => ({ muteGroup }))
 }

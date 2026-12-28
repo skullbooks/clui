@@ -72,7 +72,7 @@ src/hooks/useConnection.ts  connecting, online or lost
 src/utils/muteState.ts      rules for mute, mute groups and VCAs, measured with the real mixer
 src/utils/meters.ts         level, gain reduction and gate from the VU2 messages
 src/utils/watchdogWebSocket.ts  notices a dead connection after 3 seconds
-src/ui/vuMeter.tsx          meter of a strip, writes to the DOM without React
+src/ui/vuMeter.tsx          meter of a strip (left and right for master, sub groups and FX), writes to the DOM without React
 src/ui/userKey.tsx          user key: mute group, tap tempo, sends on fader or snapshot
 src/ui/connectionOverlay.tsx    locks the controls without connection, sets the mixer address
 src/ui/gainKnob.tsx         gain of the patched preamp, used in both views

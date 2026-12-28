@@ -81,3 +81,14 @@ test('shows level, gain reduction and gate', async ({ page, mixer }) => {
   await expect(meter).toHaveClass(/peak/);
   await expect(meter).not.toHaveClass(/gate-closed/);
 });
+
+test('shows left and right of the master, sub groups and FX', async ({ page, mixer }) => {
+  await page.goto('/');
+  const meter = page.locator('[data-channel="m"]').getByRole('meter');
+  mixer.setMeter('m.0', [240, 180, 0, 0, 247]);
+  mixer.setMeter('m.1', [180, 120, 0, 0, 247]);
+  await expect(meter).toHaveAttribute('aria-valuetext', 'left -20 dB, right -40 dB, before the fader left 0 dB, right -20 dB');
+  const clips = await meter.locator('.meter-post').evaluateAll(bars => bars.map(bar => (bar as HTMLElement).style.clipPath));
+  expect(clips.map(clip => Math.round(parseFloat(clip.slice(6))))).toEqual([33, 67]);
+  await expect(page.locator('[data-channel="i.0"] .meter-post')).toHaveCount(1);
+});

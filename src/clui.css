@@ -921,6 +921,12 @@ h2 {
   height: 100%;
 }
 
+/* left and right side by side, wider without moving the fader */
+.meter.stereo {
+  grid-template-columns: 5px 17px;
+  margin-left: -4px;
+}
+
 /* in the upper quarter of the fader, like on a console */
 .fader-row .meter {
   height: 27%;
@@ -938,14 +944,23 @@ h2 {
 .meter.peak .meter-peak { background: var(--led-red); }
 .meter.gate-closed .meter-gate { background: var(--led-yellow); }
 
-.meter-level,
-.meter-reduction {
+.meter-level {
+  display: flex;
+  gap: 1px;
+}
+
+.meter-level > div {
   position: relative;
+  flex: 1;
+}
+
+.meter-level > div,
+.meter-reduction {
   background: #000;
 }
 
 /* gaps between the LEDs */
-.meter-level::after {
+.meter-level > div::after {
   position: absolute;
   inset: 0;
   background: repeating-linear-gradient(transparent 0 5px, #000 5px 7px);

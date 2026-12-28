@@ -31,7 +31,8 @@ Scripts must stop if `mixer.options.targetIP` in the page is not the mock.
 - The browser console should have no warnings.
 - `window.mixer` is the `SoundcraftUI` instance, e.g. `mixer.master.input(1).setFaderLevelDB(-10)`.
 
-The mock keeps changes until it is restarted. It has no VU meters, players or shows.
+The mock keeps changes until it is restarted. Its meters stay silent until a test calls
+`setMeter()`, and it has no players.
 
 ## Automated browser tests
 

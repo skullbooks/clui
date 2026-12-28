@@ -1,9 +1,15 @@
 /** Levels in dB from -80 to 0 */
-export interface Meter {
+export interface Level {
   /** after processing, before fader and mute */
   pre: number;
   /** after fader and mute */
   post: number;
+}
+
+/** The level is the one of the louder side */
+export interface Meter extends Level {
+  /** left and right, or only one entry for a mono channel */
+  sides: Level[];
   /** gain reduction of the compressor in dB, positive */
   reduction: number;
   /** also true if the gate is switched off */
@@ -21,9 +27,17 @@ const toReduction = (value: number) => {
   return reduction < 0.5 ? 0 : reduction;
 };
 
+const getLouder = (sides: Level[]): Level => ({
+  pre: Math.max(...sides.map(side => side.pre)),
+  post: Math.max(...sides.map(side => side.post)),
+});
+
+/** Master, sub groups and FX. All other stereo channels have one strip per side. */
+export const hasStereoMeter = (channelId: string) => /^(m$|s\.|f\.)/.test(channelId);
+
 /**
  * Read a VU2 message (without `VU2^`): the number of channels of each type, then a fixed number of bytes per channel.
- * Stereo channels show the louder side. IDs are the same as everywhere else, the two master sides are `m`.
+ * IDs are the same as everywhere else, the two master sides are `m`.
  */
 export function parseMeters(message: string): Record<string, Meter> {
   const bytes = Uint8Array.from(atob(message), char => char.charCodeAt(0));
@@ -32,9 +46,10 @@ export function parseMeters(message: string): Record<string, Meter> {
 
   const read = (type: string, count: number, length: number, pre: number[], post: number[]) => {
     for (let i = 0; i < count; i++, offset += length) {
-      const max = (positions: number[]) => toDB(Math.max(...positions.map(position => bytes[offset + position] ?? 0)));
+      const level = (position: number) => toDB(bytes[offset + position] ?? 0);
+      const sides = pre.map((position, side) => ({ pre: level(position), post: level(post[side]) }));
       const dynamics = bytes[offset + length - 1] ?? 0;
-      meters[`${type}.${i}`] = { pre: max(pre), post: max(post), reduction: toReduction(dynamics), gateOpen: dynamics > 127 };
+      meters[`${type}.${i}`] = { ...getLouder(sides), sides, reduction: toReduction(dynamics), gateOpen: dynamics > 127 };
     }
   };
 
@@ -49,9 +64,10 @@ export function parseMeters(message: string): Record<string, Meter> {
 
   const [left, right] = [meters['m.0'], meters['m.1']];
   if (left && right) {
+    const sides = [...left.sides, ...right.sides];
     meters.m = {
-      pre: Math.max(left.pre, right.pre),
-      post: Math.max(left.post, right.post),
+      ...getLouder(sides),
+      sides,
       reduction: Math.max(left.reduction, right.reduction),
       gateOpen: left.gateOpen,
     };

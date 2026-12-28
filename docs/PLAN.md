@@ -90,8 +90,32 @@ Check: load an old snapshot, change, save as new, load old, load new, compare al
 ### 5. Ready for the stage
 
 - [ ] All test scenarios as Playwright tests, and once on the real mixer
+- [ ] Check on the real mixer: sends on fader, assign, patch, tap tempo, left and right of the meters
+- [ ] Use on both touch screens: 8 fingers at once, two windows. The tests only simulate touch
 - [ ] Two hours of continuous use without growing memory or delayed meters
 - [ ] Guide for hosting the static build and the two-screen setup
+
+## Open points
+
+Missing functions and checks, not planned in a milestone yet.
+
+- [ ] Link and unlink channels to a stereo pair. The app follows existing links (`src/utils/linkedPaths.ts`), but cannot change
+  them. In the Soundcraft app linking copies all settings of the left channel to the right one, so it must ask first. It sets
+  `stereoIndex` to 0 (left) and 1 (right), unlinking sets both to -1 and centres the pan of the AUX sends
+- [ ] Pan of the sends to a stereo AUX
+- [ ] De-esser
+- [ ] Cues, soundcheck, and the list of multitrack sessions
+- [ ] Compressor curve and commands for whole shows, see milestones 2 and 4
+
+## Ideas
+
+In the order that Claude suggests. The owner decides what comes when.
+
+1. FX settings: effect type, reverb time, delay time. Now only the tempo can be tapped. Suggested before the first gig
+2. Copy and paste channel settings, e.g. EQ and dynamics from one tom to the next
+3. "Safe" per channel, so that loading a snapshot does not change it
+4. Channel presets in the browser, e.g. "Kick" or "Vocal"
+5. Undo for the last change, e.g. after a double tap has reset a knob
 
 ## Test scenarios
 

@@ -142,6 +142,9 @@ and is the same in all windows of the browser. The active bank is separate per w
 
 ## Known gaps
 
+Open points and ideas for new functions are in `docs/PLAN.md`.
+
+- Channels cannot be linked or unlinked to a stereo pair, the app only follows existing links.
 - No de-esser, and no pan for the sends to a stereo AUX.
 - The gain reduction meter is right (real mixer: 0.3 dB difference), but the curve of the compressor is only taken from the
   source of the Soundcraft app. Checking it needs a constant test signal, preamp noise is too low.

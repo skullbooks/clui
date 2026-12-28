@@ -113,6 +113,8 @@ Channel IDs are the zero-based ones of the mixer protocol: `i.0` input 1, `l` li
 - The Ui24R has no send level to a sub group or DCA. With one of them selected, "Sends" highlights the members and dims
   the other channels. The faders stay the channel faders, because they are the level in the group.
 - Colours of the sends in the channel view: AUX pre fader green, AUX post fader yellow, FX blue.
+- Channel view: the first column has the same size for all channels, so that "<" and ">" stay below the finger. Otherwise
+  a fast tap could hit a control of the next channel.
 - Load, replace and delete always ask first. Mute group members are not part of a snapshot, "Save mute groups" saves them.
 - "Assign" opens a dialog: first pick a DCA, sub group or mute group, then toggle its channels in a list.
 - The space beside the faders is for the faders: no additional columns. Mute groups, tap tempo and so on are on the user

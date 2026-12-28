@@ -66,7 +66,7 @@ body {
   font-weight: bold;
 }
 
-.channel-view {
+.system-view {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -76,14 +76,32 @@ body {
   overflow: auto;
 }
 
+/*
+ * The first column is the same for all channels, so that the < > buttons stay below the finger.
+ * The second row belongs to the graphic EQ if there is one, otherwise to the panels above.
+ */
+.channel-view {
+  display: grid;
+  flex: 1;
+  grid-template: minmax(min-content, 1fr) 118px minmax(274px, auto) / 264px minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  padding: 8px;
+  overflow: auto;
+}
+
+.channel-view.empty { display: block; }
+
 .channel-row {
   display: flex;
-  flex: 1 0 auto;
+  grid-area: 1 / 2 / 3 / 3;
   gap: 8px;
 }
 
+.channel-view:has(.geq-panel) .channel-row { grid-area: 1 / 2; }
+
 .channel-row.bottom {
-  flex: 0 0 auto;
+  grid-area: 3 / 1 / 4 / 3;
 }
 
 .panel {
@@ -110,15 +128,33 @@ body {
 
 .preamp-panel {
   display: flex;
-  flex: 0 0 236px;
-  gap: 12px;
-}
-
-.preamp-controls {
-  display: flex;
-  flex: 1;
+  grid-area: 1 / 1 / 3 / 2;
   flex-direction: column;
   gap: 10px;
+}
+
+.preamp-columns {
+  display: flex;
+  flex: 1;
+  gap: 10px;
+}
+
+.preamp-column {
+  display: flex;
+  flex: 0 0 100px;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.channel-steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.channel-steps .button {
+  width: 72px;
+  font-size: 20px;
 }
 
 .button-row {
@@ -318,15 +354,11 @@ body {
 
 /* ---------- graphic EQ ---------- */
 
-.geq-panel {
-  display: flex;
-  flex: 1 0 340px;
-  gap: 14px;
-}
+.geq-panel { display: contents; }
 
 .geq-side {
   display: flex;
-  flex: 0 0 100px;
+  grid-area: 3 / 1;
   flex-direction: column;
   gap: 8px;
 }
@@ -334,7 +366,7 @@ body {
 .geq-bands {
   position: relative;
   display: flex;
-  flex: 1;
+  grid-area: 2 / 2 / 4 / 3;
 }
 
 .geq-band {

@@ -112,3 +112,28 @@ test('fader and mute in the channel view', async ({ page, mixer, touch }) => {
   await expect.poll(() => mixer.state['i.0.mute']).toBe(1);
   expect(mixer.state['i.0.mix']).toBeGreaterThan(0.55);
 });
+
+test('< and > step through all channels, and stay at the same place', async ({ page }) => {
+  await openChannel(page, 'i.0');
+  const panel = page.getByRole('region', { name: 'Channel' });
+  const next = panel.getByRole('button', { name: 'Next channel' });
+  const steps = page.locator('.channel-steps');
+  await expect(panel.getByRole('button', { name: 'Previous channel' })).toBeDisabled();
+  const place = await steps.boundingBox();
+
+  const names: string[] = [];
+  while (await next.isEnabled()) {
+    await next.tap();
+    names.push(await steps.locator('strong').innerText());
+    expect(await steps.boundingBox(), names.at(-1)).toEqual(place);
+  }
+  expect(names).toHaveLength(54);
+  expect(names.slice(22, 25)).toEqual(['CH 24', 'LINE L', 'LINE R']);
+  expect(names.at(-1)).toBe('MASTER');
+
+  await panel.getByRole('button', { name: 'Previous channel' }).tap();
+  await expect(steps).toContainText('DCA 6');
+  await page.getByRole('button', { name: 'Faders' }).tap();
+  await page.getByText('DCA', { exact: true }).first().tap();
+  await expect(page.locator('[data-channel="v.5"]').getByRole('button', { name: 'SEL' })).toHaveAttribute('aria-pressed', 'true');
+});

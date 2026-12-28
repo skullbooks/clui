@@ -21,7 +21,7 @@ function SystemView({ mixer }: { mixer: SoundcraftUI }) {
   const [page, setPage] = useState(0);
   const { Page } = PAGES[page];
   return (
-    <div className='channel-view'>
+    <div className='system-view'>
       <nav className='toolbar' aria-label='System pages'>
         {PAGES.map(({ title }, i) => <Button key={title} lit={i === page} onPress={() => setPage(i)}>{title}</Button>)}
         <span className='toolbar-space' />

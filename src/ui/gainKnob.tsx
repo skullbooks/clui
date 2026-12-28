@@ -10,7 +10,7 @@ function GainKnob({ mixer, channelId, small }: { mixer: SoundcraftUI, channelId:
   const gain = useObservable(preamp?.gain$, 0);
   const gainDB = useObservable(preamp?.gainDB$, 0);
 
-  return <Knob label='Gain' caption={small ? undefined : 'Gain'} small={small} color='var(--led-red)'
+  return <Knob label='Gain' caption={small ? undefined : 'Gain'} small={small} medium={!small} color='var(--led-red)'
     text={!preamp ? '-' : small ? `${gainDB}` : `${gainDB} dB`} value={gain} disabled={!preamp}
     onChange={value => preamp?.setGain(value)} />;
 }

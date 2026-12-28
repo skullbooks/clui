@@ -9,8 +9,8 @@ import PreampPanel from './preampPanel';
 import SendsPanel from './sendsPanel';
 
 /** Everything about the selected channel, in the order of an Allen & Heath iLive surface */
-function ChannelView({ mixer, channelId }: { mixer: SoundcraftUI, channelId: string }) {
-  if (!channelId) return <div className='channel-view'>Press SEL on a channel to edit it here.</div>;
+function ChannelView({ mixer, channelId, onSelect }: { mixer: SoundcraftUI, channelId: string, onSelect: (channelId: string) => void }) {
+  if (!channelId) return <div className='channel-view empty'>Press SEL on a channel to edit it here.</div>;
 
   const features = getChannelFeatures(channelId);
   const eq = getEqById(channelId, mixer);
@@ -21,8 +21,8 @@ function ChannelView({ mixer, channelId }: { mixer: SoundcraftUI, channelId: str
   return (
     // the key resets everything that belongs to a channel, e.g. an open dialog
     <div className='channel-view' key={channelId}>
+      <PreampPanel mixer={mixer} channelId={channelId} onSelect={onSelect} />
       <div className='channel-row'>
-        <PreampPanel mixer={mixer} channelId={channelId} />
         {features.gate && <GatePanel mixer={mixer} channelId={channelId} />}
         {eq && <EqControl mixer={mixer} channelId={channelId} eq={eq} hasLowPass={channelId.startsWith('i.')} />}
         {features.compressor && <CompressorPanel mixer={mixer} channelId={channelId} section={features.compressor} />}

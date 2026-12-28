@@ -57,15 +57,19 @@ function GraphicEqPanel({ mixer, channelId }: { mixer: SoundcraftUI, channelId: 
   const [side, bandPath] = isMaster ? ['.l', 'eq.peak.l'] : ['', 'eq.peak'];
 
   return (
-    <section className='panel geq-panel' aria-label='Graphic EQ'>
-      <div className='geq-side'>
+    <section className='geq-panel' aria-label='Graphic EQ'>
+      <div className='panel geq-side'>
         <strong>Graphic EQ</strong>
-        <Button lit={!bypass} color='green' onPress={toggleBypass}>EQ ON</Button>
-        <SpectrumButton mixer={mixer} channelId={channelId} />
-        <FilterKnob mixer={mixer} path={`${channelId}.eq.hpf${side}`} name='HPF' offValue={0} leds='fill' />
-        <FilterKnob mixer={mixer} path={`${channelId}.eq.lpf${side}`} name='LPF' offValue={1} leds='fillFromTop' />
+        <div className='button-row'>
+          <SpectrumButton mixer={mixer} channelId={channelId} />
+          <Button lit={!bypass} color='green' onPress={toggleBypass}>EQ ON</Button>
+        </div>
+        <div className='button-row'>
+          <FilterKnob mixer={mixer} path={`${channelId}.eq.hpf${side}`} name='HPF' offValue={0} leds='fill' />
+          <FilterKnob mixer={mixer} path={`${channelId}.eq.lpf${side}`} name='LPF' offValue={1} leds='fillFromTop' />
+        </div>
       </div>
-      <div className='geq-bands'>
+      <div className='panel geq-bands'>
         <Spectrum mixer={mixer} channelId={channelId} />
         {BANDS.map((frequency, i) => <Band key={frequency} mixer={mixer} path={`${channelId}.${bandPath}.${i}`} frequency={frequency} />)}
       </div>

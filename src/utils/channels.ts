@@ -1,10 +1,13 @@
-/** Number of channels per type of an Ui24R, in the order of the channel picker */
+/** Number of channels per type of an Ui24R, in the order of the channel picker and the < > buttons */
 const COUNTS: [type: string, count: number][] = [['i', 24], ['l', 2], ['p', 2], ['f', 4], ['s', 6], ['a', 10], ['v', 6]];
 
 export const ALL_CHANNELS: readonly string[] = [
   ...COUNTS.flatMap(([type, count]) => Array.from({ length: count }, (_, i) => `${type}.${i}`)),
   'm',
 ];
+
+/** The channel before (-1) or after (1) another one, undefined at the end of the list */
+export const getNeighbour = (channelId: string, step: 1 | -1): string | undefined => ALL_CHANNELS[ALL_CHANNELS.indexOf(channelId) + step];
 
 const TYPE_NAMES: Record<string, string> = { i: 'CH', f: 'FX', s: 'SUB', a: 'AUX', v: 'DCA' };
 

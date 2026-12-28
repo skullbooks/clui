@@ -7,6 +7,7 @@ import { useParam, useSwitch } from '../../hooks/useParam';
 import { channelColors } from '../../statics/channelColors';
 import { getChannelFeatures } from '../../statics/channelFeatures';
 import { getChannelById } from '../../utils/channelFinder';
+import { formatChannelId, getNeighbour } from '../../utils/channels';
 import { formatMs } from '../../utils/dynamics';
 import { formatPan } from '../../utils/format';
 import { formatSource, SOURCES } from '../../utils/sources';
@@ -33,31 +34,40 @@ function ColorButton({ mixer, channelId }: { mixer: SoundcraftUI, channelId: str
   </>;
 }
 
-function InputControls({ mixer, channelId }: { mixer: SoundcraftUI, channelId: string }) {
+function InputPatch({ mixer, channelId }: { mixer: SoundcraftUI, channelId: string }) {
   const [source, setSource] = useParam(mixer, `${channelId}.src`, '');
   const [isPatching, setIsPatching] = useState(false);
-  const isPreamp = source.startsWith('hw.');
-  const [phantom, togglePhantom] = useSwitch(mixer, `${source}.phantom`);
-  const [hiZ, toggleHiZ] = useSwitch(mixer, `${source}.hiz`);
-  const [invert, toggleInvert] = useSwitch(mixer, `${channelId}.invert`);
 
-  return <>
-    <div className='button-row'>
-      <Button label='Patch' onPress={() => setIsPatching(true)}>{formatSource(source)}</Button>
-      {channelId.startsWith('i.') && <ColorButton mixer={mixer} channelId={channelId} />}
-    </div>
-    <GainKnob mixer={mixer} channelId={channelId} />
-    <div className='button-row'>
-      <Button label='Phantom power, hold' hold lit={isPreamp && phantom} color='red' disabled={!isPreamp} onPress={togglePhantom}>48V</Button>
-      <Button label='Polarity' lit={invert} color='yellow' onPress={toggleInvert}>Ø</Button>
-      {['hw.0', 'hw.1'].includes(source) && <Button label='High impedance' lit={hiZ} color='yellow' onPress={toggleHiZ}>Hi-Z</Button>}
-    </div>
+  return <div className='button-row'>
+    <Button label='Patch' onPress={() => setIsPatching(true)}>{formatSource(source)}</Button>
+    {channelId.startsWith('i.') && <ColorButton mixer={mixer} channelId={channelId} />}
     {isPatching && <Dialog title='Input patch' onClose={() => setIsPatching(false)}>
       <div className='button-grid'>
         {SOURCES.map(id => <Button key={id} lit={id === source} color='teal' onPress={() => { setSource(id); setIsPatching(false); }}>{formatSource(id)}</Button>)}
       </div>
     </Dialog>}
+  </div>;
+}
+
+function PreampControls({ mixer, channelId }: { mixer: SoundcraftUI, channelId: string }) {
+  const [source] = useParam(mixer, `${channelId}.src`, '');
+  const isPreamp = source.startsWith('hw.');
+  const [phantom, togglePhantom] = useSwitch(mixer, `${source}.phantom`);
+  const [invert, toggleInvert] = useSwitch(mixer, `${channelId}.invert`);
+
+  return <>
+    <GainKnob mixer={mixer} channelId={channelId} />
+    <Button label='Phantom power, hold' hold lit={isPreamp && phantom} color='red' disabled={!isPreamp} onPress={togglePhantom}>48V</Button>
+    <Button label='Polarity' lit={invert} color='yellow' onPress={toggleInvert}>Ø</Button>
   </>;
+}
+
+/** Only the first two sockets can be switched to high impedance */
+function HiZButton({ mixer, channelId }: { mixer: SoundcraftUI, channelId: string }) {
+  const [source] = useParam(mixer, `${channelId}.src`, '');
+  const [hiZ, toggleHiZ] = useSwitch(mixer, `${source}.hiz`);
+  if (!['hw.0', 'hw.1'].includes(source)) return null;
+  return <Button label='High impedance' lit={hiZ} color='yellow' onPress={toggleHiZ}>Hi-Z</Button>;
 }
 
 function DelayKnob({ mixer, channelId, max }: { mixer: SoundcraftUI, channelId: string, max: number }) {
@@ -71,22 +81,39 @@ function PanControl({ mixer, channelId }: { mixer: SoundcraftUI, channelId: stri
   return <Knob medium label='Pan' caption='Pan' text={formatPan(pan)} value={pan} leds='center' resetValue={0.5} onChange={setPan} />;
 }
 
-function PreampPanel({ mixer, channelId }: { mixer: SoundcraftUI, channelId: string }) {
+/** Steps through all channels, in the order of the channel picker */
+function ChannelSteps({ channelId, onSelect }: { channelId: string, onSelect: (channelId: string) => void }) {
+  const [previous, next] = [getNeighbour(channelId, -1), getNeighbour(channelId, 1)];
+  return (
+    <div className='channel-steps'>
+      <Button label='Previous channel' disabled={!previous} onPress={() => previous && onSelect(previous)}>&lt;</Button>
+      <strong>{formatChannelId(channelId)}</strong>
+      <Button label='Next channel' disabled={!next} onPress={() => next && onSelect(next)}>&gt;</Button>
+    </div>
+  );
+}
+
+function PreampPanel({ mixer, channelId, onSelect }: { mixer: SoundcraftUI, channelId: string, onSelect: (channelId: string) => void }) {
   const { isInput, maxDelay, pan } = getChannelFeatures(channelId);
   const channel = getChannelById(channelId, mixer);
 
   return (
     <section className='panel preamp-panel' aria-label='Channel'>
-      <div className='preamp-controls'>
-        <NameField mixer={mixer} id={channelId} />
-        {isInput && <InputControls mixer={mixer} channelId={channelId} />}
-        <div className='button-row'>
-          {maxDelay && <DelayKnob mixer={mixer} channelId={channelId} max={maxDelay} />}
+      <NameField mixer={mixer} id={channelId} />
+      {isInput && <InputPatch mixer={mixer} channelId={channelId} />}
+      <div className='preamp-columns'>
+        <div className='preamp-column'>
+          {isInput && <PreampControls mixer={mixer} channelId={channelId} />}
           {pan && <PanControl mixer={mixer} channelId={channelId} />}
+          {maxDelay && <DelayKnob mixer={mixer} channelId={channelId} max={maxDelay} />}
+          {isInput && <HiZButton mixer={mixer} channelId={channelId} />}
         </div>
-        {channel && <ChannelFader mixer={mixer} channelId={channelId} channel={channel} />}
+        <div className='preamp-column'>
+          {channel && <ChannelFader mixer={mixer} channelId={channelId} channel={channel} />}
+        </div>
+        {!channelId.startsWith('v.') && <VuMeter mixer={mixer} channelId={channelId} />}
       </div>
-      {!channelId.startsWith('v.') && <VuMeter mixer={mixer} channelId={channelId} />}
+      <ChannelSteps channelId={channelId} onSelect={onSelect} />
     </section>
   );
 }

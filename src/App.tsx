@@ -99,7 +99,7 @@ function App({mixer}: {mixer: SoundcraftUI}) {
 
   const content = {
     fader: faderBlocks,
-    channel: <><ChannelView mixer={mixer} channelId={selectedChannel} />{mainSidebar}</>,
+    channel: <><ChannelView mixer={mixer} channelId={selectedChannel} onSelect={selectChannel} />{mainSidebar}</>,
     system: <><SystemView mixer={mixer} />{mainSidebar}</>,
   };
 

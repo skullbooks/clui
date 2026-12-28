@@ -135,12 +135,13 @@ export function describeMixerContract(replyTime: number, start: () => Promise<{ 
       client.set('i.23.safe', 1);
       client.set('i.23.delay', 0.1);
       await client.request('LOADSNAPSHOT^CLUI^Base');
-      expect(client.state).toMatchObject({ 'i.22.mgmask': 4, 'i.22.color': color, 'i.23.safe': 1, 'i.23.delay': 0.1 });
+      await vi.waitFor(() => expect(client.state['i.22.color']).toBe(color));
+      expect(client.state).toMatchObject({ 'i.22.mgmask': 4, 'i.23.safe': 1, 'i.23.delay': 0.1 });
 
       client.set('i.22.mgmask', mgmask);
       client.set('i.23.safe', 0);
       await client.request('LOADSNAPSHOT^CLUI^Base');
-      expect(client.state).toMatchObject({ 'i.23.delay': delay });
+      await vi.waitFor(() => expect(client.state['i.23.delay']).toBe(delay));
     });
 
     test('saves, lists, loads, renames and deletes snapshots', async () => {

@@ -140,8 +140,10 @@ body {
   gap: 10px;
 }
 
+/* fixed width, because older Chrome versions (130) calculate it from the content and put the meter over the fader */
 .preamp-controls {
   display: flex;
+  flex: 0 0 210px;
   flex-direction: column;
   gap: 10px;
 }

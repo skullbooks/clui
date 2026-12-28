@@ -29,6 +29,9 @@ The default address is a real mixer that can be connected to a PA. Every `set…
 immediately, for everyone. Use the mock mixer for development and automated checks, and only connect
 to the real one when the user asks for it.
 
+The real mixer (192.168.101.196) also stores shows that are in use. Save, load, rename or delete only inside the show
+`CLUI`, and never overwrite its snapshot `Base`. The development plan with all rules and milestones is `docs/PLAN.md`.
+
 ## Structure
 
 ```

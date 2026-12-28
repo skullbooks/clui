@@ -1,0 +1,114 @@
+# Development plan
+
+Source: the feature list and test scenarios in `layout-ideen/plan.md`, and the two pictures there (Yamaha CL surface for
+the fader view, Allen & Heath iLive surface for the channel view). Work happens on the branch `claude-dev`.
+Tick items here when they are done, and note decisions in the last section.
+
+## Rules
+
+1. **Real mixer:** 192.168.101.196, Ui24R, firmware 3.5.8328. It also holds real shows that must never be touched.
+   Save, load, rename and delete only inside the show `CLUI`. The snapshot `Base` is the starting point: load it, never
+   overwrite it. Tests save under their own names that start with `test-` and delete them afterwards.
+2. This rule is enforced by code: all scripts and tests for the real mixer use one connection helper that rejects
+   every show command for another show, and that refuses to write while another show than `CLUI` is loaded.
+   Settings, network, firmware and reset commands are always rejected.
+3. **No backend:** the build is a folder of static files. Settings and layers are in `localStorage`, windows talk by
+   `BroadcastChannel`. The mixer stays the single source of truth for everything that is audio.
+4. Every feature gets unit tests for its logic and a Playwright test against the mock. What the mock does is
+   first observed on the real mixer.
+5. Never commit names of shows, channels or people from the real mixer. The repository only gets anonymous data.
+
+## What the analysis found
+
+| Topic | Result |
+| --- | --- |
+| Library | Covers faders, pan, mute, solo, sends, FX, EQ, delay, mute groups, shows (list, load, save), player, recorders, basic VU |
+| Missing in the library | gate, compressor, de-esser, VCA, sub group and mute group assignment, patching, colours, gain reduction, RTA, create/rename/delete of shows and snapshots. All of it works with raw messages (`SETD`, `SETS`, `LOADSNAPSHOT^show^name`, ...) |
+| Meters | `VU2` messages also contain gain reduction and gate state per channel, `RTA` the spectrum |
+| RTA | There is one RTA for the whole mixer (`var.rta`). Showing it for a channel moves it for all other clients too |
+| Mute | In the original app, `forceunmute` beats everything, and MUTE ALL affects every strip. `src/utils/muteState.ts` assumes inputs only, which must be corrected after a check on the mixer |
+| VCA | A muted VCA mutes its channels, and VCAs can be in mute groups |
+| Patching | `i.N.src` = `hw.N`, `li.N`, `none` ..., outputs in `hwoutaux`, `hwoutm`, `hwouthp`. Preamp gain belongs to the socket (`hw.N`), not to the channel |
+
+## Milestones
+
+Each milestone ends with a version that can be tried out, a short list of what to check, and all tests passing.
+
+### 1. Solid base and live fader view
+
+- [ ] Guarded connection helper and `pnpm test:mixer`, which runs checks on the real mixer. Never part of `pnpm test`
+- [ ] Mock with meters, RTA, shows, snapshots and patching, compared with recordings of the real mixer
+- [ ] Mixer address can be set in the app and is stored in the browser (now it is fixed in the build)
+- [ ] Clear warning when the connection is lost, controls locked until the mixer state is back
+- [ ] Meter with peak, gate and compressor indication on each strip
+- [ ] CUE button and channel colour on each strip, as on the CL surface
+- [ ] Mute logic corrected: channel, mute group, VCA, MUTE ALL, MUTE FX
+
+Check: 8 faders at once, two windows, mute priorities, pulling the network cable.
+
+### 2. Channel view
+
+One page in the order of the iLive surface: preamp, gate, EQ, compressor, sends.
+
+- [ ] Name, colour, input meter, gain, phantom power, polarity, delay, patch, mute groups
+- [ ] Gate and compressor: LED knobs, curve, gain reduction meter
+- [ ] EQ with the live spectrum (RTA) behind the curve
+- [ ] AUX and FX sends with pre/post, assignment to VCA, sub group and mute groups
+- [ ] Suitable sections for AUX, FX, sub group, VCA and master
+
+Check: select in one window, edit in the other, and move another fader meanwhile.
+
+### 3. Layers, sends on fader, groups and keys
+
+- [ ] Layers: assign any channel to any fader on the screen, name the banks. Same layers in all windows
+- [ ] Sends on fader for AUX and FX, clearly visible while active
+- [ ] Mute groups and VCAs: mute, and an assign mode where members are picked with the SEL buttons
+- [ ] User keys: free assignment of mute groups, MUTE ALL, MUTE FX, tap tempo, sends on fader, snapshot load
+
+Check: monitor mix with sends on fader, edit VCA and mute groups during a mix.
+
+### 4. System view
+
+- [ ] Shows and snapshots: list, load, save, save as, rename, delete. Load and overwrite ask first
+- [ ] Input and output patching as a matrix, naming of all channels
+- [ ] App settings and layers: save by name in the browser, export and import as a file
+- [ ] Lock screen
+- [ ] Recorder and player: transport, time and track list
+
+Check: load an old snapshot, change, save as new, load old, load new, compare all values.
+
+### 5. Ready for the stage
+
+- [ ] All test scenarios as Playwright tests, and once on the real mixer
+- [ ] Two hours of continuous use without growing memory or delayed meters
+- [ ] Guide for hosting the static build and the two-screen setup
+
+## Test scenarios
+
+| Scenario | Milestone |
+| --- | --- |
+| Move faders with 8 touch points | 1 |
+| Two windows: select and edit, and move another fader meanwhile | 1, 2 |
+| Mute group, VCA mute and channel mute: what wins when | 1 |
+| Sends on fader | 3 |
+| Edit VCA groups | 3 |
+| Edit mute groups and mute | 3 |
+| Load old, change, save new, load old, load new | 4 |
+
+## Assumptions
+
+Used unless the owner says otherwise:
+
+- "Tab Delay" is tap tempo for the delay effects.
+- "Lock console" locks the touch screen of all linked windows against accidental touches. It is no password protection.
+- Layers and keys are stored per browser, and moved to another computer by export and import.
+- The player and recorder come last, because of the question mark in the list.
+- Interface language is English, as now.
+
+## Decisions
+
+- 2026-12-28: Tests may change everything on the real mixer while the show `CLUI` is loaded, including phantom power.
+  Load the snapshot `Base` again afterwards.
+- 2026-12-28: Work stops after each milestone for feedback of the owner. No questions in between.
+- 2026-12-28: ON on a channel that is muted by a mute group or VCA opens the channel (`forceunmute`), as in the original app.
+- 2026-12-28: Sends on fader: a mode key plus SEL on the AUX or FX (Yamaha CL), and mixes can also be put on user keys.

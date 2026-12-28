@@ -48,9 +48,10 @@ export interface Layout {
 /** Changes the function of the faders or of the SEL buttons */
 export type Mode =
     | { type: 'normal' }
-    /** `mix` is null until the user selects one */
-    | { type: 'sends', mix: string | null }
-    | { type: 'assign', group: Group }
+    /** the faders control the sends to the selected AUX or FX */
+    | { type: 'sends' }
+    /** `group` is null until the user picks one */
+    | { type: 'assign', group: Group | null }
     | { type: 'edit' };
 
 /** The same in all linked windows */
@@ -63,7 +64,10 @@ export interface LinkedState {
 
 export interface AppState extends Omit<LinkedState, 'isLocked'> {
     selectChannel: (channelId: string) => void,
-    setMode: (mode: Mode) => void,
+    /** Change the mode, and the selected channel if it is given */
+    setMode: (mode: Mode, channelId?: string) => void,
+    /** AUX or FX like `a.0` whose sends are on the faders */
+    sendsMix: string | null,
     bankKnobMode: FaderBankKnobMode,
     changeBankKnobMode: (mode: FaderBankKnobMode) => void
 }

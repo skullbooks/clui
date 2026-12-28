@@ -138,7 +138,7 @@ test('layouts: save, load, export and import', async ({ page }) => {
     await button(page, 'Rename').first().tap();
     await page.getByRole('textbox', { name: 'Bank name' }).fill(name);
     await button(page, 'Save').tap();
-    await button(page, 'Done').tap();
+    await button(page, 'Setup').tap();
   };
   await setBankName('Band');
   await button(page, 'System').tap();

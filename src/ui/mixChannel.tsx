@@ -7,7 +7,7 @@ import { useObservable } from '../hooks/useObservable';
 import { useParam } from '../hooks/useParam';
 import { AppState, FaderBankKnobMode } from '../interfaces/states';
 import { channelColors } from '../statics/channelColors';
-import { ALL_MIXES, formatChannelId } from '../utils/channels';
+import { formatChannelId } from '../utils/channels';
 import { formatPan } from '../utils/format';
 import { canBeMember, getMemberToggle, Group, isMember } from '../utils/groups';
 import { MixerState } from '../utils/muteState';
@@ -30,6 +30,20 @@ function MemberButton({ mixer, channelId, group }: { mixer: SoundcraftUI, channe
     onPress={() => run(state => getMemberToggle(state, channelId, group))}>SEL</Button>;
 }
 
+function SelectButton({ mixer, channelId, appState: { mode, setMode, selectedChannel, selectChannel } }: { mixer: SoundcraftUI, channelId: string, appState: AppState }) {
+  if (mode.type !== 'assign') return <Button lit={selectedChannel === channelId} color='teal' onPress={() => selectChannel(channelId)}>SEL</Button>;
+
+  const { group } = mode;
+  // A DCA can be a member of a mute group. Otherwise its SEL picks the DCA whose members are edited.
+  if (channelId.startsWith('v.') && group?.type !== 'mute') {
+    const index = Number(channelId.slice(2));
+    const isTarget = group?.index === index;
+    return <Button lit={isTarget} color='yellow' onPress={() => setMode({ type: 'assign', group: isTarget ? null : { type: 'dca', index } }, channelId)}>SEL</Button>;
+  }
+  if (!group) return <Button disabled onPress={() => undefined}>SEL</Button>;
+  return <MemberButton mixer={mixer} channelId={channelId} group={group} />;
+}
+
 function MixChannel({mixer, channelId, channel, appState, isMixMaster}: {
   mixer: SoundcraftUI,
   channelId: string,
@@ -38,28 +52,20 @@ function MixChannel({mixer, channelId, channel, appState, isMixMaster}: {
   /** shows the output of the mix in place of the master while sends are on the faders */
   isMixMaster?: boolean
 }) {
-  const { selectedChannel, selectChannel, bankKnobMode, mode, setMode } = appState;
+  const { bankKnobMode, sendsMix } = appState;
 
   const [name] = useParam(mixer, `${channelId}.name`, '');
   const [color] = useParam(mixer, `${channelId}.color`, 0);
 
-  const mix = (mode.type === 'sends') ? mode.mix : null;
-  const sendPath = getSendPath(channelId, mix);
-  const mixClass = (sendPath || isMixMaster) ? `on-mix ${mix?.startsWith('f.') ? 'fx' : 'aux'}` : '';
-
-  const select = () => {
-    selectChannel(channelId);
-    if (mode.type === 'sends' && ALL_MIXES.includes(channelId)) setMode({ type: 'sends', mix: channelId });
-  };
+  const sendPath = getSendPath(channelId, sendsMix);
+  const mixClass = (sendPath || isMixMaster) ? `on-mix ${sendsMix?.startsWith('f.') ? 'fx' : 'aux'}` : '';
 
   const meter = !channelId.startsWith('v.') && <VuMeter mixer={mixer} channelId={channelId} />;
 
   return (
     <div className={`channel-strip ${mixClass}`} data-channel={channelId}>
       {(bankKnobMode === FaderBankKnobMode.pan) ? <PanKnob channel={channel} /> : <GainKnob small mixer={mixer} channelId={channelId} />}
-      {(mode.type === 'assign')
-        ? <MemberButton mixer={mixer} channelId={channelId} group={mode.group} />
-        : <Button lit={selectedChannel === channelId} color='teal' onPress={select}>SEL</Button>}
+      <SelectButton mixer={mixer} channelId={channelId} appState={appState} />
       <div className='channel-label' style={{ borderBottomColor: channelColors[color] }}><span>{formatChannelId(channelId)}</span>{name || '-'}</div>
       {/* The keys end a drag when the fader gets another function. Otherwise the old level would be sent to the new target. */}
       {sendPath

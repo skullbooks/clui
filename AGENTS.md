@@ -60,7 +60,8 @@ src/utils/storage.ts        localStorage that components can follow
 src/ui/channel/             channel view: channelView.tsx places one panel per section
 src/hooks/useLinkedState.ts selected channel and mode, shared between linked windows
 src/utils/layoutStore.ts    current layout of the user, `useLayout()` in components
-src/ui/modeBar.tsx          bar on top while a mode is active: sends on fader, assign, setup
+src/ui/groupsColumn.tsx     fixed mute group keys and the Assign key, in every view
+src/ui/muteGroupKey.tsx     key of a mute group, also used as user key
 src/ui/pickers.tsx          dialogs of the setup: channel of a fader, function of a user key, bank name
 src/ui/channelFader.tsx     ON, level and fader, of a channel or of a send
 src/utils/sends.ts          paths and mute rules for sends on fader
@@ -105,11 +106,15 @@ Channel IDs are the zero-based ones of the mixer protocol: `i.0` input 1, `l` li
 - SEL selects the channel in all linked windows, but never switches the view of a window.
 - ON button: red when the channel is muted, blinking red when it is only muted by a mute group or VCA. Pressing it then
   opens the channel (`forceunmute`), like the Soundcraft app.
-- Sends on fader: "Sends" key and SEL on an AUX or FX, or a user key for one mix. The strips are coloured, and the master
-  fader controls the output of the mix. Strips without a send to it keep their normal function.
+- No mode may move or cover the controls, e.g. by an additional line. A finger could be on them.
+- Sends on fader: the "Sends" key only works while an AUX or FX is selected, and SEL on another one changes the mix. SEL
+  on any other channel ends it, so the lit SEL always shows what is on the faders. The strips are coloured, and the
+  master fader controls the output of the mix. Strips without a send to it keep their normal function. A user key can
+  select a mix and start it in one step.
 - Colours of the sends in the channel view: AUX pre fader green, AUX post fader yellow, FX blue.
 - Load, replace and delete always ask first. Mute group members are not part of a snapshot, "Save mute groups" saves them.
-- Assign mode: SEL adds or removes channels of a DCA or mute group. Everything else keeps working.
+- Mute groups have fixed keys beside the master, like on a Soundcraft Vi. While "Assign" is active, a key picks the group
+  instead of muting it, and SEL adds or removes channels. SEL on a DCA picks this DCA. MUTE FX and MUTE ALL keep working.
 - User keys that load a snapshot must be held, and only work while the show of the snapshot is loaded.
 
 ## Linked windows

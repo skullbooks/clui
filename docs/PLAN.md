@@ -134,3 +134,5 @@ Used unless the owner says otherwise:
 - 2026-12-28: "New" creates an empty show, but does not load it like the Soundcraft app does, so the mix stays as it is.
 - 2026-12-28: The patch matrix is locked until "Edit" is pressed, and has an undo. A wrong tap would cut a channel.
 - 2026-12-28: "Lock" covers all linked windows, meters stay visible. It is released by holding a button, without password.
+- 2026-12-28: No extra line for modes, because it moved the controls. Sends on fader follows the selected AUX or FX. Mute
+  groups have fixed keys with "Assign", DCAs are picked with SEL. The user keys start with tap tempo and sends instead.

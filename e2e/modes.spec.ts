@@ -7,13 +7,19 @@ const key = (page: Page, name: string) => page.getByRole('button', { name, exact
 test('scenario: monitor mix with sends on fader', async ({ page, mixer, touch }) => {
   Object.assign(mixer.state, { 'a.2.name': 'Wedge', 'i.0.mix': 0.6, 'i.0.aux.2.value': 0.3, 'i.0.aux.2.mute': 0, 'i.1.aux.2.value': 0.3, 'a.2.mix': 0.5, 'm.mix': 0.7 });
   await page.goto('/');
-  await key(page, 'Sends').tap();
-  // nothing changes until a mix is selected
-  await expect(strip(page, 'i.0').getByRole('slider', { name: 'Fader' })).toHaveAttribute('aria-valuenow', '60');
+  const top = async () => (await strip(page, 'i.0').getByRole('button', { name: 'SEL' }).boundingBox())?.y;
+  const before = await top();
+  // only possible with a selected mix
+  await expect(key(page, 'Sends on fader')).toBeDisabled();
+  await strip(page, 'i.0').getByRole('button', { name: 'SEL' }).tap();
+  await expect(key(page, 'Sends on fader')).toBeDisabled();
   await strip(page, 'a.2').getByRole('button', { name: 'SEL' }).tap();
+  await expect(strip(page, 'i.0').getByRole('slider', { name: 'Fader' })).toHaveAttribute('aria-valuenow', '60');
+  await key(page, 'Sends on fader').tap();
 
   const sends = ['i.0', 'i.1'].map(id => strip(page, id).getByRole('slider', { name: 'Send' }));
   await expect(sends[0]).toHaveAttribute('aria-valuenow', '30');
+  expect(await top()).toBe(before);
   await touch.down(...sends);
   await touch.move({ x: 0, y: -100 }, { x: 0, y: 50 });
   await touch.up();
@@ -31,8 +37,8 @@ test('scenario: monitor mix with sends on fader', async ({ page, mixer, touch })
   await touch.up();
   await expect.poll(() => Number(mixer.state['a.2.mix'])).toBeGreaterThan(0.52);
 
-  // the main mix did not change
-  await key(page, 'Done').tap();
+  // selecting a channel ends it, and the main mix did not change
+  await strip(page, 'i.0').getByRole('button', { name: 'SEL' }).tap();
   await expect(strip(page, 'm')).toHaveCount(1);
   await expect(strip(page, 'i.0').getByRole('slider', { name: 'Fader' })).toHaveAttribute('aria-valuenow', '60');
   expect([mixer.state['i.0.mix'], mixer.state['m.mix']]).toEqual([0.6, 0.7]);
@@ -41,11 +47,11 @@ test('scenario: monitor mix with sends on fader', async ({ page, mixer, touch })
 
 test('a held fader does not change the send when the mode changes', async ({ page, mixer, touch }) => {
   Object.assign(mixer.state, { 'i.0.mix': 0.8, 'i.0.fx.0.value': 0.1 });
+  await page.addInitScript(() => localStorage.setItem('clui.layout', JSON.stringify({ userKeys: [{ type: 'sends', mix: 'f.0' }] })));
   await page.goto('/');
-  await key(page, 'Sends').tap();
   await touch.down(strip(page, 'i.0').getByRole('slider', { name: 'Fader' }));
   // `touch` can only lift all fingers together
-  await key(page, 'FX 1').dispatchEvent('click', { detail: 0 });
+  await page.getByRole('button', { name: 'Sends on fader FX 1' }).dispatchEvent('click', { detail: 0 });
   await expect(strip(page, 'i.0').getByRole('slider', { name: 'Send' })).toBeVisible();
   await touch.move({ x: 0, y: 50 });
   await touch.up();
@@ -55,9 +61,14 @@ test('a held fader does not change the send when the mode changes', async ({ pag
 test('scenario: edit DCAs during the mix', async ({ page, mixer, touch }) => {
   Object.assign(mixer.state, { 'v.1.name': 'Drums', 'i.0.vca': -1, 'i.1.vca': 1, 'i.2.vca': 3, 'i.7.mix': 0.5 });
   await page.goto('/');
-  await key(page, 'Assign').tap();
-  await page.getByRole('button', { name: 'DCA 2' }).tap();
   const sel = (id: string) => strip(page, id).getByRole('button', { name: 'SEL' });
+  await page.getByRole('button', { name: 'Bank 4' }).last().tap();
+  await key(page, 'Assign groups').tap();
+  // nothing can be changed until a group is picked
+  await expect(sel('i.0')).toBeDisabled();
+  await sel('v.0').tap();
+  await expect(sel('i.1')).not.toHaveClass(/lit/);
+  await sel('v.1').tap();
   await expect(sel('i.1')).toHaveClass(/lit/);
   await expect(sel('i.2')).not.toHaveClass(/lit/);
   for (const id of ['i.0', 'i.1', 'i.2']) await sel(id).tap();
@@ -74,12 +85,14 @@ test('scenario: edit DCAs during the mix', async ({ page, mixer, touch }) => {
 test('scenario: edit a mute group and mute it', async ({ page, mixer }) => {
   Object.assign(mixer.state, { mgmask: 0, 'i.0.mgmask': 1, 'i.4.mgmask': 0, 'mg.2.name': 'Choir' });
   await page.goto('/');
-  await key(page, 'Assign').tap();
-  await page.getByRole('region', { name: 'Assign' }).getByRole('button', { name: 'Choir' }).tap();
+  await key(page, 'Assign groups').tap();
+  await key(page, 'Edit members of Choir').tap();
+  expect(mixer.state.mgmask).toBe(0);
   for (const id of ['i.0', 'i.4']) await strip(page, id).getByRole('button', { name: 'SEL' }).tap();
   await expect.poll(() => [mixer.state['i.0.mgmask'], mixer.state['i.4.mgmask']]).toEqual([5, 4]);
   expect(mixer.state['var.unsaved.mutegroups']).toBe(1);
 
+  await key(page, 'Assign groups').tap();
   await page.getByRole('button', { name: 'Mute group Choir' }).tap();
   for (const id of ['i.0', 'i.4']) await expect(strip(page, id).getByRole('button', { name: 'ON' })).toHaveClass(/blink/);
   await expect(strip(page, 'i.1').getByRole('button', { name: 'ON' })).not.toHaveClass(/lit/);
@@ -99,7 +112,7 @@ test('layers: put a channel on a fader and name the bank, also in the other wind
   await page.getByRole('button', { name: 'Rename' }).first().tap();
   await page.getByRole('textbox', { name: 'Bank name' }).fill('Band');
   await page.getByRole('button', { name: 'Save' }).tap();
-  await key(page, 'Done').tap();
+  await key(page, 'Setup').tap();
 
   for (const window of [page, second]) {
     await expect(strip(window, 'v.2')).toBeVisible();
@@ -119,10 +132,9 @@ test('user keys: tap tempo, sends and snapshot', async ({ page, mixer }) => {
     await page.getByRole('dialog').getByRole('button', { name, exact: true }).tap();
   };
   await setUp(1, 'Tap all delays');
-  await setUp(2, 'AUX 4');
+  await setUp(2, 'AUX 8');
   await setUp(3, 'Base');
-  expect(mixer.state.mgmask).toBe(0);
-  await key(page, 'Done').tap();
+  await key(page, 'Setup').tap();
 
   // f.2 is the only delay
   const tap = page.getByRole('button', { name: 'Tap tempo all delays' });
@@ -137,7 +149,7 @@ test('user keys: tap tempo, sends and snapshot', async ({ page, mixer }) => {
   expect(mixer.state['f.2.bpm']).not.toBe(120);
   expect(mixer.state['f.0.bpm']).toBe(120);
 
-  const sends = page.getByRole('button', { name: 'Sends on fader AUX 4' });
+  const sends = page.getByRole('button', { name: 'Sends on fader AUX 8' });
   await sends.tap();
   await expect(strip(page, 'i.0').getByRole('slider', { name: 'Send' })).toBeVisible();
   await sends.tap();

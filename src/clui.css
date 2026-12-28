@@ -36,15 +36,8 @@ body {
 
 .app {
   display: flex;
-  flex-direction: column;
   height: 100vh;
   height: 100dvh;
-}
-
-.app-content {
-  display: flex;
-  flex: 1;
-  min-height: 0;
 }
 
 .fader-block {
@@ -698,46 +691,9 @@ h2 {
 
 /* ---------- modes ---------- */
 
-.mode-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 10px;
-  border-bottom: 3px solid var(--led-yellow);
-  background: var(--surface);
-}
-
-.mode-title {
-  flex: 0 0 210px;
-}
-
-.mode-bar.edit .mode-title {
-  flex: 1;
-}
-
-.mode-title small {
-  display: block;
-  color: var(--text-dim);
-}
-
-.mode-items {
-  display: flex;
-  flex: 1;
-  gap: 6px;
-  min-width: 0;
-}
-
-.mode-bar.edit .mode-items {
-  display: none;
-}
-
-.mode-items .button {
-  flex: 1 1 0;
-}
-
-.mode-bar > .button {
-  flex: 0 0 100px;
-}
+/* keys that select a group instead of muting it */
+.button.assignable { border: 1px dashed var(--led-yellow); }
+.button.target { outline: 3px solid var(--led-yellow); }
 
 .channel-strip .setup-strip {
   flex: 1;

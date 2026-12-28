@@ -22,7 +22,7 @@ function SettingsPanel() {
   const names = Object.keys(parseConfigs(text));
   const [picked, setPicked] = useState<string | null>(null);
   const selected = picked !== null && names.includes(picked) ? picked : null;
-  const [dialog, setDialog] = useState<'load' | 'replace' | 'delete' | 'saveAs' | null>(null);
+  const [dialog, setDialog] = useState<'load' | 'replace' | 'delete' | 'saveAs' | 'reset' | null>(null);
   const [message, setMessage] = useState('');
   const close = () => setDialog(null);
 
@@ -49,6 +49,7 @@ function SettingsPanel() {
             <Button disabled={!selected} onPress={() => setDialog('replace')}>Save</Button>
             <Button onPress={() => setDialog('saveAs')}>Save as</Button>
             <Button disabled={!selected} onPress={() => setDialog('delete')}>Delete</Button>
+            <Button onPress={() => setDialog('reset')}>Reset</Button>
             <Button onPress={() => download(toConfigFile(getLayout()), 'clui-layout.json')}>Export file</Button>
             <label className='button file-button'>Import file<input type='file' accept='.json,application/json' onChange={e => void importFile(e)} /></label>
             <small role='status'>{message}</small>
@@ -61,6 +62,7 @@ function SettingsPanel() {
       </div>
       {dialog === 'saveAs' && <NameDialog title='Save layout as' onClose={close} check={name => names.includes(name) ? 'This name exists already' : null}
         onSave={name => { saveConfig(name, getLayout()); setPicked(name); }} />}
+      {dialog === 'reset' && <ConfirmDialog title='Reset layout' text='Replace the current banks and user keys with the default ones? Saved layouts stay.' action='Reset' onClose={close} onConfirm={() => saveLayout(null)} />}
       {selected && dialog === 'load' && <ConfirmDialog title='Load layout' text={`Replace the current banks and user keys with "${selected}"?`} action='Load' onClose={close} onConfirm={() => saveLayout(loadConfig(selected))} />}
       {selected && dialog === 'replace' && <ConfirmDialog title='Save layout' text={`Replace "${selected}" with the current banks and user keys?`} action='Replace' onClose={close} onConfirm={() => saveConfig(selected, getLayout())} />}
       {selected && dialog === 'delete' && <ConfirmDialog title='Delete layout' text={`Delete "${selected}"?`} action='Delete' onClose={close} onConfirm={() => deleteConfig(selected)} />}

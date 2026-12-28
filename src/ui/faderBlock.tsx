@@ -42,7 +42,7 @@ function FaderBlock({identifier, channelCount, mixer, appState, type}:{
   mixer: SoundcraftUI,
   appState: AppState
 }) {
-  const { bankKnobMode, changeBankKnobMode, mode } = appState;
+  const { bankKnobMode, changeBankKnobMode, mode, sendsMix } = appState;
 
   const layout = useLayout();
   const banks = layout.banks[identifier];
@@ -60,8 +60,8 @@ function FaderBlock({identifier, channelCount, mixer, appState, type}:{
     }
 
     // with sends on the faders, the master fader controls the output of this mix
-    const isMixMaster = type === FaderBlockType.master && channels[i] === 'm' && mode.type === 'sends' && mode.mix !== null;
-    const channelId = isMixMaster ? mode.mix : channels[i];
+    const isMixMaster = type === FaderBlockType.master && channels[i] === 'm' && sendsMix !== null;
+    const channelId = isMixMaster ? sendsMix : channels[i];
     const channel = getChannelById(channelId, mixer);
     // empty slot: keep the space, but don't show controls
     if (!channelId || !channel) return <div key={`${i}-empty`} className='channel-strip' />;

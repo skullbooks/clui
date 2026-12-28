@@ -6,23 +6,10 @@ import { useObservable } from '../hooks/useObservable';
 import { useParam } from '../hooks/useParam';
 import { AppState, UserKeyAction } from '../interfaces/states';
 import { formatChannelId } from '../utils/channels';
-import { getMuteGroupToggle, isMuteGroupActive, MixerState, MuteGroupId } from '../utils/muteState';
+import { MixerState } from '../utils/muteState';
 import { getTempoPaths, TapTempo } from '../utils/tapTempo';
+import MuteGroupKey from './muteGroupKey';
 import { UserKeyPicker } from './pickers';
-
-/** Has the name of the group, and is red while the group is muted */
-function MuteGroupKey({ mixer, group }: { mixer: SoundcraftUI, group: MuteGroupId }) {
-  const isActive = useMixerState(mixer, useCallback((state: MixerState) => isMuteGroupActive(state, group), [group]), false);
-  const [name] = useParam(mixer, `mg.${group}.name`, '');
-  const run = useMixerAction(mixer);
-  const text = name || (typeof group === 'number' ? `Mute ${group + 1}` : `Mute ${group.toUpperCase()}`);
-
-  return (
-    <Button lit={isActive} color='red' className='user-key' label={`Mute group ${text}`} onPress={() => run(state => getMuteGroupToggle(state, group))}>
-      {text}
-    </Button>
-  );
-}
 
 function TapKey({ mixer, fx }: { mixer: SoundcraftUI, fx: number | null }) {
   const tempo = useRef(new TapTempo());
@@ -43,11 +30,11 @@ function TapKey({ mixer, fx }: { mixer: SoundcraftUI, fx: number | null }) {
   );
 }
 
-function SendsKey({ mixer, mix, appState: { mode, setMode } }: { mixer: SoundcraftUI, mix: string, appState: AppState }) {
+function SendsKey({ mixer, mix, appState: { sendsMix, setMode } }: { mixer: SoundcraftUI, mix: string, appState: AppState }) {
   const [name] = useParam(mixer, `${mix}.name`, '');
-  const isActive = mode.type === 'sends' && mode.mix === mix;
+  const isActive = sendsMix === mix;
   return (
-    <Button className='user-key' label={`Sends on fader ${formatChannelId(mix)}`} lit={isActive} color='yellow' onPress={() => setMode(isActive ? { type: 'normal' } : { type: 'sends', mix })}>
+    <Button className='user-key' label={`Sends on fader ${formatChannelId(mix)}`} lit={isActive} color='yellow' onPress={() => isActive ? setMode({ type: 'normal' }) : setMode({ type: 'sends' }, mix)}>
       {name || formatChannelId(mix)}
       <small>Sends</small>
     </Button>

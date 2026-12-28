@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SoundcraftUI } from 'soundcraft-ui-connection';
 import './clui.css';
 import Button from './components/button';
@@ -12,11 +12,11 @@ import ChannelView from './ui/channel/channelView';
 import { useFollowingSpectrum } from './ui/channel/spectrum';
 import ConnectionOverlay from './ui/connectionOverlay';
 import FaderBlock from './ui/faderBlock';
+import GroupsColumn from './ui/groupsColumn';
 import LockOverlay from './ui/lockOverlay';
-import ModeBar from './ui/modeBar';
 import SystemView from './ui/system/systemView';
 import UserKey from './ui/userKey';
-import { ALL_MIXES } from './utils/channels';
+import { ALL_MIXES, formatChannelId } from './utils/channels';
 import { saveLayout, withUserKey } from './utils/layoutStore';
 
 declare global {
@@ -32,24 +32,6 @@ const views: { key: View, text: string }[] = [
   { key: 'system', text: 'System' },
 ];
 
-const modes: { key: Mode['type'], text: string }[] = [
-  { key: 'sends', text: 'Sends' },
-  { key: 'assign', text: 'Assign' },
-  { key: 'edit', text: 'Setup' },
-];
-
-/** Start a mode with the selected channel, if it is a mix or a DCA */
-function getMode(type: Mode['type'], selectedChannel: string): Mode {
-  switch (type) {
-    case 'sends':
-      return { type, mix: ALL_MIXES.includes(selectedChannel) ? selectedChannel : null };
-    case 'assign':
-      return { type, group: { type: 'dca', index: selectedChannel.startsWith('v.') ? Number(selectedChannel.slice(2)) : 0 } };
-    default:
-      return { type };
-  }
-}
-
 function getInitialView(): View {
   const view = new URLSearchParams(window.location.search).get('view');
   return views.find(({ key }) => key === view)?.key ?? 'fader';
@@ -63,14 +45,18 @@ function App({mixer}: {mixer: SoundcraftUI}) {
 
   const connection = useConnection(mixer);
   const [{ selectedChannel, mode, isLocked }, changeLinkedState] = useLinkedState();
-  const selectChannel = useCallback((channelId: string) => changeLinkedState({ selectedChannel: channelId }), [changeLinkedState]);
-  const setMode = useCallback((next: Mode) => changeLinkedState({ mode: next }), [changeLinkedState]);
+  const isMixSelected = ALL_MIXES.includes(selectedChannel);
+  const sendsMix = mode.type === 'sends' && isMixSelected ? selectedChannel : null;
+  const setMode = (next: Mode, channelId = selectedChannel) => changeLinkedState({ mode: next, selectedChannel: channelId });
+  // sends on fader only works with a selected AUX or FX
+  const selectChannel = (channelId: string) => setMode(mode.type === 'sends' && !ALL_MIXES.includes(channelId) ? { type: 'normal' } : mode, channelId);
+  const toggleMode = (type: 'sends' | 'edit') => setMode({ type: mode.type === type ? 'normal' : type });
   const layout = useLayout();
   useFollowingSpectrum(mixer, selectedChannel);
   const [bankKnobMode, changeBankKnobMode] = useState(FaderBankKnobMode.gain);
   const [view, setView] = useState(getInitialView);
 
-  const appState: AppState = { selectedChannel, selectChannel, mode, setMode, bankKnobMode, changeBankKnobMode };
+  const appState: AppState = { selectedChannel, selectChannel, mode, setMode, sendsMix, bankKnobMode, changeBankKnobMode };
 
   const mainSidebar = (
     <aside key='mainSidebar' className='sidebar'>
@@ -78,7 +64,13 @@ function App({mixer}: {mixer: SoundcraftUI}) {
       <ButtonGroup title='Views' items={views} value={view} onPress={setView} />
       <Button label='Open channel window' onPress={openChannelWindow}>2nd</Button>
       <Button label='Lock all windows' onPress={() => changeLinkedState({ isLocked: true })}>Lock</Button>
-      <ButtonGroup title='Mode' items={modes} value={mode.type} onPress={type => setMode(type === mode.type ? { type: 'normal' } : getMode(type, selectedChannel))} />
+      <div className='button-group' role='group' aria-label='Mode'>
+        <div className='button-group-title'>Mode</div>
+        <Button label='Sends on fader' className='user-key' lit={sendsMix !== null} color='yellow' disabled={!isMixSelected} onPress={() => toggleMode('sends')}>
+          Sends<small>{isMixSelected ? formatChannelId(selectedChannel) : 'SEL a mix'}</small>
+        </Button>
+        <Button lit={mode.type === 'edit'} color='yellow' onPress={() => toggleMode('edit')}>Setup</Button>
+      </div>
       <div className='sidebar-space' />
       <div className='button-group' role='group' aria-label='User keys'>
         <div className='button-group-title'>User keys</div>
@@ -110,8 +102,8 @@ function App({mixer}: {mixer: SoundcraftUI}) {
 
   return (
     <main className='app'>
-      <ModeBar mixer={mixer} appState={appState} />
-      <div className='app-content'>{content[view]}</div>
+      {content[view]}
+      <GroupsColumn mixer={mixer} appState={appState} />
       {isLocked && <LockOverlay onUnlock={() => changeLinkedState({ isLocked: false })} />}
       <ConnectionOverlay connection={connection} />
     </main>

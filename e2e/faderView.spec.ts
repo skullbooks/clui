@@ -22,11 +22,12 @@ test('scenario: move 8 faders at the same time', async ({ page, mixer, touch }) 
 
 test('scenario: edit in the second window while a fader is moved in the first', async ({ page, context, mixer, touch }) => {
   mixer.state['a.0.mix'] = UNITY;
-  await page.goto('/');
+  await page.goto('/?view=system');
   const [second] = await Promise.all([
     context.waitForEvent('page'),
     page.getByRole('button', { name: 'Open channel window' }).click(),
   ]);
+  await page.getByRole('button', { name: 'Faders' }).tap();
 
   await touch.down(page.locator('[data-channel="a.0"]').getByRole('slider', { name: 'Fader' }));
   await touch.move({ x: 0, y: 60 });

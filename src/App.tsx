@@ -5,7 +5,7 @@ import Button from './components/button';
 import ButtonGroup from './components/buttonGroup';
 import { useConnection } from './hooks/useConnection';
 import { useLayout } from './hooks/useLayout';
-import { openChannelWindow, useLinkedState } from './hooks/useLinkedState';
+import { useLinkedState } from './hooks/useLinkedState';
 import { AppState, FaderBankKnobMode, FaderBlockType, Mode } from './interfaces/states';
 import { mixerUiConfig } from './statics/config';
 import AssignDialog from './ui/assignDialog';
@@ -64,7 +64,6 @@ function App({mixer}: {mixer: SoundcraftUI}) {
     <aside key='mainSidebar' className='sidebar'>
       <div className='logo'>CL Ui</div>
       <ButtonGroup title='Views' items={views} value={view} onPress={setView} />
-      <Button label='Open channel window' onPress={openChannelWindow}>2nd</Button>
       <Button label='Lock all windows' onPress={() => changeLinkedState({ isLocked: true })}>Lock</Button>
       <div className='button-group' role='group' aria-label='Mode'>
         <div className='button-group-title'>Mode</div>

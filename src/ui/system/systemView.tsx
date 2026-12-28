@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { SoundcraftUI } from 'soundcraft-ui-connection';
 import Button from '../../components/button';
+import { openChannelWindow } from '../../hooks/useLinkedState';
 import NamesPanel from './namesPanel';
 import PatchPanel from './patchPanel';
 import RecorderPanel from './recorderPanel';
@@ -23,6 +24,8 @@ function SystemView({ mixer }: { mixer: SoundcraftUI }) {
     <div className='channel-view'>
       <nav className='toolbar' aria-label='System pages'>
         {PAGES.map(({ title }, i) => <Button key={title} lit={i === page} onPress={() => setPage(i)}>{title}</Button>)}
+        <span className='toolbar-space' />
+        <Button onPress={openChannelWindow}>Open channel window</Button>
       </nav>
       <Page mixer={mixer} />
     </div>

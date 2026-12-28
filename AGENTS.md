@@ -121,7 +121,7 @@ Channel IDs are the zero-based ones of the mixer protocol: `i.0` input 1, `l` li
 
 ## Linked windows
 
-The "2nd" button opens the channel view in a second window. Windows with the same `link` ID in the URL share
+"Open channel window" at the top right of the system view opens the channel view in a second window. Windows with the same `link` ID in the URL share
 the selected channel and the mode by `BroadcastChannel`, so this works within one browser, not between devices. The layout is in `localStorage`
 and is the same in all windows of the browser. The active bank is separate per window.
 

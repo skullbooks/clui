@@ -814,6 +814,12 @@ h2 {
   box-shadow: 0 0 10px color-mix(in srgb, var(--led) 50%, transparent);
 }
 
+/* disabled on the master, which has no mute */
+.on-button:not(.lit, :disabled) {
+  border-color: var(--led-green);
+  color: var(--led-green);
+}
+
 .button.blink {
   animation: blink 1s step-end infinite;
 }

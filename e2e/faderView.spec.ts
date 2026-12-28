@@ -49,6 +49,8 @@ test('scenario: channel, mute group and VCA mute', async ({ page, mixer }) => {
   await group.tap();
   for (const id of ['i.0', 'i.1']) await expect(on(id)).toHaveClass(/blink/);
   await expect(on('i.2')).not.toHaveClass(/lit/);
+  await expect(on('i.2')).toHaveCSS('color', 'rgb(67, 160, 71)');
+  await expect(on('i.2')).toHaveCSS('border-color', 'rgb(67, 160, 71)');
 
   // open one channel of the muted group
   await on('i.0').tap();

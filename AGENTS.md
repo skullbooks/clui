@@ -103,8 +103,8 @@ Channel IDs are the zero-based ones of the mixer protocol: `i.0` input 1, `l` li
 - Controls never jump to the touched position. Touching the fader track does nothing, only the cap moves.
 - All controls work at the same time with several fingers, e.g. mute while holding a fader.
 - SEL selects the channel in all linked windows, but never switches the view of a window.
-- ON button: red when the channel is muted, blinking red when it is only muted by a mute group or VCA. Pressing it then
-  opens the channel (`forceunmute`), like the Soundcraft app.
+- ON button: green border and text when the channel is on, red when it is muted, blinking red when it is only muted by a
+  mute group or VCA. Pressing it then opens the channel (`forceunmute`), like the Soundcraft app.
 - No mode may move or cover the controls, e.g. by an additional line. A finger could be on them.
 - Sends on fader: the "Sends" key can always be switched, and SEL always selects the channel for the channel view, too.
   While both are true, "Sends" is on and an AUX or FX is selected, the faders control the sends to this mix. With any other

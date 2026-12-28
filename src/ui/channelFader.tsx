@@ -1,12 +1,12 @@
 import { ReactNode, useCallback } from 'react';
 import { faderValueToDB, isMasterChannel, MasterBus, MasterChannel, SoundcraftUI } from 'soundcraft-ui-connection';
-import Button from '../components/button';
 import Fader from '../components/fader';
 import { useMixerAction, useMixerState } from '../hooks/useMixerState';
 import { useObservable } from '../hooks/useObservable';
 import { useParam, useSwitch } from '../hooks/useParam';
 import { getMuteState, getMuteToggle, MixerState, MuteState } from '../utils/muteState';
 import { getSendMuteState } from '../utils/sends';
+import OnButton from './onButton';
 
 function FaderControls({ label, muteState, isMuteDisabled, onMute, level, levelDB, onChange, children }: {
   label: string,
@@ -21,7 +21,7 @@ function FaderControls({ label, muteState, isMuteDisabled, onMute, level, levelD
   const text = `${(levelDB === -Infinity) ? '-∞' : levelDB} dB`;
 
   return <>
-    <Button lit={muteState !== 'on'} blink={muteState === 'indirect'} color='red' disabled={isMuteDisabled} onPress={onMute}>ON</Button>
+    <OnButton muteState={muteState} disabled={isMuteDisabled} onPress={onMute} />
     <div className='channel-level'>{text}</div>
     <div className='fader-row'>
       <Fader label={label} text={text} value={level} onChange={onChange} />

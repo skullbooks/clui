@@ -3,6 +3,7 @@ import Button from '../../components/button';
 import Knob from '../../components/knob';
 import { useParam, useSwitch } from '../../hooks/useParam';
 import { AUX_COUNT, FX_COUNT } from '../../statics/channelFeatures';
+import OnButton from '../onButton';
 
 const UNITY = DBToFaderValue(0);
 
@@ -26,7 +27,7 @@ function Send({ mixer, channelId, type, bus }: { mixer: SoundcraftUI, channelId:
       <small>{number}</small>
       <strong>{name || '-'}</strong>
       <Knob medium label={`${number} Send`} text={formatLevel(value)} value={value} resetValue={UNITY} color={color} onChange={setValue} />
-      <Button lit={muted} color='red' onPress={toggleMute}>ON</Button>
+      <OnButton muteState={muted ? 'muted' : 'on'} onPress={toggleMute} />
       <Button lit={post} color='yellow' label={`${number} post fader`} onPress={togglePost}>{post ? 'POST' : 'PRE'}</Button>
     </div>
   );

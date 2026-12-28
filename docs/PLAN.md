@@ -28,6 +28,7 @@ Tick items here when they are done, and note decisions in the last section.
 | Meters | `VU2` messages also contain gain reduction and gate state per channel, `RTA` the spectrum |
 | RTA | There is one RTA for the whole mixer (`var.rta`). Showing it for a channel moves it for all other clients too |
 | Mute | Measured, see `src/utils/muteState.ts`: `forceunmute` beats everything, also the channel's own mute. MUTE ALL affects every channel type. The mixer does not reset `forceunmute`, that is the job of the app |
+| Snapshots | Do not contain mute group assignments and `safe`, these belong to the show. The system view must make that clear |
 | VCA | A muted VCA mutes its channels, and VCAs can be in mute groups |
 | Patching | `i.N.src` = `hw.N`, `li.N`, `none` ..., outputs in `hwoutaux`, `hwoutm`, `hwouthp`. Preamp gain belongs to the socket (`hw.N`), not to the channel |
 

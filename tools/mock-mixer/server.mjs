@@ -98,9 +98,11 @@ export async function startMockMixer(port, log = () => {}) {
       socket.send(`${PREFIX}MSG^$ERR_${action}${type}`);
     } else if (action === 'LOAD') {
       socket.send(`${PREFIX}MSG^$SNAPLOAD^${name}`);
-      // only the differences are sent, settings are not part of a snapshot
+      // Only the differences are sent. Settings, mute group assignments and "safe" are not part of a snapshot.
       for (const [path, value] of Object.entries(list.get(name) ?? {})) {
-        if (!/^(var|settings)\./.test(path)) change(path, value);
+        if (/^(var|settings)\.|\.(mgmask|safe)$/.test(path)) continue;
+        const isSafe = state[`${path.split('.').slice(0, 2).join('.')}.safe`] === 1;
+        if (!isSafe) change(path, value);
       }
       change('var.currentCue', '');
       change(current, name);

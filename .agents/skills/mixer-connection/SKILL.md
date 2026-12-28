@@ -62,6 +62,7 @@ https://github.com/fmalcher/soundcraft-ui instead of maintaining a fork.
 | Changes | Go to all clients except the sender |
 | `SAVESNAPSHOT^show^name` | Answer: `UPDATE_SHOWS` and the new `var.currentSnapshot` |
 | `LOADSNAPSHOT^show^name` | Only sends the values that differ from the current state |
+| Not in a snapshot | Mute group assignments (`mgmask`), `safe` and settings. Channels with `safe` = 1 are not changed by loading one |
 | `RENAMESNAPSHOT^show^old^show^new` | The show is there twice. Wrong arguments are ignored without an error |
 | `RTA` | About 30 messages per second, also without a signal |
 | `VU2` | Only when a level changes |

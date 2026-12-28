@@ -15,15 +15,13 @@ const SILENT = -80;
 let proxy: Awaited<ReturnType<typeof startGuardedProxy>>;
 let mixer: TestClient;
 
-const set = (values: Record<string, number>) => {
-  Object.assign(mixer.state, values);
-  Object.entries(values).forEach(([path, value]) => mixer.send(`SETD^${path}^${value}`));
-};
+const set = (values: Record<string, number>) => Object.entries(values).forEach(([path, value]) => mixer.set(path, value));
 
 beforeAll(async () => {
   proxy = await startGuardedProxy(PORT, console.log);
   mixer = new TestClient(PORT);
   await wait(1500);
+  mixer.remember();
   set({
     mgmask: 0, 'hw.0.gain': 1, 'i.0.gate.enabled': 0, 'i.0.mix': UNITY, 'i.0.mgmask': 1, 'i.0.vca': 0, 'i.0.subgroup': 0,
     'v.0.mix': UNITY, 'v.0.mgmask': 2, 's.0.mix': UNITY, 'a.0.mix': 1, 'f.0.mix': 1,
@@ -32,9 +30,10 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await mixer.request('LOADSNAPSHOT^CLUI^Base', 1000);
+  const differences = await mixer.restore();
   mixer.close();
   await proxy.stop();
+  expect(differences).toEqual([]);
 });
 
 const FORCE_ALL = { 'i.0.forceunmute': 1, 's.0.forceunmute': 1, 'a.0.forceunmute': 1, 'f.0.forceunmute': 1 };

@@ -7,6 +7,7 @@ export class TestClient {
   messages: string[] = [];
   meters = '';
   heartbeats = 0;
+  private initial: Record<string, string | number> = {};
   private readonly socket: WebSocket;
   private readonly keepAlive: NodeJS.Timeout;
 
@@ -39,6 +40,31 @@ export class TestClient {
     return this.messages;
   }
 
+  /** Remember the state, to return to it with `restore()` */
+  remember() {
+    this.initial = { ...this.state };
+  }
+
+  /** Load the snapshot, then set what is not part of it. Returns the paths that are still different. */
+  async restore() {
+    const isChanged = (path: string) => !path.startsWith('var.') && this.state[path] !== this.initial[path];
+    const write = () => Object.keys(this.initial).filter(isChanged).forEach(path => {
+      const value = this.initial[path];
+      this.set(path, value);
+    });
+    write(); // first of all `safe`, which would exclude channels from the snapshot
+    await this.request('LOADSNAPSHOT^CLUI^Base', 2 * this.replyTime);
+    write();
+    await wait(this.replyTime);
+    return Object.keys(this.initial).filter(isChanged);
+  }
+
+  /** Change a value, also in the own state, because the mixer sends no echo */
+  set(path: string, value: string | number) {
+    this.state[path] = value;
+    this.send(`${typeof value === 'number' ? 'SETD' : 'SETS'}^${path}^${value}`);
+  }
+
   close() {
     clearInterval(this.keepAlive);
     this.socket.close();
@@ -60,15 +86,17 @@ export function describeMixerContract(replyTime: number, start: () => Promise<{ 
       other = new TestClient(mixer.port, replyTime);
       await vi.waitFor(() => expect(Object.keys(client.state).length).toBeGreaterThan(6000), { timeout: 5000 });
       await wait(500);
+      client.remember();
     });
 
     afterAll(async () => {
-      await client.request('LOADSNAPSHOT^CLUI^Base');
+      const differences = await client.restore();
       await client.request('DELETESNAPSHOT^CLUI^test-contract');
       await client.request('DELETESNAPSHOT^CLUI^test-renamed');
       client.close();
       other.close();
       await mixer.stop();
+      expect(differences).toEqual([]);
     });
 
     test('is an Ui24R with the test show', () => {
@@ -88,6 +116,21 @@ export function describeMixerContract(replyTime: number, start: () => Promise<{ 
       other.messages = [];
       expect(await client.request('SETD^i.22.mix^0.31')).toEqual([]);
       expect(other.messages).toEqual(['SETD^i.22.mix^0.31']);
+    });
+
+    test('a snapshot has no mute group assignments, and skips channels that are safe', async () => {
+      const [mgmask, delay, color] = [client.state['i.22.mgmask'], client.state['i.23.delay'], client.state['i.22.color']];
+      client.set('i.22.mgmask', 4);
+      client.set('i.22.color', 3);
+      client.set('i.23.safe', 1);
+      client.set('i.23.delay', 0.1);
+      await client.request('LOADSNAPSHOT^CLUI^Base');
+      expect(client.state).toMatchObject({ 'i.22.mgmask': 4, 'i.22.color': color, 'i.23.safe': 1, 'i.23.delay': 0.1 });
+
+      client.set('i.22.mgmask', mgmask);
+      client.set('i.23.safe', 0);
+      await client.request('LOADSNAPSHOT^CLUI^Base');
+      expect(client.state).toMatchObject({ 'i.23.delay': delay });
     });
 
     test('saves, lists, loads, renames and deletes snapshots', async () => {

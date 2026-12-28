@@ -33,7 +33,8 @@ call takes effect immediately, for everyone. Use the mock mixer for development 
 
 When a check needs the real mixer, never connect to it directly. Use `pnpm real-mixer` (a guarded proxy on
 `ws://localhost:8098`) or `pnpm test:mixer`. The guard only allows changes while the show `CLUI` is loaded, and only saves
-under names that start with `test-`. Load the snapshot `Base` of `CLUI` afterwards. Do not weaken the guard to get a check done.
+under names that start with `test-`. Loading the snapshot `Base` afterwards is not
+enough, because mute group assignments are not part of it: use `remember()` and `restore()` of `TestClient`. Do not weaken the guard to get a check done.
 
 The development plan with rules, milestones and decisions is `docs/PLAN.md`. Work on the branch `claude-dev`.
 

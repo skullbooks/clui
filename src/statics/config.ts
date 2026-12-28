@@ -4,7 +4,7 @@ export const mixerUiConfig: UiConfig = {
     faderBlocks: [
         { identifier: 'leftBlock', channelCount: 8, type: FaderBlockType.secondary },
         { identifier: 'centerBlock', channelCount: 8, type: FaderBlockType.primary },
-        { identifier: 'masterBlock', channelCount: 2, type: FaderBlockType.master },
+        { identifier: 'masterBlock', channelCount: 1, type: FaderBlockType.master },
     ]
 };
 
@@ -33,7 +33,7 @@ export const defaultLayout: Layout = {
             bank('DCA', range('v', 0, 6)),
             ...userBanks,
         ],
-        masterBlock: [bank('Master', ['m'], 2)],
+        masterBlock: [bank('Master', ['m'], 1)],
     },
     userKeys: [
         ...([0, 1, 2, 3, 4, 5, 'all'] as const).map(group => ({ type: 'mute' as const, group })),

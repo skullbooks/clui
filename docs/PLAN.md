@@ -59,7 +59,8 @@ One page in the order of the iLive surface: preamp, gate, EQ, compressor, sends.
 - [x] Suitable sections for AUX, FX, sub group, VCA and master
 
 Not included: de-esser, and pan of the sends to a stereo AUX.
-- [ ] Check the gain reduction scale on the real mixer: `tools/real-mixer/dynamics.mixer.ts` is written, but did not run yet
+- [x] Gain reduction scale checked on the real mixer: 0.3 dB difference at ratios of 1.3, 2 and 4
+- [ ] Compressor curve on the real mixer, needs a constant test signal
 
 Check: select in one window, edit in the other, and move another fader meanwhile.
 
@@ -137,3 +138,4 @@ Used unless the owner says otherwise:
 - 2026-12-28: No extra line or column for modes and groups. "Sends" can always be switched,
   and shows the mix of the selected AUX, FX, sub group or DCA. "Assign" opens
   a dialog to pick a DCA, sub group or mute group, and then its channels. The user keys start with the mute groups and tap tempo.
+- 2026-12-28: The master block has one fader. The channel window is opened from the system view.

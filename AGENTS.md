@@ -141,7 +141,8 @@ and is the same in all windows of the browser. The active bank is separate per w
 ## Known gaps
 
 - No de-esser, and no pan for the sends to a stereo AUX.
-- The scale of the gain reduction meter is not checked with the real mixer yet (`tools/real-mixer/dynamics.mixer.ts`).
+- The gain reduction meter is right (real mixer: 0.3 dB difference), but the curve of the compressor is only taken from the
+  source of the Soundcraft app. Checking it needs a constant test signal, preamp noise is too low.
 - The EQ curve is calculated with standard formulas and may differ slightly from the mixer.
 - Commands for whole shows (`SAVESHOW`, `CREATESHOW`, ...) and the recorder are taken from the source of the Soundcraft
   app, and only tested with the mock. The guard blocks them on the real mixer.

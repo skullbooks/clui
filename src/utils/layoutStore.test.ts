@@ -16,6 +16,10 @@ test('unknown channels are empty slots, and the number of slots stays', () => {
   expect(channels).toEqual([null, 'v.0', null, null, null, null, null, null]);
 });
 
+test('a stored layout with more slots than the block has is cut', () => {
+  expect(parseLayout('{"banks":{"masterBlock":[{"name":"Master","channels":["m","i.0"]}]}}').banks.masterBlock[0].channels).toEqual(['m']);
+});
+
 test('changes are stored and reported', () => {
   const listener = vi.fn();
   const unsubscribe = subscribeStorage(listener);

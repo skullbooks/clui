@@ -21,12 +21,18 @@ export const formatMs = (ms: number) => ms < 1000 ? `${ms < 10 ? ms.toFixed(1) :
 
 const KNEE_DB = 12;
 
-/** Output level of the compressor for an input level, everything in dB */
+/**
+ * Gain reduction for a level above the threshold. Measured with a real Ui24R: the mixer does not divide the dB by the
+ * ratio, but the amplitude above the threshold. So the reduction never gets larger than the ratio itself, e.g. 6 dB for 2:1.
+ * The curve in the Soundcraft app looks steeper.
+ */
+export const getReductionDB = (over: number, ratio: number) => over <= 0 ? 0 : over - 20 * Math.log10(1 + (10 ** (over / 20) - 1) / ratio);
+
+/** Output level of the compressor for an input level, everything in dB. The shape of the soft knee is an estimate. */
 export function getCompressorOutput(input: number, { threshold, ratio, makeup, softKnee }: { threshold: number, ratio: number, makeup: number, softKnee: boolean }): number {
   const over = input - threshold;
-  const slope = 1 / ratio - 1;
-  if (softKnee && Math.abs(over) < KNEE_DB / 2) return input + makeup + slope * (over + KNEE_DB / 2) ** 2 / (2 * KNEE_DB);
-  return input + makeup + (over > 0 ? slope * over : 0);
+  const isInKnee = softKnee && Math.abs(over) < KNEE_DB / 2;
+  return input + makeup - getReductionDB(isInKnee ? (over + KNEE_DB / 2) ** 2 / (2 * KNEE_DB) : over, ratio);
 }
 
 /** Output level of the gate for an input level, everything in dB */

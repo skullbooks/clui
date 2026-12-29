@@ -35,7 +35,8 @@ When a check needs the real mixer, never connect to it directly. Use `pnpm real-
 `ws://localhost:8098`) or `pnpm test:mixer`. The guard only allows changes while the show `CLUI` is loaded, and only saves
 under names that start with `test-`. Loading the snapshot `Base` afterwards is not
 enough, because mute group assignments are not part of it: use `remember()` and `restore()` of `TestClient`. The checks do not start while somebody
-uses the mixer (player running, signal, or changes by others). Do not weaken any of this to get a check done.
+uses the mixer (player running, signal, or changes by others). `startGuardedProxy()` has the option `allowPlayerStop` for a script
+that stops the player, only use it when the owner agreed for this time. Do not weaken any of this to get a check done.
 
 The development plan with rules, milestones and decisions is `docs/PLAN.md`. Work on the branch `claude-dev`.
 
@@ -105,6 +106,7 @@ Channel IDs are the zero-based ones of the mixer protocol: `i.0` input 1, `l` li
 - Fader view: like a Yamaha CL. Keep the current layout.
 - Channel view: like the knobs and LEDs of an Allen & Heath dLive, plus graphical elements like the EQ curve.
 - Dark look only.
+- The menu of the browser is switched off, except on the "CL Ui" logo.
 - Controls never jump to the touched position. Touching the fader track does nothing, only the cap moves.
 - All controls work at the same time with several fingers, e.g. mute while holding a fader.
 - SEL selects the channel in all linked windows, but never switches the view of a window.
@@ -160,10 +162,10 @@ and is the same in all windows of the browser. The active bank is separate per w
 
 The next milestones and ideas for new functions are in `docs/PLAN.md`.
 
-- Linking channels and the scales of the de-esser follow the source of the Soundcraft app, and are only tested with the mock.
 - Settings of the master and between a graphic and a parametric EQ cannot be copied.
-- The gain reduction meter is right (real mixer: 0.3 dB difference), but the curve of the compressor is only taken from the
-  source of the Soundcraft app. Checking it needs a constant test signal, preamp noise is too low.
+- The compressor curve is measured with the real mixer (`getReductionDB()`) and differs from the drawing in the Soundcraft app.
+  Only the soft knee is an estimate.
+- Delay notes with 3 s (2/1 at 40 BPM) gave no echo on the real mixer, up to 2 s they work.
 - The EQ curve is calculated with standard formulas and may differ slightly from the mixer.
 - Commands for whole shows (`SAVESHOW`, `CREATESHOW`, ...) and the recorder are taken from the source of the Soundcraft
   app, and only tested with the mock. The guard blocks them on the real mixer.

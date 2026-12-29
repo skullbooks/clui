@@ -50,8 +50,7 @@ test('the gain reduction meter shows how much the level drops', async () => {
     expect(Math.abs(input - pre - reduction)).toBeLessThan(3);
     reductions.push(reduction);
   }
-  // A higher ratio reduces more. The exact curve cannot be checked with noise: it is close to the lowest threshold, and
-  // the compressor does not measure its peaks.
+  // A higher ratio reduces more. The exact curve is checked in functions.mixer.ts with a louder signal.
   expect(reductions).toEqual([...reductions].sort((x, y) => x - y));
 });
 

@@ -14,8 +14,9 @@ export const MIXER_IP = process.env.MIXER_IP ?? '192.168.101.196';
 /**
  * @param {number} port
  * @param {(line: string) => void} [log]
+ * @param {{ allowPlayerStop?: boolean }} [options] see `checkMessage()`
  */
-export async function startGuardedProxy(port, log = () => {}) {
+export async function startGuardedProxy(port, log = () => {}, options = {}) {
   /** @type {string[]} */
   const rejected = [];
   const server = new WebSocketServer({ port, host: '127.0.0.1' });
@@ -31,7 +32,7 @@ export async function startGuardedProxy(port, log = () => {}) {
     const forward = raw => {
       if (raw.startsWith(PREFIX)) {
         const message = raw.slice(PREFIX.length);
-        const reason = checkMessage(message, currentShow);
+        const reason = checkMessage(message, currentShow, options);
         if (reason) {
           rejected.push(message);
           log(`REJECTED ${message}: ${reason}`);

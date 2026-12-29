@@ -43,6 +43,15 @@ function App({mixer}: {mixer: SoundcraftUI}) {
     mixer.connect();
   }, [mixer]);
 
+  // a finger that rests on a control would open the menu of the browser. The logo still has it, e.g. to inspect the page.
+  useEffect(() => {
+    const onContextMenu = (e: MouseEvent) => {
+      if (!(e.target instanceof Element && e.target.closest('.logo'))) e.preventDefault();
+    };
+    document.addEventListener('contextmenu', onContextMenu);
+    return () => document.removeEventListener('contextmenu', onContextMenu);
+  }, []);
+
   const connection = useConnection(mixer);
   const [{ selectedChannel, mode, isLocked }, changeLinkedState] = useLinkedState();
   // "Sends" can always be switched. It has an effect while an AUX, FX, sub group or DCA is selected.

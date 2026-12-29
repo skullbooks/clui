@@ -8,6 +8,7 @@ export class TestClient {
   messages: string[] = [];
   meters = '';
   heartbeats = 0;
+  onSpectrum?: (message: string) => void;
   private initial: Record<string, string | number> = {};
   private readonly socket: WebSocket;
   private readonly keepAlive: NodeJS.Timeout;
@@ -22,7 +23,10 @@ export class TestClient {
   private receive(message: string) {
     const [type, path, ...rest] = message.split('^');
     if (type === 'VU2') this.meters = path;
-    else if (type === 'RTA') this.heartbeats++;
+    else if (type === 'RTA') {
+      this.heartbeats++;
+      this.onSpectrum?.(message);
+    }
     else if (/^(\d::|VUA|$)/.test(type)) return;
     else this.messages.push(message);
     if (type === 'SETD') this.state[path] = Number(rest[0]);

@@ -4,7 +4,8 @@ import Button from '../../components/button';
 import Knob from '../../components/knob';
 import { useMixerAction } from '../../hooks/useMixerState';
 import { useParam } from '../../hooks/useParam';
-import { ALLOWED_EFFECTS, bpmToPosition, DELAY, DELAY_NOTES, EFFECT_NAMES, EFFECT_PARAMS, getDefault, getEffectChange, isDelayNote, positionToBpm } from '../../utils/effects';
+import { formatMs } from '../../utils/dynamics';
+import { ALLOWED_EFFECTS, bpmToPosition, DELAY, DELAY_NOTES, EFFECT_NAMES, EFFECT_PARAMS, getDefault, getEffectChange, getNoteMs, isDelayNote, positionToBpm } from '../../utils/effects';
 import { ConfirmDialog } from '../dialogs';
 import { TapKey } from '../userKey';
 import ParamKnob from './paramKnob';
@@ -37,6 +38,8 @@ function EffectPanel({ mixer, fx }: { mixer: SoundcraftUI, fx: number }) {
   const [type] = useParam(mixer, `f.${fx}.fxtype`, -1);
   const [, setPreset] = useParam(mixer, `f.${fx}.prname`, '');
   const [nextType, setNextType] = useState<number | null>(null);
+  const [note] = useParam(mixer, `f.${fx}.par2`, 0);
+  const [bpm] = useParam(mixer, `f.${fx}.bpm`, 120);
   const run = useMixerAction(mixer);
   const name = EFFECT_NAMES[type] ?? 'Off';
 
@@ -49,7 +52,7 @@ function EffectPanel({ mixer, fx }: { mixer: SoundcraftUI, fx: number }) {
       {/* the key resets the drag of a knob that gets another function */}
       <div className='knob-grid' key={type}>
         {EFFECT_PARAMS[type]?.map(({ number, caption, leds, format }) => <ParamKnob key={number} mixer={mixer} path={`f.${fx}.par${number}`} label={`Effect ${caption}`} caption={caption}
-          format={format} leds={leds} color={COLORS[type]} resetValue={getDefault(type, number)} />)}
+          format={value => type === DELAY && number === 1 && value === 0 ? formatMs(getNoteMs(note, bpm)) : format(value)} leds={leds} color={COLORS[type]} resetValue={getDefault(type, number)} />)}
         {type === DELAY && <TempoKnob mixer={mixer} fx={fx} />}
       </div>
       {type === DELAY && <DelayNotes mixer={mixer} fx={fx} />}

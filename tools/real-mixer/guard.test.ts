@@ -12,6 +12,13 @@ describe('guard for the real mixer', () => {
     expect(allowed('SHOWLIST', 'Shows')).toBe(true);
   });
 
+  test('stops the player only if it is allowed explicitly', () => {
+    expect(allowed('MEDIA_STOP')).toBe(false);
+    expect(checkMessage('MEDIA_STOP', 'CLUI', { allowPlayerStop: true })).toBeNull();
+    expect(checkMessage('MEDIA_STOP', 'Shows', { allowPlayerStop: true })).not.toBeNull();
+    expect(checkMessage('MEDIA_PLAY', 'CLUI', { allowPlayerStop: true })).not.toBeNull();
+  });
+
   test.each([
     'SAVESNAPSHOT^CLUI^test-a', 'LOADSNAPSHOT^CLUI^Base', 'DELETESNAPSHOT^CLUI^test-a',
     'RENAMESNAPSHOT^CLUI^test-a^CLUI^test-b', 'SAVECUE^CLUI^test-a',

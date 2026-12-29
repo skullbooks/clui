@@ -25,3 +25,15 @@ test('can mute while a fader is moved', async ({ page, mixer, touch }) => {
   expect(mixer.messages.filter(message => message.includes('i.0.mute'))).toHaveLength(1);
   expect(mixer.state['a.0.mix']).toBeLessThan(0.6);
 });
+
+test('the menu of the browser only opens on the logo', async ({ page }) => {
+  await page.goto('/');
+  const opens = (selector: string) => page.locator(selector).first().evaluate(element =>
+    element.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })));
+  await page.locator('[data-channel="i.0"]').getByRole('button', { name: 'SEL' }).tap();
+  for (const selector of ['.fader-cap', '.button', '.sidebar', 'body']) expect(await opens(selector), selector).toBe(false);
+  expect(await opens('.logo')).toBe(true);
+  // dialogs are outside of the app element
+  await page.getByRole('button', { name: 'Assign groups' }).tap();
+  expect(await opens('.dialog')).toBe(false);
+});

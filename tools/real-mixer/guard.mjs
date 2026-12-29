@@ -18,9 +18,10 @@ const BLOCKED_PATHS = [/^settings\./, /^var\.(?!rta$|currentSnapshot$|currentCue
 /**
  * @param {string} message without the `3:::` prefix
  * @param {string | undefined} currentShow show that is loaded in the mixer
+ * @param {{ allowPlayerStop?: boolean }} [options] stopping the player is only allowed when the owner agreed to it
  * @returns {string | null} reason for the rejection, or null if the message is allowed
  */
-export function checkMessage(message, currentShow) {
+export function checkMessage(message, currentShow, { allowPlayerStop = false } = {}) {
   if (/[\r\n]/.test(message)) return 'more than one message';
   const [command, ...args] = message.split('^');
   if (READ_COMMANDS.includes(command)) return null;
@@ -28,6 +29,8 @@ export function checkMessage(message, currentShow) {
   if (currentShow !== TEST_SHOW) return `show ${TEST_SHOW} is not loaded`;
 
   switch (command) {
+    case 'MEDIA_STOP':
+      return allowPlayerStop && args.length === 0 ? null : 'the player is in use';
     case 'SETD':
     case 'SETS':
       return BLOCKED_PATHS.some(path => path.test(args[0])) ? `path ${args[0]} is blocked` : null;

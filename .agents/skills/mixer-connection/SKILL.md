@@ -53,7 +53,8 @@ original app (search for `VtoTHRESH` and similar in its source). The spectrum us
    linked channels) are code of the client, not of the mixer.
 2. Try it on the mixer through the guard, see "Safety" in `AGENTS.md`. `TestClient` in `tools/mock-mixer/contract.ts` shows
    the raw messages. An open preamp has enough noise to measure levels: `hw.0.gain` to 1, then read the meters.
-   Wait 1.3 s after a change, because reverb needs time to fade.
+   Wait 1.3 s after a change, because reverb needs time to fade. `dyn.outgain` = 1 makes the noise 48 dB louder. The compressor
+   of a channel is before its EQ. `tools/real-mixer/functions.mixer.ts` has examples for levels, spectrum and echo times.
 3. Add what you found to the mock, and to `contract.ts` or a `*.mixer.ts` test, so that both stay the same.
 
 | Topic | Behaviour |

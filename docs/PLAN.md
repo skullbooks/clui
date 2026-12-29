@@ -60,7 +60,7 @@ One page in the order of the iLive surface: preamp, gate, EQ, compressor, sends.
 
 Not included: de-esser, and pan of the sends to a stereo AUX.
 - [x] Gain reduction scale checked on the real mixer: 0.3 dB difference at ratios of 1.3, 2 and 4
-- [ ] Compressor curve on the real mixer, needs a constant test signal
+- [x] Compressor curve on the real mixer, measured on 2026-12-29
 
 Check: select in one window, edit in the other, and move another fader meanwhile.
 
@@ -90,7 +90,7 @@ Check: load an old snapshot, change, save as new, load old, load new, compare al
 ### 5. Ready for the stage
 
 - [ ] All test scenarios as Playwright tests, and once on the real mixer
-- [ ] Check on the real mixer: sends on fader, assign, patch, tap tempo, left and right of the meters, and milestones 6 to 8
+- [x] Check on the real mixer: sends on fader, assign, patch, tap tempo, left and right of the meters, and milestones 6 to 8. Not checked: slopes of the filters
 - [ ] Use on both touch screens: 8 fingers at once, two windows. The tests only simulate touch
 - [ ] Two hours of continuous use without growing memory or delayed meters
 - [ ] Guide for hosting the static build and the two-screen setup
@@ -155,8 +155,7 @@ Check: link two channels and an AUX pair, make a stereo in-ear mix, unlink again
 Technical: `f.N.fxtype`, `f.N.par1` to `par6` (6 is the pre-delay), `f.N.bpm`, `i.N.deesser.*`. The scales are taken from the
 source of the Soundcraft app and are compared with the real mixer.
 
-Still open for the FX settings: compare the shown times and frequencies with the real mixer, and find out if the note 1/1 of
-the delay is one beat or a whole bar. The presets of the Soundcraft app ("Cathedral", ...) are not included.
+The delay times are checked with the real mixer, reverb times and frequencies are not. The presets of the Soundcraft app ("Cathedral", ...) are not included.
 
 Check: change reverb time and delay time while the singer is on, copy the EQ from one tom to the others, undo it.
 
@@ -176,10 +175,13 @@ Check: record a short session, play it through the channels with soundcheck, bac
 
 Part of milestone 5.
 
-- [ ] Compressor curve: a constant test tone on one input of the real mixer
+- [x] Compressor curve: measured with narrow noise through SUB 1. The mixer divides the amplitude above the threshold by the ratio, not the dB.
+  The reduction is never larger than the ratio itself (2:1 = 6 dB). The app now shows the measured curve
 - [ ] Commands for whole shows and the recorder: a separate OK, the guard blocks them now
-- [ ] Linking and unlinking on the real mixer, then compare the values with the Soundcraft app
-- [ ] De-esser: compare frequency, threshold and ratio with the Soundcraft app
+- [x] Linking and unlinking with the app on the real mixer. The pan to a stereo AUX works, and has no effect without a link
+- [x] De-esser: cuts at the shown frequency, more with a lower threshold and a higher ratio
+- [x] Patch, assign, tap tempo, sends on fader, copy and paste with the app on the real mixer
+- [x] Delay: the note 1/1 is one beat. The time knob shows the resulting time in ms
 - [x] Left and right of the master meter: follows the two sides of the player (2026-12-29, only reading)
 
 ## Ideas
@@ -243,6 +245,7 @@ Used unless the owner says otherwise:
   They are set in System > Settings.
 - 2026-12-29: The space between two sends is much bigger than inside of one, and there is a space between the banks of the
   mixer and the user banks.
+- 2026-12-29: The menu of the browser is switched off, except on the "CL Ui" logo.
 - 2026-12-29: The EQ graph shows the de-esser while it is on. Two fingers change the Q of the held band, or of the band between them.
 - 2026-12-29: SEL is yellow in the fader view. Dialogs that overwrite a channel are short: source, target, what is overwritten, what stays.
 - 2026-12-29: The user keys of the channel view can also be changed while Setup is on in the fader view.

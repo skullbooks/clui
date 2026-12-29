@@ -178,7 +178,7 @@ test('FX settings: reverb, delay by note and tempo, change of the type', async (
   await expect(note).not.toHaveClass(/lit/);
   await note.tap();
   await expect(note).toHaveClass(/lit/);
-  await expect(knob('Time')).toHaveAttribute('aria-valuetext', 'Note');
+  await expect(knob('Time')).toHaveAttribute('aria-valuetext', '125 ms');
   expect([mixer.state['f.2.par1'], mixer.state['f.2.par2']]).toEqual([0, 0.125]);
   await knob('Tempo').press('ArrowUp');
   await expect.poll(() => mixer.state['f.2.bpm']).toBeGreaterThan(120);

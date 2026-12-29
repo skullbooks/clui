@@ -95,7 +95,8 @@ test('spectrum is switched on by hand and then follows the selection', async ({ 
 });
 
 test('the channel view fits on the screen', async ({ page }) => {
-  for (const channelId of ['i.0', 'a.0', 'm']) {
+  for (const [channelId, height] of [['i.0', 1080], ['a.0', 1080], ['a.0', 970], ['m', 970]] as const) {
+    await page.setViewportSize({ width: 1920, height });
     await openChannel(page, channelId);
     const overflow = await page.locator('.channel-view').evaluate(view => [view.scrollHeight - view.clientHeight, view.scrollWidth - view.clientWidth]);
     expect(overflow, channelId).toEqual([0, 0]);

@@ -98,6 +98,9 @@ body {
   gap: 8px;
 }
 
+/* the graphic EQ gets lower in a low window, so that no scroll bar is needed */
+.channel-view:has(.geq-panel) { grid-template-rows: min-content minmax(0, 1fr) minmax(274px, auto); }
+
 .channel-view:has(.geq-panel) .channel-row { grid-area: 1 / 2; }
 
 .channel-row.bottom {

@@ -10,7 +10,7 @@ export default defineConfig({
   testDir: './e2e',
   // each worker has its own mock mixer port, and each test gets a new mock
   fullyParallel: true,
-  workers: 6,
+  workers: process.env.CI ? 4 : 6,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: [['list'], ['html', { open: 'never' }]],

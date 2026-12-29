@@ -1,5 +1,6 @@
 import { ChangeEvent, useState, useSyncExternalStore } from 'react';
 import { SoundcraftUI } from 'soundcraft-ui-connection';
+import { version } from '../../../package.json';
 import Button from '../../components/button';
 import List from '../../components/list';
 import { AppState } from '../../interfaces/states';
@@ -72,6 +73,7 @@ function SettingsPanel({ mixer, appState }: { mixer: SoundcraftUI, appState: App
         <h2>Connection</h2>
         <AddressForm />
       </div>
+      <small>clui {version}</small>
       {dialog === 'saveAs' && <NameDialog title='Save layout as' onClose={close} check={name => names.includes(name) ? 'This name exists already' : null}
         onSave={name => { saveConfig(name, getLayout()); setPicked(name); }} />}
       {dialog === 'reset' && <ConfirmDialog title='Reset layout' text='Replace the current banks and user keys with the default ones? Saved layouts stay.' action='Reset' onClose={close} onConfirm={() => saveLayout(null)} />}

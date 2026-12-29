@@ -54,6 +54,6 @@ Use the ones in `src/components/`. They know nothing about the mixer and get pla
   inside of an `<svg>`: set it on the `<svg>` itself.
 - Colours are CSS variables in `src/clui.css`. There is only a dark look.
 - For text fields and dialogs use the native `<input>` and `<dialog>`.
-- The page is served by http, so `crypto.randomUUID()` and other secure context APIs are not available.
+- The page is often served by http, so `crypto.randomUUID()` and other secure context APIs are not available.
 
 For behaviour questions, follow the Yamaha CL / A&H dLive workflow: select a channel, then edit it.

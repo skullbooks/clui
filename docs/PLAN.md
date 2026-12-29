@@ -92,8 +92,10 @@ Check: load an old snapshot, change, save as new, load old, load new, compare al
 - [ ] All test scenarios as Playwright tests, and once on the real mixer
 - [x] Check on the real mixer: sends on fader, assign, patch, tap tempo, left and right of the meters, and milestones 6 to 8. Not checked: slopes of the filters
 - [ ] Use on both touch screens: 8 fingers at once, two windows. The tests only simulate touch
-- [ ] Two hours of continuous use without growing memory or delayed meters
-- [ ] Guide for hosting the static build and the two-screen setup
+- [x] Long use without problems: the owner has the app open with the real mixer all the time, so there is no separate two-hour run
+- [x] Guide for hosting the static build and the two-screen setup: `docs/SETUP.md`
+- [x] Checks, online version and releases with GitHub Actions: `docs/RELEASE.md`
+- [ ] Release 1.0.0: merge to `master` and tag, done by the owner
 
 ## Next milestones
 
@@ -248,6 +250,7 @@ Used unless the owner says otherwise:
   They are set in System > Settings.
 - 2026-12-29: The space between two sends is much bigger than inside of one, and there is a space between the banks of the
   mixer and the user banks.
+- 2026-12-29: No two-hour run, the owner uses the app with the real mixer all the time. Version 1.0.0 comes before milestone 9.
 - 2026-12-29: The gain reduction bar goes to 60 dB instead of 20 dB, with more space for small values. The LEDs go to 45 dB.
 - 2026-12-29: The compressor graph shows the measured curve as a line, and the normal curve of the ratio thin and dotted.
 - 2026-12-29: The gate and compressor graphs have labels in dB: output -60, -20, -10 and 0 on the left, input -60, -20 and 0 at the bottom.

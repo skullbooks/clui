@@ -38,6 +38,9 @@ enough, because mute group assignments are not part of it: use `remember()` and 
 uses the mixer (player running, signal, or changes by others). `startGuardedProxy()` has the option `allowPlayerStop` for a script
 that stops the player, only use it when the owner agreed for this time. Do not weaken any of this to get a check done.
 
+Every push runs the checks on GitHub, `master` is published as the online version, and a tag creates a release: `docs/RELEASE.md`.
+Push, merge and tag only when the owner asks for it.
+
 The development plan with rules, milestones and decisions is `docs/PLAN.md`. Work on the branch `claude-dev`.
 
 ## Structure
@@ -91,6 +94,7 @@ src/clui.css                all styles, colours are variables at the top
 tools/mock-mixer/           mock server and state dump of a real Ui24R
 tools/mock-mixer/contract.ts    protocol test that the mock and the real mixer must pass
 tools/real-mixer/           guard, proxy and checks for the real mixer
+tools/release.sh            zip and notes of a release, also used by .github/workflows/release.yml
 e2e/                        browser tests, fixtures.ts provides the mock mixer and touch input
 ```
 
@@ -156,7 +160,9 @@ and is the same in all windows of the browser. The active bank is separate per w
 - Stay on TypeScript 6.0 until `typescript-eslint` supports 7.
 - Use `soundcraft-ui-connection` from npm. The old fork (`skullbooks/soundcraft-ui`) only added the
   parametric EQ, which is included since 7.1.0.
-- Serve the app by http. Browsers block `ws://` connections from https pages.
+- An own copy is served by http. The online version (GitHub Pages) is https: Chrome from 147 on still allows `ws://` to an IP address of the local
+  network or a `.local` name, after the user agreed. Tested with Chromium 160. Other host names and other browsers may be blocked.
+- The app must work in any folder of a web server, so use no absolute paths like `/logo.png`.
 
 ## Known gaps
 

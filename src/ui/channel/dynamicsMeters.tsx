@@ -3,7 +3,7 @@ import { SoundcraftUI } from 'soundcraft-ui-connection';
 import { getMeters$ } from '../../utils/meterStream';
 
 /** LEDs for the gain reduction in dB, from right to left like on the iLive */
-const STEPS = [20, 14, 10, 7, 5, 3, 2, 1];
+const STEPS = [45, 30, 20, 14, 10, 7, 5, 3, 2, 1];
 
 export function ReductionMeter({ mixer, channelId }: { mixer: SoundcraftUI, channelId: string }) {
   const root = useRef<HTMLDivElement>(null);

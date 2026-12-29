@@ -77,3 +77,9 @@ export function parseMeters(message: string): Record<string, Meter> {
 
 /** Position on the meter scale from 0 to 1 */
 export const toMeterPosition = (db: number) => Math.min(1, Math.max(0, (db + 60) / 60));
+
+/**
+ * Length of the gain reduction bar from 0 to 1. Full at 60 dB, because a high ratio with a low threshold reaches that. The
+ * root gives the usual 3 to 10 dB enough space.
+ */
+export const toReductionPosition = (db: number) => Math.min(1, Math.sqrt(Math.max(0, db) / 60));

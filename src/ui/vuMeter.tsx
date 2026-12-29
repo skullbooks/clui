@@ -1,11 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { SoundcraftUI } from 'soundcraft-ui-connection';
-import { hasStereoMeter, Level, toMeterPosition } from '../utils/meters';
+import { hasStereoMeter, Level, toMeterPosition, toReductionPosition } from '../utils/meters';
 import { getMeters$ } from '../utils/meterStream';
 
 const PEAK_HOLD_MS = 2000;
-/** Full height of the gain reduction bar in dB */
-const REDUCTION_RANGE = 20;
 
 /**
  * Level, gain reduction and gate of a channel. The grey bar is the level before the fader, so that you see a signal
@@ -37,7 +35,7 @@ function VuMeter({ mixer, channelId }: { mixer: SoundcraftUI, channelId: string 
         showLevel(bars[0], side.pre);
         showLevel(bars[1], side.post);
       });
-      if (reduction.current) reduction.current.style.height = `${Math.min(1, meter.reduction / REDUCTION_RANGE) * 100}%`;
+      if (reduction.current) reduction.current.style.height = `${toReductionPosition(meter.reduction) * 100}%`;
       root.current.setAttribute('aria-valuenow', `${Math.round(meter.post)}`);
       root.current.setAttribute('aria-valuetext', `${toText(meter.sides, 'post')}, before the fader ${toText(meter.sides, 'pre')}`);
       root.current.classList.toggle('gate-closed', !meter.gateOpen);

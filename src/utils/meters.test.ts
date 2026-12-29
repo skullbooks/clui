@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { hasStereoMeter, parseMeters, toMeterPosition } from './meters';
+import { hasStereoMeter, parseMeters, toMeterPosition, toReductionPosition } from './meters';
 
 // recorded from a real Ui24R: input 1 with the noise of the open preamp
 const RECORDED = [24, 2, 6, 4, 10, 2, 2, 0];
@@ -47,4 +47,11 @@ test('keeps left and right of stereo channels apart', () => {
 
 test('scale shows the upper 60 dB', () => {
   expect([-80, -60, -30, 0].map(toMeterPosition)).toEqual([0, 0, 0.5, 1]);
+});
+
+test('the gain reduction bar is only full at 60 dB, and shows small values well', () => {
+  expect([0, 15, 60, 80].map(toReductionPosition)).toEqual([0, 0.5, 1, 1]);
+  expect(toReductionPosition(3)).toBeGreaterThan(0.2);
+  // the most that 16:1 can do
+  expect(toReductionPosition(24)).toBeLessThan(0.65);
 });

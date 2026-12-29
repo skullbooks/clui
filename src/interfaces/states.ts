@@ -23,7 +23,9 @@ export interface UiConfig {
 export interface Bank {
     name: string,
     /** channel IDs from left to right, `null` is an empty slot */
-    channels: (string|null)[]
+    channels: (string|null)[],
+    /** Number of the bank of the right block that is switched on together with this one. Only for user banks of the left block. */
+    rightBank?: number
 }
 
 /** What a user key does */
@@ -32,6 +34,8 @@ export type UserKeyAction =
     | { type: 'mute', group: MuteGroupId }
     /** tap tempo, for all delays if `fx` is null */
     | { type: 'tap', fx: number | null }
+    /** selects an FX for the channel view, or steps through all of them if `fx` is null */
+    | { type: 'fx', fx: number | null }
     /** sends on fader for a mix like `a.0` */
     | { type: 'sends', mix: string }
     | { type: 'snapshot', show: string, name: string };
@@ -40,8 +44,10 @@ export type UserKeyAction =
 export interface Layout {
     /** by the identifier of the fader block */
     banks: Record<string, Bank[]>,
-    /** from top to bottom */
-    userKeys: UserKeyAction[]
+    /** keys of the fader view, from top to bottom */
+    userKeys: UserKeyAction[],
+    /** keys of the channel view */
+    channelKeys: UserKeyAction[]
 }
 
 /** Changes the function of the faders */

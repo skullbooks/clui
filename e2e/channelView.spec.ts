@@ -138,3 +138,15 @@ test('< and > step through all channels, and stay at the same place', async ({ p
   await page.getByText('DCA', { exact: true }).first().tap();
   await expect(page.locator('[data-channel="v.5"]').getByRole('button', { name: 'SEL' })).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('slope of the filters, also on the other side of a stereo link', async ({ page, mixer }) => {
+  Object.assign(mixer.state, { 'i.0.stereoIndex': 0, 'i.1.stereoIndex': 1 });
+  await openChannel(page, 'i.0');
+  const slope = (filter: string, value: number) => page.getByRole('group', { name: `${filter} slope` }).getByRole('button', { name: `${value} dB per octave` });
+  await expect(slope('HPF', 12)).toHaveClass(/lit/);
+  await slope('HPF', 36).tap();
+  await slope('LPF', 24).tap();
+  await expect(slope('HPF', 36)).toHaveClass(/lit/);
+  await expect(slope('HPF', 12)).not.toHaveClass(/lit/);
+  await expect.poll(() => ['i.0', 'i.1'].flatMap(id => [mixer.state[`${id}.eq.hpf.slope`], mixer.state[`${id}.eq.lpf.slope`]])).toEqual([2, 1, 2, 1]);
+});

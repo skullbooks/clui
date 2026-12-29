@@ -204,3 +204,62 @@ test('user keys: tap tempo, sends and snapshot', async ({ page, mixer }) => {
   await snapshot.click({ delay: 1000 });
   await expect.poll(() => mixer.messages.filter(message => message.startsWith('LOADSNAPSHOT'))).toHaveLength(1);
 });
+
+test('a user bank on the left switches the bank on the right, also after changing the view', async ({ page }) => {
+  await page.goto('/');
+  const bank = (side: 'left' | 'right', number: number) => {
+    const banks = page.getByRole('button', { name: `Bank ${number}`, exact: true });
+    return side === 'left' ? banks.first() : banks.last();
+  };
+  await key(page, 'Setup').tap();
+  await expect(key(page, 'Bank on the right')).toHaveCount(0);
+  await bank('left', 5).tap();
+  const before = await bank('left', 5).boundingBox();
+  await key(page, 'Bank on the right').tap();
+  await page.getByRole('dialog').getByRole('button', { name: 'DCA' }).tap();
+  await expect(bank('left', 5)).toHaveText('User 1+ DCA');
+  expect(await bank('left', 5).boundingBox()).toEqual(before);
+  await key(page, 'Setup').tap();
+
+  await expect(strip(page, 'a.0')).toBeVisible();
+  await bank('left', 5).tap();
+  await expect(strip(page, 'v.0')).toBeVisible();
+  // the right side can still be changed alone, and the other banks on the left leave it as it is
+  await bank('right', 3).tap();
+  await bank('left', 2).tap();
+  await expect(strip(page, 'i.8')).toBeVisible();
+  await expect(strip(page, 's.0')).toBeVisible();
+
+  await key(page, 'Channel').tap();
+  await key(page, 'Faders').tap();
+  await expect(strip(page, 'i.8')).toBeVisible();
+  await expect(strip(page, 's.0')).toBeVisible();
+});
+
+test('each view has its own part of the sidebar, and its own user keys', async ({ page }) => {
+  await page.goto('/');
+  const [mode, keys] = ['Mode', 'User keys'].map(name => page.getByRole('group', { name, exact: true }));
+  await expect(mode).toBeVisible();
+  await expect(keys.getByRole('button', { name: 'Mute group Mute 5' })).toBeVisible();
+
+  await key(page, 'System').tap();
+  await expect(mode).toHaveCount(0);
+  await expect(keys).toHaveCount(0);
+  await key(page, 'Settings').tap();
+  await page.getByRole('group', { name: 'User keys of the channel view' }).getByRole('button', { name: 'Set up key 1' }).tap();
+  await page.getByRole('dialog').getByRole('button', { name: 'Go to FX 4' }).tap();
+
+  await key(page, 'Channel').tap();
+  await expect(mode).toHaveCount(0);
+  const name = page.locator('.channel-steps strong');
+  await keys.getByRole('button', { name: 'Open FX 4' }).tap();
+  await expect(name).toHaveText('FX 4');
+  await keys.getByRole('button', { name: 'Next FX' }).tap();
+  await expect(name).toHaveText('FX 1');
+  await keys.getByRole('button', { name: 'Next FX' }).tap();
+  await expect(name).toHaveText('FX 2');
+
+  await key(page, 'Faders').tap();
+  await expect(keys.getByRole('button', { name: 'Mute group Mute 1' })).toBeVisible();
+  await expect(keys.getByRole('button', { name: 'Open FX 4' })).toHaveCount(0);
+});

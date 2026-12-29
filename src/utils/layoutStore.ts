@@ -1,9 +1,12 @@
 import { Bank, Layout, UserKeyAction } from '../interfaces/states';
-import { defaultLayout } from '../statics/config';
+import { defaultLayout, FIRST_USER_BANK, LEFT_BLOCK, RIGHT_BLOCK } from '../statics/config';
 import { ALL_CHANNELS, ALL_MIXES } from './channels';
 import { readText, writeText } from './storage';
 
 const KEY = 'clui.layout';
+
+/** The fader view and the channel view have their own keys */
+export type KeySet = 'userKeys' | 'channelKeys';
 
 function isUserKeyAction(value: unknown): value is UserKeyAction {
   const action = value as UserKeyAction | null;
@@ -13,6 +16,7 @@ function isUserKeyAction(value: unknown): value is UserKeyAction {
     case 'mute':
       return [0, 1, 2, 3, 4, 5, 'fx', 'all'].includes(action.group);
     case 'tap':
+    case 'fx':
       return [null, 0, 1, 2, 3].includes(action.fx);
     case 'sends':
       return ALL_MIXES.includes(action.mix);
@@ -22,6 +26,9 @@ function isUserKeyAction(value: unknown): value is UserKeyAction {
       return false;
   }
 }
+
+/** Only the user banks on the left can switch the bank on the right */
+export const canHaveRightBank = (block: string, index: number) => block === LEFT_BLOCK && index >= FIRST_USER_BANK;
 
 /** Read a layout from text. Everything that is missing or wrong is taken from the default, so the app always starts. */
 export function parseLayout(text: string | null): Layout {
@@ -34,10 +41,14 @@ export function parseLayout(text: string | null): Layout {
   const banks = Object.entries(defaultLayout.banks).map(([block, defaults]) => [block, defaults.map((fallback, i): Bank => {
     const bank = data?.banks?.[block]?.[i];
     if (typeof bank?.name !== 'string' || !Array.isArray(bank.channels)) return fallback;
-    return { name: bank.name, channels: fallback.channels.map((_, slot) => ALL_CHANNELS.includes(bank.channels[slot] ?? '') ? bank.channels[slot] : null) };
+    const rightBank = canHaveRightBank(block, i) && typeof bank.rightBank === 'number' && defaultLayout.banks[RIGHT_BLOCK][bank.rightBank] ? { rightBank: bank.rightBank } : {};
+    return { ...rightBank, name: bank.name, channels: fallback.channels.map((_, slot) => ALL_CHANNELS.includes(bank.channels[slot] ?? '') ? bank.channels[slot] : null) };
   })]);
-  const userKeys = defaultLayout.userKeys.map((fallback, i) => isUserKeyAction(data?.userKeys?.[i]) ? data.userKeys[i] : fallback);
-  return { banks: Object.fromEntries(banks), userKeys };
+  const readKeys = (set: KeySet) => defaultLayout[set].map((fallback, i) => {
+    const action = data?.[set]?.[i];
+    return isUserKeyAction(action) ? action : fallback;
+  });
+  return { banks: Object.fromEntries(banks), userKeys: readKeys('userKeys'), channelKeys: readKeys('channelKeys') };
 }
 
 let cache: { text: string | null, layout: Layout } | null = null;
@@ -55,5 +66,5 @@ export const saveLayout = (layout: Layout | null) => writeText(KEY, layout && JS
 export const withBank = (layout: Layout, block: string, index: number, change: Partial<Bank>): Layout =>
   ({ ...layout, banks: { ...layout.banks, [block]: layout.banks[block].map((bank, i) => i === index ? { ...bank, ...change } : bank) } });
 
-export const withUserKey = (layout: Layout, index: number, action: UserKeyAction): Layout =>
-  ({ ...layout, userKeys: layout.userKeys.map((key, i) => i === index ? action : key) });
+export const withUserKey = (layout: Layout, set: KeySet, index: number, action: UserKeyAction): Layout =>
+  ({ ...layout, [set]: layout[set].map((key, i) => i === index ? action : key) });

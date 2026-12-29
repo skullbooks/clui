@@ -1,11 +1,14 @@
 import { useCallback, useRef, useState } from 'react';
 import { SoundcraftUI } from 'soundcraft-ui-connection';
 import Button from '../components/button';
+import { useLayout } from '../hooks/useLayout';
 import { useMixerAction, useMixerState } from '../hooks/useMixerState';
 import { useObservable } from '../hooks/useObservable';
 import { useParam } from '../hooks/useParam';
 import { AppState, UserKeyAction } from '../interfaces/states';
+import { FX_COUNT } from '../statics/channelFeatures';
 import { formatChannelId } from '../utils/channels';
+import { KeySet, saveLayout, withUserKey } from '../utils/layoutStore';
 import { getMuteGroupToggle, isMuteGroupActive, MixerState, MuteGroupId } from '../utils/muteState';
 import { getTempoPaths, TapTempo } from '../utils/tapTempo';
 import { UserKeyPicker } from './pickers';
@@ -43,6 +46,20 @@ function TapKey({ mixer, fx }: { mixer: SoundcraftUI, fx: number | null }) {
   );
 }
 
+/** Selects the FX, so that all channel windows show it. Without a number each press goes to the next one. */
+function FxKey({ mixer, fx, appState: { selectedChannel, selectChannel } }: { mixer: SoundcraftUI, fx: number | null, appState: AppState }) {
+  const selected = selectedChannel.startsWith('f.') ? Number(selectedChannel.slice(2)) : null;
+  const target = fx ?? (selected === null ? 0 : (selected + 1) % FX_COUNT);
+  const [name] = useParam(mixer, `f.${fx ?? selected ?? 0}.name`, '');
+  const isActive = selected !== null && (fx === null || fx === selected);
+  return (
+    <Button className='user-key' label={fx === null ? 'Next FX' : `Open FX ${fx + 1}`} lit={isActive} onPress={() => selectChannel(`f.${target}`)}>
+      {fx === null ? 'To FX' : `FX ${fx + 1}`}
+      <small>{fx === null && selected !== null ? name || `FX ${selected + 1}` : fx === null ? '1 - 4' : name || '-'}</small>
+    </Button>
+  );
+}
+
 function SendsKey({ mixer, mix, appState: { sendsMix, setMode } }: { mixer: SoundcraftUI, mix: string, appState: AppState }) {
   const [name] = useParam(mixer, `${mix}.name`, '');
   const isActive = sendsMix === mix;
@@ -68,9 +85,9 @@ function SnapshotKey({ mixer, show, name }: { mixer: SoundcraftUI, show: string,
   );
 }
 
-/** Key with a function that the user has chosen. In the setup mode it opens the list of functions. */
-function UserKey({ mixer, number, action, appState, onChange }: {
-  mixer: SoundcraftUI, number: number, action: UserKeyAction, appState: AppState, onChange: (action: UserKeyAction) => void
+/** Key with a function that the user has chosen. With `isSetup` it opens the list of functions. */
+function UserKey({ mixer, number, action, appState, isSetup, onChange }: {
+  mixer: SoundcraftUI, number: number, action: UserKeyAction, appState: AppState, isSetup: boolean, onChange: (action: UserKeyAction) => void
 }) {
   const [isPicking, setIsPicking] = useState(false);
   const key = (() => {
@@ -79,6 +96,8 @@ function UserKey({ mixer, number, action, appState, onChange }: {
         return <MuteGroupKey key={action.group} mixer={mixer} group={action.group} />;
       case 'tap':
         return <TapKey key={action.fx} mixer={mixer} fx={action.fx} />;
+      case 'fx':
+        return <FxKey mixer={mixer} fx={action.fx} appState={appState} />;
       case 'sends':
         return <SendsKey key={action.mix} mixer={mixer} mix={action.mix} appState={appState} />;
       case 'snapshot':
@@ -87,7 +106,7 @@ function UserKey({ mixer, number, action, appState, onChange }: {
         return <Button className='user-key' label={`Empty key ${number}`} disabled onPress={() => undefined}>-</Button>;
     }
   })();
-  if (appState.mode.type !== 'edit') return key;
+  if (!isSetup) return key;
 
   return (
     <div className='setup-key'>
@@ -100,4 +119,9 @@ function UserKey({ mixer, number, action, appState, onChange }: {
   );
 }
 
-export default UserKey;
+/** All keys of the fader view or of the channel view */
+export function UserKeys({ mixer, set, appState, isSetup }: { mixer: SoundcraftUI, set: KeySet, appState: AppState, isSetup: boolean }) {
+  const layout = useLayout();
+  return layout[set].map((action, i) => <UserKey key={i} mixer={mixer} number={i + 1} action={action} appState={appState} isSetup={isSetup}
+    onChange={next => saveLayout(withUserKey(layout, set, i, next))} />);
+}

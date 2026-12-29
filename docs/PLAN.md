@@ -105,16 +105,17 @@ Milestone 9 is not needed to mix a show. The rules above apply: tests for everyt
 
 Layout only, except for the slopes no new mixer values.
 
-- [ ] **Slope of HPF and LPF:** three small buttons 12, 24 and 36 dB/oct beside each knob. The EQ curve already follows the slope.
+- [x] **Slope of HPF and LPF:** three small buttons 12, 24 and 36 dB/oct beside each knob. The EQ curve already follows the slope.
   The LPF only exists on inputs. AUX and master have no slope, the mixer does not offer it there
-- [ ] **Sends in the channel view:** ON and PRE/POST as smaller buttons side by side, in one line below the knob. The panels above
+- [x] **Sends in the channel view:** ON and PRE/POST as smaller buttons side by side, in one line below the knob. The panels above
   get the free height
-- [ ] **Sidebar per view:** Sends, Assign and Setup only in the fader view. User keys in the fader and channel view, not in the
+- [x] **Sidebar per view:** Sends, Assign and Setup only in the fader view. User keys in the fader and channel view, not in the
   system view
-- [ ] **Own user keys for the channel view:** a second set of 8 keys in the layout. Old saved layouts keep working, and get the
+- [x] **Own user keys for the channel view:** a second set of 8 keys in the layout. Old saved layouts keep working, and get the
   default keys. The keys of both views are set in System > Settings, because Setup is not reachable in the channel view.
   Setup in the fader view keeps working for its own keys
-- [ ] **Bank on the left switches the bank on the right:** each bank of the left block can have a bank of the right block, "none" by
+- [x] **User key "To FX":** selects an FX for the channel view. Each press goes to the next FX, or the key always opens the same one
+- [x] **Bank on the left switches the bank on the right:** each user bank of the left block can have a bank of the right block, "none" by
   default. Set with a button beside "Rename" in Setup. Pressing the left bank activates both, the right one can still be
   changed afterwards, and pressing the left one again brings it back
 
@@ -176,14 +177,6 @@ Part of milestone 5.
 - [ ] Compressor curve: a constant test tone on one input of the real mixer
 - [ ] Commands for whole shows and the recorder: a separate OK, the guard blocks them now
 
-### Questions for the owner
-
-Without an answer the first option is used.
-
-1. Which banks on the left can switch the right one: all 8, or only the 4 user banks?
-2. Default user keys of the channel view: Copy, Paste, Mute 1 to 4, Mute ALL, tap tempo? Until milestone 8 the same keys as in the fader view
-3. Is a pan knob in place of the left send right for a stereo AUX, or should both sends stay and the pan be somewhere else?
-
 ## Ideas
 
 Not planned yet. FX settings, and copy and paste are in milestone 8.
@@ -240,4 +233,9 @@ Used unless the owner says otherwise:
   a dialog to pick a DCA, sub group or mute group, and then its channels. The user keys start with the mute groups and tap tempo.
 - 2026-12-28: Input section of the channel view in two columns: 48V, polarity, pan and delay on the left, ON and fader on
   the right, below a big gain knob over both columns. "<" and ">" below step through all channels in the order of the channel picker, and stop at both ends.
+- 2026-12-29: Only the 4 user banks on the left can switch the bank on the right.
+- 2026-12-29: Default user keys of the channel view: Copy, Paste (both empty until milestone 8), To FX, Mute 1 to 3, Mute ALL,
+  tap tempo. They are set in System > Settings.
+- 2026-12-29: Stereo AUX: the left send knob becomes the pan, the right one stays the level (milestone 7).
+- 2026-12-29: Sends, Assign and Setup are only in the fader view, and the system view has no user keys.
 - 2026-12-28: The master block has one fader. The channel window is opened from the system view.

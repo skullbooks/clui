@@ -83,7 +83,7 @@ body {
 .channel-view {
   display: grid;
   flex: 1;
-  grid-template: minmax(min-content, 1fr) 118px minmax(274px, auto) / 264px minmax(0, 1fr);
+  grid-template: minmax(min-content, 1fr) 118px minmax(250px, auto) / 264px minmax(0, 1fr);
   gap: 8px;
   min-width: 0;
   padding: 8px;
@@ -99,7 +99,7 @@ body {
 }
 
 /* the graphic EQ gets lower in a low window, so that no scroll bar is needed */
-.channel-view:has(.geq-panel) { grid-template-rows: min-content minmax(0, 1fr) minmax(274px, auto); }
+.channel-view:has(.geq-panel) { grid-template-rows: min-content minmax(0, 1fr) minmax(250px, auto); }
 
 .channel-view:has(.geq-panel) .channel-row { grid-area: 1 / 2; }
 
@@ -331,6 +331,15 @@ body {
 
 .send small {
   color: var(--text-dim);
+}
+
+.send .button-row { gap: 4px; }
+
+.send .button {
+  min-width: 0; /* the same width for PRE and POST */
+  min-height: 40px;
+  padding: 0;
+  font-size: 11px;
 }
 
 .groups-panel {
@@ -710,6 +719,14 @@ h2 {
   flex: 1;
   flex-direction: column;
   gap: 30px;
+}
+
+.key-row {
+  display: grid;
+  grid-template-columns: 110px repeat(8, 84px);
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .settings-panel form {
@@ -1150,6 +1167,31 @@ h2 {
   display: flex;
   gap: 8px;
   margin-top: 10px;
+}
+
+.filter-controls {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.slopes {
+  display: flex;
+  flex: 0 0 42px;
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+}
+
+.slopes .button {
+  min-height: 31px;
+  font-size: 13px;
+}
+
+.slopes small {
+  color: var(--text-dim);
+  font-size: 11px;
 }
 
 .eq-column {

@@ -1,11 +1,14 @@
 import { ChangeEvent, useState, useSyncExternalStore } from 'react';
+import { SoundcraftUI } from 'soundcraft-ui-connection';
 import Button from '../../components/button';
 import List from '../../components/list';
+import { AppState } from '../../interfaces/states';
 import { CONFIGS_KEY, deleteConfig, loadConfig, parseConfigFile, parseConfigs, saveConfig, toConfigFile } from '../../utils/configStore';
 import { getLayout, saveLayout } from '../../utils/layoutStore';
 import { readText, subscribeStorage } from '../../utils/storage';
 import AddressForm from '../addressForm';
 import { ConfirmDialog, NameDialog } from '../dialogs';
+import { UserKeys } from '../userKey';
 
 function download(text: string, fileName: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -17,7 +20,7 @@ function download(text: string, fileName: string) {
 }
 
 /** Banks, bank names and user keys of this app. The mixer does not know them. */
-function SettingsPanel() {
+function SettingsPanel({ mixer, appState }: { mixer: SoundcraftUI, appState: AppState }) {
   const text = useSyncExternalStore(subscribeStorage, () => readText(CONFIGS_KEY));
   const names = Object.keys(parseConfigs(text));
   const [picked, setPicked] = useState<string | null>(null);
@@ -55,6 +58,15 @@ function SettingsPanel() {
             <small role='status'>{message}</small>
           </div>
         </div>
+      </div>
+      <div>
+        <h2>User keys</h2>
+        <p>Press a key to choose what it does.</p>
+        {([['Fader view', 'userKeys'], ['Channel view', 'channelKeys']] as const).map(([title, set]) =>
+          <div key={set} className='key-row' role='group' aria-label={`User keys of the ${title.toLowerCase()}`}>
+            <span>{title}</span>
+            <UserKeys mixer={mixer} set={set} appState={appState} isSetup />
+          </div>)}
       </div>
       <div>
         <h2>Connection</h2>

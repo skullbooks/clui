@@ -15,7 +15,7 @@ const FILTER_COLOR = '#ce93d8';
 /** Range of the filters. At the first value for HPF and the last for LPF the filter is off. */
 const HPF_RANGE = [20, 1000];
 const LPF_RANGE = [1000, 22050];
-
+const SLOPES = [12, 24, 36] as const;
 
 function useBand(band: EqBand) {
   return {
@@ -45,14 +45,24 @@ function BandKnobs({ band, color, frequency, q, gain, gainDB }: ReturnType<typeo
   );
 }
 
-/** The LEDs show the part of the spectrum that is cut off */
-function FilterKnob({ name, leds, filter, frequency, range, isOff }: {
-  name: string, leds: LedMode, filter: EqFilter, frequency: number, range: number[], isOff: boolean
+/** Frequency with the slope beside it. The LEDs show the part of the spectrum that is cut off. */
+function FilterControls({ name, leds, filter, frequency, slope, range, isOff }: {
+  name: string, leds: LedMode, filter: EqFilter, frequency: number, slope: number, range: number[], isOff: boolean
 }) {
   const [min, max] = range.map(frequencyToFaderValue);
-  return <Knob medium label={name} caption={name} text={isOff ? 'OFF' : formatFrequency(frequency)} color={FILTER_COLOR} leds={isOff ? 'off' : leds}
+  const knob = <Knob medium label={name} caption={name} text={isOff ? 'OFF' : formatFrequency(frequency)} color={FILTER_COLOR} leds={isOff ? 'off' : leds}
     value={(frequencyToFaderValue(frequency) - min) / (max - min)}
     onChange={value => filter.setFrequency(faderValueToFrequency(min + value * (max - min)))} />;
+
+  return (
+    <div className='filter-controls'>
+      {knob}
+      <div className='slopes' role='group' aria-label={`${name} slope`}>
+        {SLOPES.map(value => <Button key={value} label={`${value} dB per octave`} lit={value === slope} onPress={() => filter.setSlope(value)}>{value}</Button>)}
+        <small>dB/oct</small>
+      </div>
+    </div>
+  );
 }
 
 /** @param hasLowPass only input channels have a low-pass filter, `eq.lpf` throws on all others */
@@ -94,8 +104,8 @@ function EqControl({ mixer, channelId, eq, hasLowPass }: { mixer: SoundcraftUI, 
       <div className='eq-columns'>
         <div className='eq-column' style={{ borderTopColor: FILTER_COLOR }}>
           <strong>Filter</strong>
-          <FilterKnob name='HPF' leds='fill' filter={eq.hpf} frequency={hpfFrequency} range={HPF_RANGE} isOff={isHpfOff} />
-          {lpf && <FilterKnob name='LPF' leds='fillFromTop' filter={lpf} frequency={lpfFrequency} range={LPF_RANGE} isOff={isLpfOff} />}
+          <FilterControls name='HPF' leds='fill' filter={eq.hpf} frequency={hpfFrequency} slope={hpfSlope} range={HPF_RANGE} isOff={isHpfOff} />
+          {lpf && <FilterControls name='LPF' leds='fillFromTop' filter={lpf} frequency={lpfFrequency} slope={lpfSlope} range={LPF_RANGE} isOff={isLpfOff} />}
         </div>
         {bands.map(band => <BandKnobs key={band.band.band} {...band} />)}
       </div>

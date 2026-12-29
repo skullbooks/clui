@@ -1,9 +1,14 @@
 import { Bank, FaderBlockType, Layout, UiConfig } from '../interfaces/states';
 
+export const LEFT_BLOCK = 'leftBlock';
+export const RIGHT_BLOCK = 'centerBlock';
+/** Number of the first bank for the user, the ones before have the channels of the mixer */
+export const FIRST_USER_BANK = 4;
+
 export const mixerUiConfig: UiConfig = {
     faderBlocks: [
-        { identifier: 'leftBlock', channelCount: 8, type: FaderBlockType.secondary },
-        { identifier: 'centerBlock', channelCount: 8, type: FaderBlockType.primary },
+        { identifier: LEFT_BLOCK, channelCount: 8, type: FaderBlockType.secondary },
+        { identifier: RIGHT_BLOCK, channelCount: 8, type: FaderBlockType.primary },
         { identifier: 'masterBlock', channelCount: 1, type: FaderBlockType.master },
     ]
 };
@@ -37,6 +42,14 @@ export const defaultLayout: Layout = {
     },
     userKeys: [
         ...([0, 1, 2, 3, 4, 5, 'all'] as const).map(group => ({ type: 'mute' as const, group })),
+        { type: 'tap', fx: null },
+    ],
+    channelKeys: [
+        // for copy and paste, see docs/PLAN.md
+        { type: 'none' },
+        { type: 'none' },
+        { type: 'fx', fx: null },
+        ...([0, 1, 2, 'all'] as const).map(group => ({ type: 'mute' as const, group })),
         { type: 'tap', fx: null },
     ],
 };

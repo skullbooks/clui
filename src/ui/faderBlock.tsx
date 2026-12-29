@@ -5,12 +5,13 @@ import ButtonGroup from '../components/buttonGroup';
 import { useLayout } from '../hooks/useLayout';
 import { useParam } from '../hooks/useParam';
 import { AppState, Bank, FaderBankKnobMode, FaderBlockType } from '../interfaces/states';
+import { RIGHT_BLOCK } from '../statics/config';
 import { getChannelById } from '../utils/channelFinder';
 import { formatChannelId } from '../utils/channels';
-import { saveLayout, withBank } from '../utils/layoutStore';
+import { canHaveRightBank, saveLayout, withBank } from '../utils/layoutStore';
 import { NameDialog } from './dialogs';
 import MixChannel from './mixChannel';
-import { ChannelPicker } from './pickers';
+import { ChannelPicker, RightBankPicker } from './pickers';
 
 const knobModes = [
   { key: FaderBankKnobMode.gain, text: 'Gain' },
@@ -35,21 +36,24 @@ function SetupStrip({ mixer, number, channelId, onChange }: {
   );
 }
 
-function FaderBlock({identifier, channelCount, mixer, appState, type}:{
+function FaderBlock({identifier, channelCount, mixer, appState, type, bankIndex, onSelectBank}:{
   identifier: string,
   channelCount: number,
   type: FaderBlockType,
   mixer: SoundcraftUI,
-  appState: AppState
+  appState: AppState,
+  bankIndex: number,
+  onSelectBank: (index: number) => void
 }) {
   const { bankKnobMode, changeBankKnobMode, mode, sendsMix } = appState;
 
   const layout = useLayout();
   const banks = layout.banks[identifier];
-  const [activeBank, setActiveBank] = useState('0');
   const [isRenaming, setIsRenaming] = useState(false);
-  const bankIndex = Number(activeBank);
-  const { channels, name } = banks[bankIndex];
+  const [isLinking, setIsLinking] = useState(false);
+  const { channels, name, rightBank } = banks[bankIndex];
+  const rightBanks = layout.banks[RIGHT_BLOCK];
+  const getRightName = (bank: Bank) => bank.rightBank === undefined ? undefined : rightBanks[bank.rightBank].name;
 
   const changeBank = (change: Partial<Bank>) => saveLayout(withBank(layout, identifier, bankIndex, change));
 
@@ -84,7 +88,12 @@ function FaderBlock({identifier, channelCount, mixer, appState, type}:{
         {(type === FaderBlockType.primary) && <ButtonGroup title='Option' items={knobModes} value={bankKnobMode} onPress={changeBankKnobMode} />}
         <div className='sidebar-space' />
         {mode.type === 'edit' && <Button onPress={() => setIsRenaming(true)}>Rename</Button>}
-        <ButtonGroup title='Bank' items={banks.map((bank, i) => ({ key: `${i}`, text: bank.name, label: `Bank ${i + 1}` }))} value={activeBank} onPress={setActiveBank} />
+        {mode.type === 'edit' && canHaveRightBank(identifier, bankIndex) &&
+          <Button className='user-key' label='Bank on the right' onPress={() => setIsLinking(true)}>Right<small>{getRightName(banks[bankIndex]) ?? 'None'}</small></Button>}
+        <ButtonGroup title='Bank' value={`${bankIndex}`} onPress={index => onSelectBank(Number(index))}
+          items={banks.map((bank, i) => ({ key: `${i}`, text: bank.name, label: `Bank ${i + 1}`, note: getRightName(bank) && `+ ${getRightName(bank)}` }))} />
+        {isLinking && <RightBankPicker title={`Bank on the right for ${name}`} banks={rightBanks} value={rightBank} onClose={() => setIsLinking(false)}
+          onPick={next => { changeBank({ rightBank: next }); setIsLinking(false); }} />}
         {isRenaming && <NameDialog title='Bank name' initial={name} maxLength={12} onClose={() => setIsRenaming(false)} onSave={next => changeBank({ name: next })} />}
       </aside>
       }

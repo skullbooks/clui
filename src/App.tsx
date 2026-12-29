@@ -7,7 +7,7 @@ import { useConnection } from './hooks/useConnection';
 import { useLayout } from './hooks/useLayout';
 import { useLinkedState } from './hooks/useLinkedState';
 import { AppState, FaderBankKnobMode, FaderBlockType, Mode } from './interfaces/states';
-import { mixerUiConfig } from './statics/config';
+import { mixerUiConfig, RIGHT_BLOCK } from './statics/config';
 import AssignDialog from './ui/assignDialog';
 import ChannelView from './ui/channel/channelView';
 import { useFollowingSpectrum } from './ui/channel/spectrum';
@@ -15,9 +15,8 @@ import ConnectionOverlay from './ui/connectionOverlay';
 import FaderBlock from './ui/faderBlock';
 import LockOverlay from './ui/lockOverlay';
 import SystemView from './ui/system/systemView';
-import UserKey from './ui/userKey';
+import { UserKeys } from './ui/userKey';
 import { formatChannelId } from './utils/channels';
-import { saveLayout, withUserKey } from './utils/layoutStore';
 import { isMix } from './utils/sends';
 
 declare global {
@@ -56,6 +55,12 @@ function App({mixer}: {mixer: SoundcraftUI}) {
   useFollowingSpectrum(mixer, selectedChannel);
   const [bankKnobMode, changeBankKnobMode] = useState(FaderBankKnobMode.gain);
   const [view, setView] = useState(getInitialView);
+  // kept here, so that the banks stay as they are when the view changes
+  const [activeBanks, setActiveBanks] = useState<Record<string, number>>({});
+  const selectBank = (block: string, index: number) => {
+    const { rightBank } = layout.banks[block][index];
+    setActiveBanks({ ...activeBanks, ...(rightBank !== undefined && { [RIGHT_BLOCK]: rightBank }), [block]: index });
+  };
   const [isAssigning, setIsAssigning] = useState(false);
 
   const appState: AppState = { selectedChannel, selectChannel, mode, setMode, sendsMix, bankKnobMode, changeBankKnobMode };
@@ -65,7 +70,7 @@ function App({mixer}: {mixer: SoundcraftUI}) {
       <div className='logo'>CL Ui</div>
       <ButtonGroup title='Views' items={views} value={view} onPress={setView} />
       <Button label='Lock all windows' onPress={() => changeLinkedState({ isLocked: true })}>Lock</Button>
-      <div className='button-group' role='group' aria-label='Mode'>
+      {view === 'fader' && <div className='button-group' role='group' aria-label='Mode'>
         <div className='button-group-title'>Mode</div>
         <Button label='Sends on fader' className='user-key' lit={isSendsOn} color='yellow' onPress={() => toggleMode('sends')}>
           Sends
@@ -73,13 +78,15 @@ function App({mixer}: {mixer: SoundcraftUI}) {
         </Button>
         <Button label='Assign groups' onPress={() => setIsAssigning(true)}>Assign</Button>
         <Button lit={mode.type === 'edit'} color='yellow' onPress={() => toggleMode('edit')}>Setup</Button>
-      </div>
+      </div>}
       <div className='sidebar-space' />
-      <div className='button-group' role='group' aria-label='User keys'>
+      {view !== 'system' && <div className='button-group' role='group' aria-label='User keys'>
         <div className='button-group-title'>User keys</div>
-        {layout.userKeys.map((action, i) => <UserKey key={i} mixer={mixer} number={i + 1} action={action} appState={appState}
-          onChange={next => saveLayout(withUserKey(layout, i, next))} />)}
-      </div>
+        {/* Setup belongs to the fader view, the keys of the channel view are set in the settings */}
+        {view === 'fader'
+          ? <UserKeys key='fader' mixer={mixer} set='userKeys' appState={appState} isSetup={mode.type === 'edit'} />
+          : <UserKeys key='channel' mixer={mixer} set='channelKeys' appState={appState} isSetup={false} />}
+      </div>}
     </aside>
   );
 
@@ -92,6 +99,8 @@ function App({mixer}: {mixer: SoundcraftUI}) {
       type={type}
       mixer={mixer}
       appState={appState}
+      bankIndex={activeBanks[identifier] ?? 0}
+      onSelectBank={index => selectBank(identifier, index)}
     />
   );
   const hasMasterBlock = mixerUiConfig.faderBlocks.some(({ type }) => type === FaderBlockType.master);
@@ -100,7 +109,7 @@ function App({mixer}: {mixer: SoundcraftUI}) {
   const content = {
     fader: faderBlocks,
     channel: <><ChannelView mixer={mixer} channelId={selectedChannel} onSelect={selectChannel} />{mainSidebar}</>,
-    system: <><SystemView mixer={mixer} />{mainSidebar}</>,
+    system: <><SystemView mixer={mixer} appState={appState} />{mainSidebar}</>,
   };
 
   return (

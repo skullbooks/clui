@@ -27,8 +27,10 @@ function Send({ mixer, channelId, type, bus }: { mixer: SoundcraftUI, channelId:
       <small>{number}</small>
       <strong>{name || '-'}</strong>
       <Knob medium label={`${number} Send`} text={formatLevel(value)} value={value} resetValue={UNITY} color={color} onChange={setValue} />
-      <OnButton muteState={muted ? 'muted' : 'on'} onPress={toggleMute} />
-      <Button lit={post} color='yellow' label={`${number} post fader`} onPress={togglePost}>{post ? 'POST' : 'PRE'}</Button>
+      <div className='button-row'>
+        <OnButton muteState={muted ? 'muted' : 'on'} onPress={toggleMute} />
+        <Button lit={post} color='yellow' label={`${number} post fader`} onPress={togglePost}>{post ? 'POST' : 'PRE'}</Button>
+      </div>
     </div>
   );
 }

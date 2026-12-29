@@ -4,7 +4,7 @@ import Button from '../components/button';
 import Dialog from '../components/dialog';
 import { useObservable } from '../hooks/useObservable';
 import { useShows } from '../hooks/useShows';
-import { UserKeyAction } from '../interfaces/states';
+import { Bank, UserKeyAction } from '../interfaces/states';
 import { ALL_CHANNELS, ALL_MIXES, formatChannelId } from '../utils/channels';
 import NamedButton from './namedButton';
 
@@ -40,6 +40,20 @@ export function ChannelPicker({ mixer, title, value, onPick, onClose }: {
   );
 }
 
+/** Choose the bank on the right that is switched together with one on the left */
+export function RightBankPicker({ title, banks, value, onPick, onClose }: {
+  title: string, banks: Bank[], value: number | undefined, onPick: (bank: number | undefined) => void, onClose: () => void
+}) {
+  return (
+    <Dialog title={title} onClose={onClose}>
+      <div className='button-grid big'>
+        {banks.map(({ name }, i) => <Button key={i} lit={i === value} color='teal' onPress={() => onPick(i)}>{name}</Button>)}
+        <Button lit={value === undefined} color='teal' onPress={() => onPick(undefined)}>None</Button>
+      </div>
+    </Dialog>
+  );
+}
+
 const MUTE_GROUPS = [0, 1, 2, 3, 4, 5, 'fx', 'all'] as const;
 
 /** Choose what a user key does */
@@ -59,6 +73,10 @@ export function UserKeyPicker({ mixer, title, value, onPick, onClose }: {
         <PickerGroup title='Tap tempo'>
           {[null, 0, 1, 2, 3].map(fx => <Button key={fx} lit={value.type === 'tap' && value.fx === fx} color='teal' label={fx === null ? 'Tap all delays' : `Tap FX ${fx + 1}`}
             onPress={() => onPick({ type: 'tap', fx })}>{fx === null ? 'All delays' : `FX ${fx + 1}`}</Button>)}
+        </PickerGroup>
+        <PickerGroup title='Open FX in the channel view'>
+          {[null, 0, 1, 2, 3].map(fx => <Button key={fx} lit={value.type === 'fx' && value.fx === fx} color='teal' label={fx === null ? 'Step through all FX' : `Go to FX ${fx + 1}`}
+            onPress={() => onPick({ type: 'fx', fx })}>{fx === null ? 'All FX' : `FX ${fx + 1}`}</Button>)}
         </PickerGroup>
         <PickerGroup title='Sends on fader'>
           {ALL_MIXES.map(mix => <NamedButton key={mix} mixer={mixer} namePath={`${mix}.name`} text={formatChannelId(mix)} color='teal'

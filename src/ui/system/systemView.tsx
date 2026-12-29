@@ -1,14 +1,15 @@
-import { useState } from 'react';
+import { ComponentType, useState } from 'react';
 import { SoundcraftUI } from 'soundcraft-ui-connection';
 import Button from '../../components/button';
 import { openChannelWindow } from '../../hooks/useLinkedState';
+import { AppState } from '../../interfaces/states';
 import NamesPanel from './namesPanel';
 import PatchPanel from './patchPanel';
 import RecorderPanel from './recorderPanel';
 import SettingsPanel from './settingsPanel';
 import ShowsPanel from './showsPanel';
 
-const PAGES = [
+const PAGES: { title: string, Page: ComponentType<{ mixer: SoundcraftUI, appState: AppState }> }[] = [
   { title: 'Shows', Page: ShowsPanel },
   { title: 'Patch', Page: PatchPanel },
   { title: 'Names', Page: NamesPanel },
@@ -17,7 +18,7 @@ const PAGES = [
 ];
 
 /** Everything that is prepared before a show */
-function SystemView({ mixer }: { mixer: SoundcraftUI }) {
+function SystemView({ mixer, appState }: { mixer: SoundcraftUI, appState: AppState }) {
   const [page, setPage] = useState(0);
   const { Page } = PAGES[page];
   return (
@@ -27,7 +28,7 @@ function SystemView({ mixer }: { mixer: SoundcraftUI }) {
         <span className='toolbar-space' />
         <Button onPress={openChannelWindow}>Open channel window</Button>
       </nav>
-      <Page mixer={mixer} />
+      <Page mixer={mixer} appState={appState} />
     </div>
   );
 }

@@ -36,6 +36,8 @@ export function getLinkChanges(state: MixerState, left: string): Changes {
   };
 
   Object.keys(state).filter(path => path.startsWith(`${left}.`)).map(path => path.slice(left.length + 1)).filter(isCopied)
+    // these are set to the left and to the right below, only the pan of an AUX itself is a normal setting
+    .filter(value => !value.endsWith('.pan') && (value !== 'pan' || left.startsWith('a.')))
     .forEach(value => copy(`${left}.${value}`, `${right}.${value}`));
   // tells all clients that the mute groups have to be saved
   if (state[`${left}.mgmask`] !== state[`${right}.mgmask`]) changes.push(['var.unsaved.mutegroups', 1]);
@@ -52,8 +54,7 @@ export function getLinkChanges(state: MixerState, left: string): Changes {
   }
 
   return [
-    // copied values that are set below would be sent twice
-    ...changes.filter(([path]) => !path.endsWith('.pan')),
+    ...changes,
     ...setStereoIndex(left, 0, right, 1),
     [`${left}.pan`, 0], [`${right}.pan`, 1],
     ...setSendPans(left, 0), ...setSendPans(right, 1),

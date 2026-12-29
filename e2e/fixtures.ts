@@ -6,8 +6,8 @@ interface Point { x: number; y: number }
 
 /** Real touch events with any number of fingers. A mouse does not show touch problems. */
 interface Touch {
-  /** Put down one finger in the center of each element, in addition to the ones already down */
-  down(...targets: Locator[]): Promise<void>;
+  /** Put down one finger in the center of each element or at a point, in addition to the ones already down */
+  down(...targets: (Locator | Point)[]): Promise<void>;
   /** Move the fingers, in the order they were put down. Leave out fingers that stay where they are. */
   move(...distances: Point[]): Promise<void>;
   /** Lift all fingers */
@@ -19,6 +19,12 @@ interface Fixtures {
   /** Mock mixer with a fresh state: check `messages` and `state`, or change values with `set()` */
   mixer: Awaited<ReturnType<typeof startMockMixer>>;
   touch: Touch;
+}
+
+export async function getCenter(target: Locator): Promise<Point> {
+  const box = await target.boundingBox();
+  if (!box) throw new Error(`not visible: ${target}`);
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
 export const test = base.extend<Fixtures>({
@@ -47,9 +53,7 @@ export const test = base.extend<Fixtures>({
     await provide({
       async down(...targets) {
         for (const target of targets) {
-          const box = await target.boundingBox();
-          if (!box) throw new Error(`not visible: ${target}`);
-          fingers = [...fingers, { x: box.x + box.width / 2, y: box.y + box.height / 2 }];
+          fingers = [...fingers, 'boundingBox' in target ? await getCenter(target) : target];
           await send('touchStart', fingers);
         }
       },

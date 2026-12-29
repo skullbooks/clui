@@ -180,6 +180,7 @@ Part of milestone 5.
 - [ ] Commands for whole shows and the recorder: a separate OK, the guard blocks them now
 - [ ] Linking and unlinking on the real mixer, then compare the values with the Soundcraft app
 - [ ] De-esser: compare frequency, threshold and ratio with the Soundcraft app
+- [x] Left and right of the master meter: follows the two sides of the player (2026-12-29, only reading)
 
 ## Ideas
 
@@ -242,6 +243,7 @@ Used unless the owner says otherwise:
   They are set in System > Settings.
 - 2026-12-29: The space between two sends is much bigger than inside of one, and there is a space between the banks of the
   mixer and the user banks.
+- 2026-12-29: The EQ graph shows the de-esser while it is on. Two fingers change the Q of the held band, or of the band between them.
 - 2026-12-29: SEL is yellow in the fader view. Dialogs that overwrite a channel are short: source, target, what is overwritten, what stays.
 - 2026-12-29: The user keys of the channel view can also be changed while Setup is on in the fader view.
 - 2026-12-29: Stereo AUX: the left send knob becomes the pan, the right one stays the level (milestone 7).

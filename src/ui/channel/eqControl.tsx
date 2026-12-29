@@ -2,13 +2,14 @@ import { ChannelEq, EqBand, EqFilter, faderValueToFrequency, faderValueToQ, freq
 import Button from '../../components/button';
 import Knob from '../../components/knob';
 import { useObservable } from '../../hooks/useObservable';
+import { useParam, useSwitch } from '../../hooks/useParam';
 import { getChannelFeatures } from '../../statics/channelFeatures';
 import { formatDB } from '../../utils/dynamics';
 import { bellGainDB, highPassGainDB, lowPassGainDB } from '../../utils/eqCurve';
 import { formatFrequency } from '../../utils/format';
 import { LedMode } from '../../utils/knobLeds';
-import DeEsserColumn from './deEsserColumn';
-import EqCurve from './eqCurve';
+import DeEsserColumn, { DE_ESSER_COLOR } from './deEsserColumn';
+import EqCurve, { CurveDeEsser } from './eqCurve';
 import { Spectrum, SpectrumButton } from './spectrum';
 
 const BAND_COLORS = ['#ff5252', '#ffb300', '#66bb6a', '#42a5f5'];
@@ -67,10 +68,25 @@ function FilterControls({ name, leds, filter, frequency, slope, range, isOff }: 
   );
 }
 
+/** De-esser for the graph, `null` while it is off */
+function useDeEsser(mixer: SoundcraftUI, channelId: string): CurveDeEsser | null {
+  const path = `${channelId}.deesser`;
+  const [enabled] = useSwitch(mixer, `${path}.enabled`);
+  const [frequency, setFrequency] = useParam(mixer, `${path}.freq`, 0);
+  const [threshold, setThreshold] = useParam(mixer, `${path}.threshold`, 0);
+  const [ratio] = useParam(mixer, `${path}.ratio`, 1);
+  const onChange = (newFrequency: number, newThreshold: number) => {
+    setFrequency(newFrequency);
+    setThreshold(newThreshold);
+  };
+  return enabled ? { color: DE_ESSER_COLOR, frequency, threshold, ratio, onChange } : null;
+}
+
 /** @param hasLowPass only input channels have a low-pass filter, `eq.lpf` throws on all others */
 function EqControl({ mixer, channelId, eq, hasLowPass }: { mixer: SoundcraftUI, channelId: string, eq: ChannelEq, hasLowPass: boolean }) {
   const lpf = hasLowPass ? eq.lpf : null;
   const bypass = useObservable(eq.bypass$, false);
+  const deEsser = useDeEsser(mixer, channelId);
   const bands = [useBand(eq.band(1)), useBand(eq.band(2)), useBand(eq.band(3)), useBand(eq.band(4))];
   const hpfFrequency = useObservable(eq.hpf.frequency$, HPF_RANGE[0]);
   const hpfSlope = useObservable(eq.hpf.slope$, 12);
@@ -84,8 +100,9 @@ function EqControl({ mixer, channelId, eq, hasLowPass }: { mixer: SoundcraftUI, 
     + (isHpfOff ? 0 : highPassGainDB(hz, hpfFrequency, hpfSlope))
     + (isLpfOff ? 0 : lowPassGainDB(hz, lpfFrequency, lpfSlope));
 
-  const curveBands = bands.map(({ band, color, frequency, gainDB }) => ({
-    number: band.band, color, frequency, gainDB,
+  const curveBands = bands.map(({ band, color, frequency, gainDB, q }) => ({
+    number: band.band, color, frequency, gainDB, q,
+    onChangeQ: (newQ: number) => band.setQ(newQ),
     onChange: (newFrequency: number, newGainDB: number) => {
       band.setFrequency(newFrequency);
       band.setGainDB(newGainDB);
@@ -101,7 +118,7 @@ function EqControl({ mixer, channelId, eq, hasLowPass }: { mixer: SoundcraftUI, 
       </header>
       <div className='eq-display'>
         <Spectrum mixer={mixer} channelId={channelId} />
-        <EqCurve bands={curveBands} getGainDB={getGainDB} active={!bypass} />
+        <EqCurve bands={curveBands} deEsser={deEsser} getGainDB={getGainDB} active={!bypass} />
       </div>
       <div className='eq-columns'>
         <div className='eq-column' style={{ borderTopColor: FILTER_COLOR }}>

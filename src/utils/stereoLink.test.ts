@@ -56,6 +56,8 @@ test('link AUX: the sends of all channels are the same', () => {
   expect(['a.5.mix', 'i.7.aux.5.value', 'i.7.aux.5.pan', 'f.1.aux.5.mute', 'p.0.aux.5.post', 's.0.mtx.5.value'].map(path => after[path])).toEqual([0.2, 0.6, 0.7, 1, 1, 0.3]);
   expect([after['a.4.stereoIndex'], after['a.5.stereoIndex']]).toEqual([0, 1]);
   expect(getLinkChanges(before, 'a.4').filter(([path]) => !(path in real) && !path.startsWith('var.'))).toEqual([]);
+  const paths = getLinkChanges(before, 'a.4').map(([path]) => path);
+  expect(new Set(paths).size).toBe(paths.length);
   expect(getUnlinkChanges(after, 'a.5').filter(([path]) => !(path in real))).toEqual([]);
 });
 

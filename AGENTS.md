@@ -67,6 +67,7 @@ src/utils/sends.ts          paths and mute rules for sends on fader
 src/utils/groups.ts         members of DCAs, sub groups and mute groups
 src/utils/tapTempo.ts       tap tempo with the limits of the Soundcraft app
 src/hooks/useDrag.ts        relative multi-touch dragging
+src/hooks/useCurveGestures.ts   points in a graph: move with one finger, pinch with two
 src/hooks/useMixerState.ts  values and actions that depend on several mixer values
 src/hooks/useConnection.ts  connecting, online or lost
 src/utils/muteState.ts      rules for mute, mute groups and VCAs, measured with the real mixer
@@ -126,6 +127,8 @@ Channel IDs are the zero-based ones of the mixer protocol: `i.0` input 1, `l` li
 - The fader view and the channel view have their own user keys. "Setup", "Sends" and "Assign" are only in the fader view, but
   Setup changes the keys of both views, also in the other window. System > Settings has all keys, too. The system view has none.
 - SEL is yellow in the fader view.
+- EQ graph: one finger moves a band. Two fingers change the Q of the held band, or of the band between them. The de-esser is
+  shown while it is on, and its point "D" can be moved, too.
 - Copy & paste: name, patch, gain, 48V, fader, mute and groups are never copied. Paste shows source and target, lets the user choose
   the parts, and can be undone until the next paste.
 - Dialogs that overwrite a channel show it as "source → target" with short lists instead of sentences.

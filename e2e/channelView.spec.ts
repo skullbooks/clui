@@ -1,5 +1,5 @@
 import { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, getCenter, test } from './fixtures';
 
 async function openChannel(page: Page, channelId: string) {
   await page.goto('/');
@@ -190,4 +190,62 @@ test('FX settings: reverb, delay by note and tempo, change of the type', async (
   await page.getByRole('dialog').getByRole('button', { name: 'Change to Delay' }).tap();
   await expect(knob('Feedback')).toHaveAttribute('aria-valuetext', '30 %');
   expect([mixer.state['f.1.fxtype'], mixer.state['f.1.bypass'], mixer.state['f.0.fxtype']]).toEqual([1, 0, 0]);
+});
+
+test('pinch in the EQ changes the Q of the band between the fingers, or of the held one', async ({ page, mixer, touch }) => {
+  await openChannel(page, 'i.0');
+  const read = (band: number) => ['freq', 'gain', 'q'].map(value => Number(mixer.state[`i.0.eq.b${band}.${value}`]));
+  const before = [1, 2, 3, 4].map(read);
+  const point = (band: number) => getCenter(page.getByTestId(`eq-point-${band}`));
+
+  // above and beside band 2, no finger is on it
+  const { x, y } = await point(2);
+  await touch.down({ x: x - 80, y: y - 60 }, { x: x + 80, y: y - 70 });
+  await touch.move({ x: -40, y: 0 }, { x: 40, y: 0 });
+  await expect(page.getByTestId('eq-point-2')).toContainText('Q 0.6');
+  await touch.up();
+  await expect(page.getByTestId('eq-point-2')).not.toContainText('Q');
+  await expect.poll(() => read(2)[2]).toBeLessThan(before[1][2] - 0.05);
+  expect([1, 2, 3, 4].map(band => read(band).slice(0, 2))).toEqual(before.map(values => values.slice(0, 2)));
+  expect([1, 3, 4].map(band => read(band)[2])).toEqual([0, 2, 3].map(i => before[i][2]));
+
+  // band 4 is held and moved, the second finger is closer to band 1 and 2
+  await touch.down(page.getByTestId('eq-point-4'));
+  await touch.move({ x: 0, y: -50 });
+  await expect.poll(() => read(4)[1]).toBeGreaterThan(before[3][1] + 0.05);
+  await page.waitForTimeout(200); // until the last step has arrived
+  const moved = read(4);
+  await touch.down({ x, y: y + 80 });
+  await touch.move({ x: 0, y: 0 }, { x: 150, y: 0 });
+  await touch.up();
+  // closer fingers make it narrower, and the band stays where it is
+  await expect.poll(() => read(4)[2]).toBeGreaterThan(before[3][2] + 0.03);
+  expect(read(4).slice(0, 2)).toEqual(moved.slice(0, 2));
+});
+
+test('two fingers on two bands move both', async ({ page, mixer, touch }) => {
+  await openChannel(page, 'i.0');
+  const q = mixer.state['i.0.eq.b1.q'];
+  await touch.down(page.getByTestId('eq-point-1'), page.getByTestId('eq-point-3'));
+  await touch.move({ x: 0, y: -60 }, { x: 0, y: 60 });
+  await touch.up();
+  await expect.poll(() => Number(mixer.state['i.0.eq.b3.gain'])).toBeLessThan(0.45);
+  expect(mixer.state['i.0.eq.b1.gain']).toBeGreaterThan(0.55);
+  expect(mixer.state['i.0.eq.b1.q']).toBe(q);
+});
+
+test('the EQ shows the de-esser while it is on', async ({ page, mixer, touch }) => {
+  Object.assign(mixer.state, { 'i.0.deesser.freq': 0.5, 'i.0.deesser.threshold': 0.5 });
+  await openChannel(page, 'i.0');
+  const point = page.getByTestId('eq-point-D');
+  await expect(page.getByTestId('eq-point-1')).toBeVisible();
+  await expect(point).toHaveCount(0);
+  await page.getByRole('button', { name: 'De-esser ON' }).tap();
+  await expect(page.getByTestId('de-esser')).toBeVisible();
+  await touch.down(point);
+  await touch.move({ x: 30, y: -40 });
+  await touch.up();
+  await expect.poll(() => Number(mixer.state['i.0.deesser.freq'])).toBeGreaterThan(0.55);
+  expect(mixer.state['i.0.deesser.freq']).toBeLessThan(0.8);
+  expect(mixer.state['i.0.deesser.threshold']).toBeGreaterThan(0.6);
 });

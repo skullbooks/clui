@@ -99,6 +99,9 @@ Check: load an old snapshot, change, save as new, load old, load new, compare al
 
 Missing functions and checks, not planned in a milestone yet.
 
+- [ ] Hi and Lo Cut - Kurven steilheit 12, 24, 36dBu  mit kleinen buttons neben den knobs
+- [ ] Mode menü nur im Fader Layout, und User keys nicht im System view
+- [ ] Aux section im Channel view, die buttons für mute und pre post kleiner nebeneinander (nur einzeilig) unter die knobs.
 - [ ] Link and unlink channels to a stereo pair. The app follows existing links (`src/utils/linkedPaths.ts`), but cannot change
   them. In the Soundcraft app linking copies all settings of the left channel to the right one, so it must ask first. It sets
   `stereoIndex` to 0 (left) and 1 (right), unlinking sets both to -1 and centres the pan of the AUX sends
@@ -106,6 +109,8 @@ Missing functions and checks, not planned in a milestone yet.
 - [ ] De-esser
 - [ ] Cues, soundcheck, and the list of multitrack sessions
 - [ ] Compressor curve and commands for whole shows, see milestones 2 and 4
+- [ ] Möglichkeit einen User Layer auf der Linken Seite eine beliebige bank auf der rechten seite zuzuordnen, die auch aktiviert wird, wenn man ihn drückt.
+- [ ] im Channel view eigene User Keys als im Fader view.
 
 ## Ideas
 

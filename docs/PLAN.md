@@ -90,37 +90,107 @@ Check: load an old snapshot, change, save as new, load old, load new, compare al
 ### 5. Ready for the stage
 
 - [ ] All test scenarios as Playwright tests, and once on the real mixer
-- [ ] Check on the real mixer: sends on fader, assign, patch, tap tempo, left and right of the meters
+- [ ] Check on the real mixer: sends on fader, assign, patch, tap tempo, left and right of the meters, and milestones 6 to 8
 - [ ] Use on both touch screens: 8 fingers at once, two windows. The tests only simulate touch
 - [ ] Two hours of continuous use without growing memory or delayed meters
 - [ ] Guide for hosting the static build and the two-screen setup
 
-## Open points
+## Next milestones
 
-Missing functions and checks, not planned in a milestone yet.
+Planned on 2026-12-29 from the open points of the owner and the ideas 1 and 2. Order: 6, 7, 8, then 5 (ready for the stage),
+then 9. Milestone 5 comes after the new functions, so that the long run and the checks on the real mixer include them.
+Milestone 9 is not needed to mix a show. The rules above apply: tests for everything, and a stop for feedback after each one.
 
-- [ ] Hi and Lo Cut - Kurven steilheit 12, 24, 36dBu  mit kleinen buttons neben den knobs
-- [ ] Mode menü nur im Fader Layout, und User keys nicht im System view
-- [ ] Aux section im Channel view, die buttons für mute und pre post kleiner nebeneinander (nur einzeilig) unter die knobs.
-- [ ] Link and unlink channels to a stereo pair. The app follows existing links (`src/utils/linkedPaths.ts`), but cannot change
-  them. In the Soundcraft app linking copies all settings of the left channel to the right one, so it must ask first. It sets
-  `stereoIndex` to 0 (left) and 1 (right), unlinking sets both to -1 and centres the pan of the AUX sends
-- [ ] Pan of the sends to a stereo AUX
-- [ ] De-esser
-- [ ] Cues, soundcheck, and the list of multitrack sessions
-- [ ] Compressor curve and commands for whole shows, see milestones 2 and 4
-- [ ] Möglichkeit einen User Layer auf der Linken Seite eine beliebige bank auf der rechten seite zuzuordnen, die auch aktiviert wird, wenn man ihn drückt.
-- [ ] im Channel view eigene User Keys als im Fader view.
+### 6. Fader view and channel view, small changes
+
+Layout only, except for the slopes no new mixer values.
+
+- [ ] **Slope of HPF and LPF:** three small buttons 12, 24 and 36 dB/oct beside each knob. The EQ curve already follows the slope.
+  The LPF only exists on inputs. AUX and master have no slope, the mixer does not offer it there
+- [ ] **Sends in the channel view:** ON and PRE/POST as smaller buttons side by side, in one line below the knob. The panels above
+  get the free height
+- [ ] **Sidebar per view:** Sends, Assign and Setup only in the fader view. User keys in the fader and channel view, not in the
+  system view
+- [ ] **Own user keys for the channel view:** a second set of 8 keys in the layout. Old saved layouts keep working, and get the
+  default keys. The keys of both views are set in System > Settings, because Setup is not reachable in the channel view.
+  Setup in the fader view keeps working for its own keys
+- [ ] **Bank on the left switches the bank on the right:** each bank of the left block can have a bank of the right block, "none" by
+  default. Set with a button beside "Rename" in Setup. Pressing the left bank activates both, the right one can still be
+  changed afterwards, and pressing the left one again brings it back
+
+Check: set up a user bank with inputs on the left and the matching AUX or DCA bank on the right, and switch between two of them.
+
+### 7. Stereo: link channels, pan to a stereo AUX
+
+- [ ] **Link and unlink** in the input section of the channel view, for inputs, line, player and AUX. The mixer has no link for
+  FX and sub groups. Always two neighbours. First find out if any two can be linked, or only 1+2, 3+4 and so on
+- [ ] Dialog before linking, with both names: the right channel gets all settings of the left one. Name, colour, patch, gain, 48V,
+  polarity and delay stay. As in the Soundcraft app the pair is panned hard left and right, also in the AUX sends
+- [ ] Dialog before unlinking: both keep their settings, the pan of the AUX sends goes to the centre
+- [ ] Linked strips show that they belong together, without changing the layout
+- [ ] **Pan to a stereo AUX:** both sends of a linked AUX pair have the same level, so the left knob becomes the pan and the right
+  one the level, like on a Yamaha CL. The same with sends on fader: the strips show the pan of the send at the "Pan" option
+
+Technical: `stereoIndex` 0 (left), 1 (right), -1 (not linked). `src/utils/linkedPaths.ts` already writes to both sides.
+
+Check: link two channels and an AUX pair, make a stereo in-ear mix, unlink again.
+
+### 8. FX settings, copy and paste, de-esser
+
+- [ ] **FX settings:** a panel in the channel view of the 4 FX, right of the input section. The EQ gets narrower there
+  - Effect type, only what the mixer allows: FX 1 reverb, FX 2 reverb or delay, FX 3 delay or chorus, FX 4 room or delay.
+    A change asks first, because it resets the settings of the effect
+  - Reverb and room: time, HF damping, bass, LPF, HPF, pre-delay
+  - Delay: time in ms or as a note value (1/4, 1/8, ...), feedback, LPF, tempo and tap
+  - Chorus: detune, density, LPF
+- [ ] **Copy and paste:** two new functions for user keys, and the first two default keys of the channel view
+  - Copy keeps the settings of the selected channel in the browser, also for the second window
+  - Paste shows source and target, and buttons for the parts: EQ, gate, compressor, de-esser, sends. EQ, gate and compressor are
+    selected by default. Parts that the target does not have are not offered
+  - Never copied: name, patch, gain, 48V, fader, mute and groups
+  - "Undo paste" until the next paste, because a wrong target is a bad surprise during a show
+- [ ] **De-esser:** on, frequency (2 to 15 kHz), threshold and ratio, as another column beside the EQ bands. Only on inputs,
+  other channels have none
+
+Technical: `f.N.fxtype`, `f.N.par1` to `par6` (6 is the pre-delay), `f.N.bpm`, `i.N.deesser.*`. The scales are taken from the
+source of the Soundcraft app and are compared with the real mixer.
+
+Check: change reverb time and delay time while the singer is on, copy the EQ from one tom to the others, undo it.
+
+### 9. Recorder, soundcheck, cues
+
+- [ ] **Multitrack sessions:** list, select, rename, delete (asks first)
+- [ ] **Soundcheck:** a key in the recorder page that plays the recording through the channels. It asks first and stays clearly
+  visible while it is on, because the microphones are off then
+- [ ] **Cues:** list, load, save, rename, delete in the shows page, and as a user key. First find out on the real mixer what a
+  cue contains compared with a snapshot. If it adds nothing, leave it out
+
+Needs a USB drive with a test recording in the mixer. The guard must learn the commands first, and must keep existing sessions safe.
+
+Check: record a short session, play it through the channels with soundcheck, back to the microphones.
+
+### Checks that need the owner
+
+Part of milestone 5.
+
+- [ ] Compressor curve: a constant test tone on one input of the real mixer
+- [ ] Commands for whole shows and the recorder: a separate OK, the guard blocks them now
+
+### Questions for the owner
+
+Without an answer the first option is used.
+
+1. Which banks on the left can switch the right one: all 8, or only the 4 user banks?
+2. Default user keys of the channel view: Copy, Paste, Mute 1 to 4, Mute ALL, tap tempo? Until milestone 8 the same keys as in the fader view
+3. Is a pan knob in place of the left send right for a stereo AUX, or should both sends stay and the pan be somewhere else?
 
 ## Ideas
 
-In the order that Claude suggests. The owner decides what comes when.
+Not planned yet. FX settings, and copy and paste are in milestone 8.
 
-1. FX settings: effect type, reverb time, delay time. Now only the tempo can be tapped. Suggested before the first gig
-2. Copy and paste channel settings, e.g. EQ and dynamics from one tom to the next
-3. "Safe" per channel, so that loading a snapshot does not change it
-4. Channel presets in the browser, e.g. "Kick" or "Vocal"
-5. Undo for the last change, e.g. after a double tap has reset a knob
+1. "Safe" per channel, so that loading a snapshot does not change it
+2. Channel presets in the browser, e.g. "Kick" or "Vocal". Can use the copy and paste of milestone 8
+3. Undo for the last change, e.g. after a double tap has reset a knob
 
 ## Test scenarios
 

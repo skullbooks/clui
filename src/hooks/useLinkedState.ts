@@ -6,7 +6,7 @@ type LinkMessage = { type: 'hello' } | { type: 'state', state: LinkedState };
 const INITIAL: LinkedState = { selectedChannel: '', mode: { type: 'normal' }, isLocked: false };
 
 /** The link ID is part of the URL, so that windows stay linked after a reload or as a bookmark */
-export function getLinkId(): string {
+function getLinkId(): string {
   const url = new URL(window.location.href);
   let linkId = url.searchParams.get('link');
   if (!linkId) {

@@ -15,7 +15,7 @@ const toX = (hz: number) => frequencyToFaderValue(hz) * WIDTH;
 const toY = (db: number) => (0.5 - db / (2 * RANGE_DB)) * HEIGHT;
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-export interface CurveBand {
+interface CurveBand {
   number: number;
   color: string;
   frequency: number;

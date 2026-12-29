@@ -2,9 +2,9 @@
  * Decides what may be sent to the real mixer. It holds shows that are in use, so everything that is not
  * explicitly allowed is rejected.
  */
-export const TEST_SHOW = 'CLUI';
+const TEST_SHOW = 'CLUI';
 /** Snapshots and cues created by tests must start with this */
-export const TEST_PREFIX = 'test-';
+const TEST_PREFIX = 'test-';
 
 /** Only read something. The replies are lists. */
 const READ_COMMANDS = [

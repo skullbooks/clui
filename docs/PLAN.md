@@ -1,12 +1,12 @@
 # Development plan
 
-Source: the feature list and test scenarios in `layout-ideen/plan.md`, and the two pictures there (Yamaha CL surface for
-the fader view, Allen & Heath iLive surface for the channel view). Work happens on the branch `claude-dev`.
+Source: the feature list and test scenarios of the owner, and two pictures as a model: the surface of a Yamaha CL for
+the fader view, and of an Allen & Heath iLive for the channel view. The folder `layout-ideen` with them is deleted. Work happens on the branch `claude-dev`.
 Tick items here when they are done, and note decisions in the last section.
 
 ## Rules
 
-1. **Real mixer:** 192.168.101.196, Ui24R, firmware 3.5.8328. It also holds real shows that must never be touched.
+1. **Real mixer:** Ui24R, address in `.env.development.local` (not committed), firmware 3.5.8328. It also holds real shows that must never be touched.
    Save, load, rename and delete only inside the show `CLUI`. The snapshot `Base` is the starting point: load it, never
    overwrite it. Tests save under their own names that start with `test-` and delete them afterwards.
 2. This rule is enforced by code: all scripts and tests for the real mixer use one connection helper that rejects

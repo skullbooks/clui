@@ -17,7 +17,7 @@ export const ALLOWED_EFFECTS = [[REVERB], [REVERB, DELAY], [DELAY, CHORUS], [ROO
 /** Values of `par1` to `par6` after the type was changed, by type */
 const DEFAULTS = [[.5, .4, .5, 1, 0, 0], [0, .5, .3, 1, 0, 0], [.4, .5, 1, 0, 0, 0], [.5, .4, .5, 1, 0, 0]];
 
-export interface EffectParam {
+interface EffectParam {
   /** `par1` to `par6` */
   number: number;
   caption: string;

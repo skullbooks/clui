@@ -24,7 +24,7 @@ Stack: React 19, TypeScript, Vite, RxJS, plain CSS with own components, and
 Run lint, typecheck, both kinds of tests and the build before you finish a change.
 
 `VITE_MIXER_IP` sets a default mixer address. It is empty in `.env`, because this file is part of the published app, and set in
-`.env.development.local` for the dev server of the owner. Never commit an address there. Without a default, the app asks. An address that is
+`.env.development.local` for the dev server of the owner. `pnpm real-mixer` and `pnpm test:mixer` use the same file. Never commit an address there. Without a default, the app asks. An address that is
 entered in the app is stored in the browser (`localStorage`) and wins.
 
 ## Safety: the mixer may be live

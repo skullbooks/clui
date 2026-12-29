@@ -15,7 +15,7 @@ export interface Clipboard {
 }
 
 /** The values before the last paste */
-export interface PasteUndo {
+interface PasteUndo {
   channelId: string;
   /** in ms since 1970 */
   time: number;

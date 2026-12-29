@@ -7,7 +7,7 @@ import { useParam } from '../../hooks/useParam';
 const START = frequencyToFaderValue(20.6);
 
 /** Points of the filled area, for a width and height of 1. The bands of the mixer have the same distance on the frequency axis. */
-export function getSpectrumPoints(message: string): string {
+function getSpectrumPoints(message: string): string {
   const levels = Array.from(atob(message), char => Math.min(1, char.charCodeAt(0) / 240));
   const points = levels.map((level, i) => `${(START + (1 - START) * i / (levels.length - 1)).toFixed(4)},${(1 - level).toFixed(4)}`);
   return `0,1 ${points.join(' ')} 1,1`;

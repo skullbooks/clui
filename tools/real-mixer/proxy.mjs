@@ -2,14 +2,23 @@
  * Guarded access to the real mixer: a websocket proxy that only forwards what guard.mjs allows.
  * Everything that is not a person using the app connects here, never to the mixer itself.
  *
- * Usage: pnpm real-mixer [<port>] (default port: 8098), address from MIXER_IP
+ * Usage: pnpm real-mixer [<port>] (default port: 8098). The address of the mixer is VITE_MIXER_IP in
+ * .env.development.local, like for the app. MIXER_IP in the environment wins.
  */
+import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { parseEnv } from 'node:util';
 import { WebSocket, WebSocketServer } from 'ws';
 import { checkMessage } from './guard.mjs';
 
 const PREFIX = '3:::';
-export const MIXER_IP = process.env.MIXER_IP ?? '192.168.101.196';
+const ENV_FILE = new URL('../../.env.development.local', import.meta.url);
+
+function getMixerIp() {
+  const address = process.env.MIXER_IP || (existsSync(ENV_FILE) && parseEnv(readFileSync(ENV_FILE, 'utf8')).VITE_MIXER_IP);
+  if (!address) throw new Error('No address of the real mixer. Set VITE_MIXER_IP in .env.development.local, or MIXER_IP in the environment.');
+  return address;
+}
 
 /**
  * @param {number} port
@@ -17,6 +26,7 @@ export const MIXER_IP = process.env.MIXER_IP ?? '192.168.101.196';
  * @param {{ allowPlayerStop?: boolean }} [options] see `checkMessage()`
  */
 export async function startGuardedProxy(port, log = () => {}, options = {}) {
+  const mixerIp = getMixerIp();
   /** @type {string[]} */
   const rejected = [];
   const server = new WebSocketServer({ port, host: '127.0.0.1' });
@@ -26,7 +36,7 @@ export async function startGuardedProxy(port, log = () => {}, options = {}) {
     let currentShow;
     /** @type {string[]} messages sent before the mixer connection is open */
     const waiting = [];
-    const mixer = new WebSocket(`ws://${MIXER_IP}${request.url}`);
+    const mixer = new WebSocket(`ws://${mixerIp}${request.url}`);
 
     /** @param {string} raw */
     const forward = raw => {
@@ -77,6 +87,11 @@ export async function startGuardedProxy(port, log = () => {}, options = {}) {
 // started from the command line
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.argv[2] ?? 8098);
-  await startGuardedProxy(port, console.log);
-  console.log(`Guarded access to ${MIXER_IP} on ws://localhost:${port}`);
+  try {
+    await startGuardedProxy(port, console.log);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(1);
+  }
+  console.log(`Guarded access to ${getMixerIp()} on ws://localhost:${port}`);
 }

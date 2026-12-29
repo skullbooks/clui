@@ -47,7 +47,7 @@ The development plan with rules, milestones and decisions is `docs/PLAN.md`. Wor
 ## Structure
 
 ```
-public/                     logo.svg ("CL Ui", the ring is the C), PNG copies of it for tablets, and icon.svg, simpler for the browser tab
+public/                     logo.svg (the ring is the C, with "Ui" in it), PNG copies of it for tablets, and icon.svg, bolder for the browser tab
 src/index.tsx               creates the one SoundcraftUI instance
 src/App.tsx                 connects, holds the UI state, switches between the three views
 src/statics/config.ts       fader blocks, and the default layout (banks and user keys)

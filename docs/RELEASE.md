@@ -29,6 +29,12 @@ Repository on GitHub: Settings > Pages > Source: "GitHub Actions". Without it, t
    git switch claude-dev
    ```
 
+   Or on GitHub: merge `claude-dev` into `master` with a pull request, then Releases > "Draft a new release" with the new tag `v1.2.3` on
+   `master`. Leave the description empty, the workflow adds the notes from `CHANGELOG.md` and the zip.
+
+If a step fails, open the run under "Actions". After the reason is fixed, "Re-run failed jobs" repeats it. It uses the workflow of the
+tagged commit, so a correction of the workflow itself only helps for the next tag.
+
 The tag must be the same as the version in `package.json`, otherwise the release stops.
 
 ## Updating the actions

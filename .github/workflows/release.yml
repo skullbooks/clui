@@ -23,6 +23,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - run: tools/release.sh "$GITHUB_REF_NAME"
-      - run: gh release create "$GITHUB_REF_NAME" release/*.zip --verify-tag --title "clui $GITHUB_REF_NAME" --notes-file release/notes.md
+      # The release exists already when the tag was made on the "Releases" page of GitHub. Then only add what is missing.
+      - run: |
+          if notes=$(gh release view "$GITHUB_REF_NAME" --json body --jq .body); then
+            if [ -z "$notes" ]; then gh release edit "$GITHUB_REF_NAME" --notes-file release/notes.md; fi
+            gh release upload "$GITHUB_REF_NAME" release/*.zip --clobber
+            # GitHub turns a release into a draft when its tag is deleted, e.g. to set the tag again
+            gh release edit "$GITHUB_REF_NAME" --draft=false
+          else
+            gh release create "$GITHUB_REF_NAME" release/*.zip --verify-tag --title "clui $GITHUB_REF_NAME" --notes-file release/notes.md
+          fi
         env:
           GH_TOKEN: ${{ github.token }}

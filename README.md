@@ -36,6 +36,12 @@ pnpm test:mixer          # checks on the real mixer, only changes the show CLUI
 
 Structure, conventions and known gaps are described in [AGENTS.md](AGENTS.md).
 
+## Thanks
+
+clui talks to the mixer with [soundcraft-ui-connection](https://github.com/fmalcher/soundcraft-ui) by Ferdinand Malcher. The library
+handles the connection and most of the mixer's functions, and it is well [documented](https://fmalcher.github.io/soundcraft-ui/). Thank you, Ferdinand,
+for building it and sharing it as open source! Without it, this project would not exist.
+
 ## License
 
 [MIT](LICENSE). This project is not connected to Soundcraft, Yamaha or Allen & Heath.

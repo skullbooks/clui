@@ -177,6 +177,9 @@ Part of milestone 5.
 
 - [x] Compressor curve: measured with narrow noise through SUB 1. The mixer divides the amplitude above the threshold by the ratio, not the dB.
   The reduction is never larger than the ratio itself (2:1 = 6 dB). The app now shows the measured curve
+  Checked again on 2026-12-29 with a fixed threshold of -50 dB and a rising input, because the curve looks wrong at first: from -31 to
+  -8 dB at the input, the output rises by 19 dB at 2:1 (a normal compressor: 11.5 dB) and stays at -49.4 dB at ∞:1. Attack and
+  release make no difference
 - [ ] Commands for whole shows and the recorder: a separate OK, the guard blocks them now
 - [x] Linking and unlinking with the app on the real mixer. The pan to a stereo AUX works, and has no effect without a link
 - [x] De-esser: cuts at the shown frequency, more with a lower threshold and a higher ratio

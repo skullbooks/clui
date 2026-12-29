@@ -250,6 +250,7 @@ Used unless the owner says otherwise:
   mixer and the user banks.
 - 2026-12-29: The gain reduction bar goes to 60 dB instead of 20 dB, with more space for small values. The LEDs go to 45 dB.
 - 2026-12-29: The compressor graph shows the measured curve as a line, and the normal curve of the ratio thin and dotted.
+- 2026-12-29: The gate and compressor graphs have labels in dB: output -60, -20, -10 and 0 on the left, input -60, -20 and 0 at the bottom.
 - 2026-12-29: The menu of the browser is switched off, except on the "CL Ui" logo.
 - 2026-12-29: The EQ graph shows the de-esser while it is on. Two fingers change the Q of the held band, or of the band between them.
 - 2026-12-29: SEL is yellow in the fader view. Dialogs that overwrite a channel are short: source, target, what is overwritten, what stays.

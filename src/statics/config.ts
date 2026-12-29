@@ -45,9 +45,8 @@ export const defaultLayout: Layout = {
         { type: 'tap', fx: null },
     ],
     channelKeys: [
-        // for copy and paste, see docs/PLAN.md
-        { type: 'none' },
-        { type: 'none' },
+        { type: 'copy' },
+        { type: 'paste' },
         ...[0, 1, 2, 3].map(fx => ({ type: 'fx' as const, fx })),
         { type: 'mute', group: 'all' },
         { type: 'tap', fx: null },

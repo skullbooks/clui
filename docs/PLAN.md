@@ -143,13 +143,13 @@ Check: link two channels and an AUX pair, make a stereo in-ear mix, unlink again
   - Reverb and room: time, HF damping, bass, LPF, HPF, pre-delay
   - Delay: time in ms or as a note value (1/4, 1/8, ...), feedback, LPF, tempo and tap
   - Chorus: detune, density, LPF
-- [ ] **Copy and paste:** two new functions for user keys, and the first two default keys of the channel view
+- [x] **Copy and paste:** two new functions for user keys, and the first two default keys of the channel view
   - Copy keeps the settings of the selected channel in the browser, also for the second window
-  - Paste shows source and target, and buttons for the parts: EQ, gate, compressor, de-esser, sends. EQ, gate and compressor are
+  - Paste shows source and target, and buttons for the parts: EQ, gate, compressor, de-esser, AUX sends, FX sends. EQ, gate and compressor are
     selected by default. Parts that the target does not have are not offered
   - Never copied: name, patch, gain, 48V, fader, mute and groups
   - "Undo paste" until the next paste, because a wrong target is a bad surprise during a show
-- [ ] **De-esser:** on, frequency (2 to 15 kHz), threshold and ratio, as another column beside the EQ bands. Only on inputs,
+- [x] **De-esser:** on, frequency (2 to 15 kHz), threshold and ratio, as another column beside the EQ bands. Only on inputs,
   other channels have none
 
 Technical: `f.N.fxtype`, `f.N.par1` to `par6` (6 is the pre-delay), `f.N.bpm`, `i.N.deesser.*`. The scales are taken from the
@@ -179,6 +179,7 @@ Part of milestone 5.
 - [ ] Compressor curve: a constant test tone on one input of the real mixer
 - [ ] Commands for whole shows and the recorder: a separate OK, the guard blocks them now
 - [ ] Linking and unlinking on the real mixer, then compare the values with the Soundcraft app
+- [ ] De-esser: compare frequency, threshold and ratio with the Soundcraft app
 
 ## Ideas
 
@@ -237,10 +238,11 @@ Used unless the owner says otherwise:
 - 2026-12-28: Input section of the channel view in two columns: 48V, polarity, pan and delay on the left, ON and fader on
   the right, below a big gain knob over both columns. "<" and ">" below step through all channels in the order of the channel picker, and stop at both ends.
 - 2026-12-29: Only the 4 user banks on the left can switch the bank on the right.
-- 2026-12-29: Default user keys of the channel view: Copy, Paste (both empty until milestone 8), FX 1 to 4, Mute ALL, tap tempo.
+- 2026-12-29: Default user keys of the channel view: Copy, Paste, FX 1 to 4, Mute ALL, tap tempo.
   They are set in System > Settings.
 - 2026-12-29: The space between two sends is much bigger than inside of one, and there is a space between the banks of the
   mixer and the user banks.
+- 2026-12-29: SEL is yellow in the fader view. Dialogs that overwrite a channel are short: source, target, what is overwritten, what stays.
 - 2026-12-29: The user keys of the channel view can also be changed while Setup is on in the fader view.
 - 2026-12-29: Stereo AUX: the left send knob becomes the pan, the right one stays the level (milestone 7).
 - 2026-12-29: Sends, Assign and Setup are only in the fader view, and the system view has no user keys.

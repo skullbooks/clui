@@ -65,7 +65,7 @@ function MixChannel({mixer, channelId, channel, appState, isMixMaster, neighbour
       {bankKnobMode === FaderBankKnobMode.gain
         ? <GainKnob small mixer={mixer} channelId={channelId} />
         : sendPath && mixSide !== -1 ? <SendPanKnob key={`${sendPath}.pan`} mixer={mixer} sendPath={sendPath} /> : <PanKnob key='channel.pan' channel={channel} />}
-      <Button lit={selectedChannel === channelId} color='teal' onPress={() => selectChannel(channelId)}>SEL</Button>
+      <Button lit={selectedChannel === channelId} color='yellow' onPress={() => selectChannel(channelId)}>SEL</Button>
       <div className={`channel-label ${joinClass}`} style={{ borderBottomColor: channelColors[color] }}><span>{formatChannelId(channelId)}{partner && <LinkMark />}</span>{name || '-'}</div>
       {/* The keys end a drag when the fader gets another function. Otherwise the old level would be sent to the new target. */}
       {sendPath

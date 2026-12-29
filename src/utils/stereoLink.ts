@@ -11,7 +11,7 @@ import { Changes, getLinkedChannelIds, MixerState } from './muteState';
 const NOT_COPIED = ['gain', 'phantom', 'invert', 'hiz', 'digitech', 'src', 'scsrc', 'safe', 'color', 'name', 'stereoIndex', 'mtkrec',
   'instrument', 'iosyscmd', 'iosysname', 'disablegain', 'amix', 'amixgroup'];
 
-const isCopied = (value: string) => !NOT_COPIED.includes(value.split('.')[0]) && value !== 'dyn.gain';
+export const isCopied = (value: string) => !NOT_COPIED.includes(value.split('.')[0]) && value !== 'dyn.gain';
 
 /** Any two neighbours of the same type can be linked. `null` if there is no channel on the right. */
 export function getRightNeighbour(channelId: string): string | null {

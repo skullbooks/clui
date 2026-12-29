@@ -73,7 +73,9 @@ src/utils/muteState.ts      rules for mute, mute groups and VCAs, measured with 
 src/utils/meters.ts         level, gain reduction and gate from the VU2 messages
 src/utils/watchdogWebSocket.ts  notices a dead connection after 3 seconds
 src/ui/vuMeter.tsx          meter of a strip (left and right for master, sub groups and FX), writes to the DOM without React
-src/ui/userKey.tsx          user keys: mute group, tap tempo, go to FX, sends on fader or snapshot
+src/ui/userKey.tsx          user keys: mute group, tap tempo, copy and paste, go to FX, sends on fader or snapshot
+src/utils/copyPaste.ts      settings of a channel in the browser: copy, paste parts of it, undo. Keys and dialog in src/ui/copyPasteKeys.tsx
+src/ui/channelTransfer.tsx  source, target and short facts for dialogs that overwrite a channel
 src/ui/connectionOverlay.tsx    locks the controls without connection, sets the mixer address
 src/ui/gainKnob.tsx         gain of the patched preamp, used in both views
 src/hooks/useParam.ts       read and write any mixer value by its path, also on linked channels
@@ -123,6 +125,10 @@ Channel IDs are the zero-based ones of the mixer protocol: `i.0` input 1, `l` li
   keys, which the user can configure.
 - The fader view and the channel view have their own user keys. "Setup", "Sends" and "Assign" are only in the fader view, but
   Setup changes the keys of both views, also in the other window. System > Settings has all keys, too. The system view has none.
+- SEL is yellow in the fader view.
+- Copy & paste: name, patch, gain, 48V, fader, mute and groups are never copied. Paste shows source and target, lets the user choose
+  the parts, and can be undone until the next paste.
+- Dialogs that overwrite a channel show it as "source → target" with short lists instead of sentences.
 - Linking a stereo pair always asks first. The labels of a pair are joined, and "∞" marks each side.
 - Sends to a stereo AUX: the left knob is the pan, the right one the level. With sends on fader, the "Pan" option is the pan of the send.
 - A user bank on the left can switch the bank on the right, too. The other banks on the left cannot.
@@ -151,8 +157,8 @@ and is the same in all windows of the browser. The active bank is separate per w
 
 The next milestones and ideas for new functions are in `docs/PLAN.md`.
 
-- No de-esser.
-- Linking channels follows the source of the Soundcraft app, and is only tested with the mock.
+- Linking channels and the scales of the de-esser follow the source of the Soundcraft app, and are only tested with the mock.
+- Settings of the master and between a graphic and a parametric EQ cannot be copied.
 - The gain reduction meter is right (real mixer: 0.3 dB difference), but the curve of the compressor is only taken from the
   source of the Soundcraft app. Checking it needs a constant test signal, preamp noise is too low.
 - The EQ curve is calculated with standard formulas and may differ slightly from the mixer.

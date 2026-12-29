@@ -23,18 +23,18 @@ test('scenario: stereo in-ear mix with linked inputs, then unlink', async ({ pag
   await open(page, 'i.2');
   await key(page, 'Stereo link').tap();
   const dialog = page.getByRole('dialog');
-  await expect(dialog).toContainText('CH 4 "Keys R" gets all settings of CH 3 "Keys L"');
+  await expect(dialog).toContainText('CH 3Keys L→CH 4Keys ROverwritten in CH 4Fader, ON, EQ');
   await dialog.getByRole('button', { name: 'Cancel' }).tap();
   expect(mixer.state['i.3.stereoIndex']).toBe(-1);
   await key(page, 'Stereo link').tap();
-  await dialog.getByRole('button', { name: 'Link', exact: true }).tap();
+  await dialog.getByRole('button', { name: 'Link CH 3 + CH 4' }).tap();
   await expect(key(page, 'Stereo link')).toHaveClass(/lit/);
   await expect.poll(() => ['i.2', 'i.3'].map(id => ['stereoIndex', 'mix', 'pan', 'aux.2.pan'].map(value => mixer.state[`${id}.${value}`]))).toEqual([[0, 0.6, 0, 0], [1, 0.6, 1, 1]]);
   expect(['name', 'src', 'eq.b2.gain', 'eq.prname'].map(value => mixer.state[`i.3.${value}`])).toEqual(['Keys R', 'hw.9', 0.7, 'Piano']);
 
   await open(page, 'a.2');
   await key(page, 'Stereo link').tap();
-  await dialog.getByRole('button', { name: 'Link', exact: true }).tap();
+  await dialog.getByRole('button', { name: 'Link AUX 3 + AUX 4' }).tap();
   await expect.poll(() => mixer.state['i.0.aux.3.value']).toBe(0.4);
 
   // the left knob is the pan, the right one the level
@@ -68,7 +68,7 @@ test('scenario: stereo in-ear mix with linked inputs, then unlink', async ({ pag
   // also from the right side
   await open(page, 'i.3');
   await key(page, 'Stereo link').tap();
-  await dialog.getByRole('button', { name: 'Separate', exact: true }).tap();
+  await dialog.getByRole('button', { name: 'Separate CH 3 + CH 4' }).tap();
   await expect(key(page, 'Stereo link')).not.toHaveClass(/lit/);
   await expect.poll(() => ['i.2', 'i.3'].map(id => ['stereoIndex', 'mix', 'pan', 'aux.2.pan'].map(value => mixer.state[`${id}.${value}`]))).toEqual([[-1, 0.6, 0, 0.5], [-1, 0.6, 1, 0.5]]);
 });

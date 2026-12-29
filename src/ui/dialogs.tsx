@@ -1,13 +1,13 @@
-import { useState } from 'react';
+import { ReactNode, useState } from 'react';
 import Button from '../components/button';
 import Dialog from '../components/dialog';
 
 export function ConfirmDialog({ title, text, action, onConfirm, onClose }: {
-  title: string, text: string, action: string, onConfirm: () => void, onClose: () => void
+  title: string, text: ReactNode, action: string, onConfirm: () => void, onClose: () => void
 }) {
   return (
     <Dialog title={title} onClose={onClose} closeText='Cancel'>
-      <p>{text}</p>
+      {typeof text === 'string' ? <p>{text}</p> : text}
       <Button className='wide-button' lit color='red' onPress={() => { onConfirm(); onClose(); }}>{action}</Button>
     </Dialog>
   );

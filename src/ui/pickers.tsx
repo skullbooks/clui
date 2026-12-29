@@ -74,6 +74,10 @@ export function UserKeyPicker({ mixer, title, value, onPick, onClose }: {
           {[null, 0, 1, 2, 3].map(fx => <Button key={fx} lit={value.type === 'tap' && value.fx === fx} color='teal' label={fx === null ? 'Tap all delays' : `Tap FX ${fx + 1}`}
             onPress={() => onPick({ type: 'tap', fx })}>{fx === null ? 'All delays' : `FX ${fx + 1}`}</Button>)}
         </PickerGroup>
+        <PickerGroup title='Settings of the selected channel'>
+          <Button lit={value.type === 'copy'} color='teal' onPress={() => onPick({ type: 'copy' })}>Copy</Button>
+          <Button lit={value.type === 'paste'} color='teal' onPress={() => onPick({ type: 'paste' })}>Paste</Button>
+        </PickerGroup>
         <PickerGroup title='FX settings in the channel view'>
           {[0, 1, 2, 3].map(fx => <Button key={fx} lit={value.type === 'fx' && value.fx === fx} color='teal' label={`Settings of FX ${fx + 1}`}
             onPress={() => onPick({ type: 'fx', fx })}>FX {fx + 1}</Button>)}

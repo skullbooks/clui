@@ -12,6 +12,8 @@ function isUserKeyAction(value: unknown): value is UserKeyAction {
   const action = value as UserKeyAction | null;
   switch (action?.type) {
     case 'none':
+    case 'copy':
+    case 'paste':
       return true;
     case 'mute':
       return [0, 1, 2, 3, 4, 5, 'fx', 'all'].includes(action.group);

@@ -13,6 +13,8 @@ export const toGateReleaseMs = (value: number) => 5 * 400 ** curve(value);
 export const toGateHoldMs = (value: number) => 2000 ** curve(value);
 export const toGateDepthDB = (value: number) => 60 - 60 * value;
 
+export const toDeEsserFrequency = (value: number) => 2000 * 7.5 ** value;
+
 export const formatDB = (db: number) => `${db > 0 ? '+' : ''}${db.toFixed(1)} dB`;
 export const formatRatio = (ratio: number) => ratio > 60 ? '∞ : 1' : `${ratio.toFixed(ratio < 10 ? 1 : 0)} : 1`;
 export const formatMs = (ms: number) => ms < 1000 ? `${ms < 10 ? ms.toFixed(1) : Math.round(ms)} ms` : `${(ms / 1000).toFixed(2)} s`;

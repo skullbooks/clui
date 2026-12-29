@@ -11,6 +11,7 @@ import { EFFECT_NAMES } from '../utils/effects';
 import { KeySet, saveLayout, withUserKey } from '../utils/layoutStore';
 import { getMuteGroupToggle, isMuteGroupActive, MixerState, MuteGroupId } from '../utils/muteState';
 import { getTempoPaths, TapTempo } from '../utils/tapTempo';
+import { CopyKey, PasteKey } from './copyPasteKeys';
 import { UserKeyPicker } from './pickers';
 
 /** Has the name of the group, and is red while the group is muted */
@@ -101,6 +102,11 @@ function UserKey({ mixer, number, action, appState, isSetup, onChange }: {
         return <SendsKey key={action.mix} mixer={mixer} mix={action.mix} appState={appState} />;
       case 'snapshot':
         return <SnapshotKey mixer={mixer} show={action.show} name={action.name} />;
+      case 'copy':
+        return <CopyKey mixer={mixer} channelId={appState.selectedChannel} />;
+      case 'paste':
+        // the key closes the dialog when another channel is selected, so that nothing is pasted to the wrong one
+        return <PasteKey key={appState.selectedChannel} mixer={mixer} channelId={appState.selectedChannel} />;
       case 'none':
         return <Button className='user-key' label={`Empty key ${number}`} disabled onPress={() => undefined}>-</Button>;
     }

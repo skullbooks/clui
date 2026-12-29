@@ -7,6 +7,7 @@ export interface ChannelFeatures {
   /** Longest delay in seconds */
   maxDelay?: number;
   gate?: boolean;
+  deEsser?: boolean;
   eq?: 'parametric' | 'graphic';
   auxSends?: boolean;
   fxSends?: boolean;
@@ -21,7 +22,7 @@ const processing = { pan: true, gate: true, eq: 'parametric', compressor: 'dyn',
 
 /** What the mixer has for each channel type, taken from the values it sends */
 const FEATURES: Record<string, ChannelFeatures> = {
-  i: { ...processing, stereoLink: true, isInput: true, maxDelay: 0.25, auxSends: true, fxSends: true, dca: true, subGroup: true },
+  i: { ...processing, stereoLink: true, isInput: true, deEsser: true, maxDelay: 0.25, auxSends: true, fxSends: true, dca: true, subGroup: true },
   l: { ...processing, stereoLink: true, isInput: true, maxDelay: 0.25, auxSends: true, fxSends: true, dca: true, subGroup: true },
   p: { ...processing, stereoLink: true, auxSends: true, fxSends: true, dca: true, subGroup: true },
   f: { ...processing, auxSends: true, dca: true, subGroup: true },

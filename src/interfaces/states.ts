@@ -31,6 +31,9 @@ export interface Bank {
 /** What a user key does */
 export type UserKeyAction =
     | { type: 'none' }
+    /** settings of the selected channel */
+    | { type: 'copy' }
+    | { type: 'paste' }
     | { type: 'mute', group: MuteGroupId }
     /** tap tempo, for all delays if `fx` is null */
     | { type: 'tap', fx: number | null }

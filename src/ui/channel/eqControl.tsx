@@ -2,10 +2,12 @@ import { ChannelEq, EqBand, EqFilter, faderValueToFrequency, faderValueToQ, freq
 import Button from '../../components/button';
 import Knob from '../../components/knob';
 import { useObservable } from '../../hooks/useObservable';
+import { getChannelFeatures } from '../../statics/channelFeatures';
 import { formatDB } from '../../utils/dynamics';
 import { bellGainDB, highPassGainDB, lowPassGainDB } from '../../utils/eqCurve';
 import { formatFrequency } from '../../utils/format';
 import { LedMode } from '../../utils/knobLeds';
+import DeEsserColumn from './deEsserColumn';
 import EqCurve from './eqCurve';
 import { Spectrum, SpectrumButton } from './spectrum';
 
@@ -108,6 +110,7 @@ function EqControl({ mixer, channelId, eq, hasLowPass }: { mixer: SoundcraftUI, 
           {lpf && <FilterControls name='LPF' leds='fillFromTop' filter={lpf} frequency={lpfFrequency} slope={lpfSlope} range={LPF_RANGE} isOff={isLpfOff} />}
         </div>
         {bands.map(band => <BandKnobs key={band.band.band} {...band} />)}
+        {getChannelFeatures(channelId).deEsser && <DeEsserColumn mixer={mixer} channelId={channelId} />}
       </div>
     </section>
   );

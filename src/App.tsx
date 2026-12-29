@@ -82,10 +82,8 @@ function App({mixer}: {mixer: SoundcraftUI}) {
       <div className='sidebar-space' />
       {view !== 'system' && <div className='button-group' role='group' aria-label='User keys'>
         <div className='button-group-title'>User keys</div>
-        {/* Setup belongs to the fader view, the keys of the channel view are set in the settings */}
-        {view === 'fader'
-          ? <UserKeys key='fader' mixer={mixer} set='userKeys' appState={appState} isSetup={mode.type === 'edit'} />
-          : <UserKeys key='channel' mixer={mixer} set='channelKeys' appState={appState} isSetup={false} />}
+        {/* "Setup" is switched in the fader view, but also has an effect on the keys of the channel view */}
+        <UserKeys key={view} mixer={mixer} set={view === 'fader' ? 'userKeys' : 'channelKeys'} appState={appState} isSetup={mode.type === 'edit'} />
       </div>}
     </aside>
   );

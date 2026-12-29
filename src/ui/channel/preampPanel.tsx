@@ -15,6 +15,7 @@ import ChannelFader from '../channelFader';
 import GainKnob from '../gainKnob';
 import NameField from '../nameField';
 import VuMeter from '../vuMeter';
+import LinkButton from './linkButton';
 
 /** Values above 20 Hz/ms are rare: a square curve makes short delays easier to set */
 const toDelay = (position: number, max: number) => Math.round(position ** 2 * max * 10000) / 10000;
@@ -38,7 +39,7 @@ function InputPatch({ mixer, channelId }: { mixer: SoundcraftUI, channelId: stri
   const [source, setSource] = useParam(mixer, `${channelId}.src`, '');
   const [isPatching, setIsPatching] = useState(false);
 
-  return <div className='button-row'>
+  return <>
     <Button label='Patch' onPress={() => setIsPatching(true)}>{formatSource(source)}</Button>
     {channelId.startsWith('i.') && <ColorButton mixer={mixer} channelId={channelId} />}
     {isPatching && <Dialog title='Input patch' onClose={() => setIsPatching(false)}>
@@ -46,7 +47,7 @@ function InputPatch({ mixer, channelId }: { mixer: SoundcraftUI, channelId: stri
         {SOURCES.map(id => <Button key={id} lit={id === source} color='teal' onPress={() => { setSource(id); setIsPatching(false); }}>{formatSource(id)}</Button>)}
       </div>
     </Dialog>}
-  </div>;
+  </>;
 }
 
 function PreampControls({ mixer, channelId }: { mixer: SoundcraftUI, channelId: string }) {
@@ -93,13 +94,17 @@ function ChannelSteps({ channelId, onSelect }: { channelId: string, onSelect: (c
 }
 
 function PreampPanel({ mixer, channelId, onSelect }: { mixer: SoundcraftUI, channelId: string, onSelect: (channelId: string) => void }) {
-  const { isInput, maxDelay, pan } = getChannelFeatures(channelId);
+  const { isInput, maxDelay, pan, stereoLink } = getChannelFeatures(channelId);
   const channel = getChannelById(channelId, mixer);
 
   return (
     <section className='panel preamp-panel' aria-label='Channel'>
       <NameField mixer={mixer} id={channelId} />
-      {isInput && <InputPatch mixer={mixer} channelId={channelId} />}
+      {(isInput || stereoLink) && <div className='button-row'>
+        {isInput && <InputPatch mixer={mixer} channelId={channelId} />}
+        {/* the key closes the dialog when another channel is selected */}
+        {stereoLink && <LinkButton key={channelId} mixer={mixer} channelId={channelId} />}
+      </div>}
       <div className='preamp-main'>
         <div className='preamp-controls'>
           {isInput && <GainKnob mixer={mixer} channelId={channelId} />}

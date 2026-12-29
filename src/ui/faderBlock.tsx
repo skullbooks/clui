@@ -77,6 +77,7 @@ function FaderBlock({identifier, channelCount, mixer, appState, type, bankIndex,
       channel={channel}
       appState={appState}
       isMixMaster={isMixMaster}
+      neighbours={[channels[i - 1], channels[i + 1]]}
     />;
   });
 

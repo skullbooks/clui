@@ -112,8 +112,7 @@ Layout only, except for the slopes no new mixer values.
 - [x] **Sidebar per view:** Sends, Assign and Setup only in the fader view. User keys in the fader and channel view, not in the
   system view
 - [x] **Own user keys for the channel view:** a second set of 8 keys in the layout. Old saved layouts keep working, and get the
-  default keys. The keys of both views are set in System > Settings, because Setup is not reachable in the channel view.
-  Setup in the fader view keeps working for its own keys
+  default keys. The keys of both views are set in System > Settings, or directly while Setup is on in the fader view
 - [x] **User keys FX 1 to 4:** each one jumps to the settings of its FX in the channel view
 - [x] **Bank on the left switches the bank on the right:** each user bank of the left block can have a bank of the right block, "none" by
   default. Set with a button beside "Rename" in Setup. Pressing the left bank activates both, the right one can still be
@@ -123,13 +122,13 @@ Check: set up a user bank with inputs on the left and the matching AUX or DCA ba
 
 ### 7. Stereo: link channels, pan to a stereo AUX
 
-- [ ] **Link and unlink** in the input section of the channel view, for inputs, line, player and AUX. The mixer has no link for
-  FX and sub groups. Always two neighbours. First find out if any two can be linked, or only 1+2, 3+4 and so on
-- [ ] Dialog before linking, with both names: the right channel gets all settings of the left one. Name, colour, patch, gain, 48V,
-  polarity and delay stay. As in the Soundcraft app the pair is panned hard left and right, also in the AUX sends
-- [ ] Dialog before unlinking: both keep their settings, the pan of the AUX sends goes to the centre
-- [ ] Linked strips show that they belong together, without changing the layout
-- [ ] **Pan to a stereo AUX:** both sends of a linked AUX pair have the same level, so the left knob becomes the pan and the right
+- [x] **Link and unlink** in the input section of the channel view, for inputs, line, player and AUX. The mixer has no link for
+  FX and sub groups. Any two neighbours can be linked, also 2+3. The selected channel is the left one
+- [x] Dialog before linking, with both names: the right channel gets all settings of the left one. Name, colour, patch, gain, 48V
+  and polarity stay. The delay is copied like in the Soundcraft app, but can be changed for each side afterwards. As in the Soundcraft app the pair is panned hard left and right, also in the AUX sends
+- [x] Dialog before unlinking: both keep their settings and their pan, the pan of the AUX sends goes to the centre
+- [x] Linked strips show that they belong together, without changing the layout
+- [x] **Pan to a stereo AUX:** both sends of a linked AUX pair have the same level, so the left knob becomes the pan and the right
   one the level, like on a Yamaha CL. The same with sends on fader: the strips show the pan of the send at the "Pan" option
 
 Technical: `stereoIndex` 0 (left), 1 (right), -1 (not linked). `src/utils/linkedPaths.ts` already writes to both sides.
@@ -179,6 +178,7 @@ Part of milestone 5.
 
 - [ ] Compressor curve: a constant test tone on one input of the real mixer
 - [ ] Commands for whole shows and the recorder: a separate OK, the guard blocks them now
+- [ ] Linking and unlinking on the real mixer, then compare the values with the Soundcraft app
 
 ## Ideas
 
@@ -241,6 +241,7 @@ Used unless the owner says otherwise:
   They are set in System > Settings.
 - 2026-12-29: The space between two sends is much bigger than inside of one, and there is a space between the banks of the
   mixer and the user banks.
+- 2026-12-29: The user keys of the channel view can also be changed while Setup is on in the fader view.
 - 2026-12-29: Stereo AUX: the left send knob becomes the pan, the right one stays the level (milestone 7).
 - 2026-12-29: Sends, Assign and Setup are only in the fader view, and the system view has no user keys.
 - 2026-12-28: The master block has one fader. The channel window is opened from the system view.

@@ -14,6 +14,9 @@ export function useMixerState<T extends string | number | boolean>(mixer: Soundc
 export function useMixerAction(mixer: SoundcraftUI) {
   return useCallback((getChanges: (state: MixerState) => Changes) => {
     mixer.store.state$.pipe(take(1)).subscribe(state =>
-      getChanges(state as MixerState).forEach(([path, value]) => mixer.conn.setd(path, value)));
+      getChanges(state as MixerState).forEach(([path, value]) => {
+        if (typeof value === 'number') mixer.conn.setd(path, value);
+        else mixer.conn.sets(path, value);
+      }));
   }, [mixer]);
 }

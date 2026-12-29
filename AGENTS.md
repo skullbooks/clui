@@ -81,6 +81,7 @@ src/statics/channelFeatures.ts  what each channel type has (gate, sends, groups,
 src/utils/effects.ts        types and values of the FX (reverb, delay, chorus, room), shown by src/ui/channel/effectPanel.tsx
 src/utils/dynamics.ts       gate and compressor values in dB, ms and ratio
 src/utils/linkedPaths.ts    which values are the same on both sides of a stereo link
+src/utils/stereoLink.ts     link and unlink a pair, and which values are copied to the other channel
 src/components/             Knob, Fader, Button, ButtonGroup: own touch components, without mixer knowledge
 src/clui.css                all styles, colours are variables at the top
 tools/mock-mixer/           mock server and state dump of a real Ui24R
@@ -120,8 +121,10 @@ Channel IDs are the zero-based ones of the mixer protocol: `i.0` input 1, `l` li
 - "Assign" opens a dialog: first pick a DCA, sub group or mute group, then toggle its channels in a list.
 - The space beside the faders is for the faders: no additional columns. Mute groups, tap tempo and so on are on the user
   keys, which the user can configure.
-- The fader view and the channel view have their own user keys. Those of the channel view are set in System > Settings,
-  because "Setup" is only in the fader view, like "Sends" and "Assign". The system view has no user keys.
+- The fader view and the channel view have their own user keys. "Setup", "Sends" and "Assign" are only in the fader view, but
+  Setup changes the keys of both views, also in the other window. System > Settings has all keys, too. The system view has none.
+- Linking a stereo pair always asks first. The labels of a pair are joined, and "∞" marks each side.
+- Sends to a stereo AUX: the left knob is the pan, the right one the level. With sends on fader, the "Pan" option is the pan of the send.
 - A user bank on the left can switch the bank on the right, too. The other banks on the left cannot.
 - User keys that load a snapshot must be held, and only work while the show of the snapshot is loaded.
 
@@ -148,8 +151,8 @@ and is the same in all windows of the browser. The active bank is separate per w
 
 The next milestones and ideas for new functions are in `docs/PLAN.md`.
 
-- Channels cannot be linked or unlinked to a stereo pair, the app only follows existing links.
-- No de-esser, and no pan for the sends to a stereo AUX.
+- No de-esser.
+- Linking channels follows the source of the Soundcraft app, and is only tested with the mock.
 - The gain reduction meter is right (real mixer: 0.3 dB difference), but the curve of the compressor is only taken from the
   source of the Soundcraft app. Checking it needs a constant test signal, preamp noise is too low.
 - The EQ curve is calculated with standard formulas and may differ slightly from the mixer.

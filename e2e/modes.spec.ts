@@ -261,3 +261,19 @@ test('each view has its own part of the sidebar, and its own user keys', async (
   await expect(keys.getByRole('button', { name: 'Mute group Mute 1' })).toBeVisible();
   await expect(keys.getByRole('button', { name: 'Open FX 4' })).toHaveCount(0);
 });
+
+test('Setup also changes the user keys of the channel view, in all windows', async ({ page, context }) => {
+  await page.goto('/?link=setup');
+  const second = await context.newPage();
+  await second.goto('/?view=channel&link=setup');
+  const keys = second.getByRole('group', { name: 'User keys' });
+  await expect(keys.getByRole('button', { name: 'Open FX 1' })).toBeVisible();
+
+  await key(page, 'Setup').tap();
+  await keys.getByRole('button', { name: 'Set up key 1' }).tap();
+  await second.getByRole('dialog').getByRole('button', { name: 'Mute 5' }).tap();
+  await key(page, 'Setup').tap();
+  await expect(keys.getByRole('button', { name: 'Mute group Mute 5' })).toBeVisible();
+  // the keys of the fader view stay as they are
+  await expect(page.getByRole('group', { name: 'User keys' }).getByRole('button', { name: 'Mute group Mute 1' })).toBeVisible();
+});

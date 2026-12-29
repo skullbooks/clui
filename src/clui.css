@@ -498,6 +498,17 @@ body {
   text-align: left;
 }
 
+/* both labels of a stereo pair become one: 5px padding of the strip, and 1px for the line between them */
+.channel-label.joined-right { margin-right: -5px; border-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.channel-label.joined-left { margin-left: -6px; border-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+
+.link-mark {
+  margin-left: 4px;
+  color: var(--led-teal);
+  font-style: normal;
+  font-weight: bold;
+}
+
 .channel-level {
   text-align: center;
   color: var(--text-dim);

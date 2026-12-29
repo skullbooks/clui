@@ -7,7 +7,7 @@ export type MuteGroupId = number | 'all' | 'fx';
 export type MixerState = Record<string, number | string | undefined>;
 
 /** Values to send to the mixer */
-export type Changes = [path: string, value: number][];
+export type Changes = [path: string, value: number | string][];
 
 /*
  * The rules in this file were measured with a real Ui24R (firmware 3.5):

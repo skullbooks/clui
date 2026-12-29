@@ -2,6 +2,8 @@ export interface ChannelFeatures {
   /** Input from a socket, with preamp, colour and polarity */
   isInput?: boolean;
   pan?: boolean;
+  /** Can be linked with the next channel to a stereo pair */
+  stereoLink?: boolean;
   /** Longest delay in seconds */
   maxDelay?: number;
   gate?: boolean;
@@ -19,12 +21,12 @@ const processing = { pan: true, gate: true, eq: 'parametric', compressor: 'dyn',
 
 /** What the mixer has for each channel type, taken from the values it sends */
 const FEATURES: Record<string, ChannelFeatures> = {
-  i: { ...processing, isInput: true, maxDelay: 0.25, auxSends: true, fxSends: true, dca: true, subGroup: true },
-  l: { ...processing, isInput: true, maxDelay: 0.25, auxSends: true, fxSends: true, dca: true, subGroup: true },
-  p: { ...processing, auxSends: true, fxSends: true, dca: true, subGroup: true },
+  i: { ...processing, stereoLink: true, isInput: true, maxDelay: 0.25, auxSends: true, fxSends: true, dca: true, subGroup: true },
+  l: { ...processing, stereoLink: true, isInput: true, maxDelay: 0.25, auxSends: true, fxSends: true, dca: true, subGroup: true },
+  p: { ...processing, stereoLink: true, auxSends: true, fxSends: true, dca: true, subGroup: true },
   f: { ...processing, auxSends: true, dca: true, subGroup: true },
   s: { ...processing, fxSends: true },
-  a: { ...processing, eq: 'graphic', maxDelay: 0.5, dca: true },
+  a: { ...processing, stereoLink: true, eq: 'graphic', maxDelay: 0.5, dca: true },
   v: { muteGroups: true },
   m: { eq: 'graphic', compressor: 'dyn.l' },
 };

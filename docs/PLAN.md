@@ -248,6 +248,7 @@ Used unless the owner says otherwise:
   They are set in System > Settings.
 - 2026-12-29: The space between two sends is much bigger than inside of one, and there is a space between the banks of the
   mixer and the user banks.
+- 2026-12-29: The compressor graph shows the measured curve as a line, and the normal curve of the ratio thin and dotted.
 - 2026-12-29: The menu of the browser is switched off, except on the "CL Ui" logo.
 - 2026-12-29: The EQ graph shows the de-esser while it is on. Two fingers change the Q of the held band, or of the band between them.
 - 2026-12-29: SEL is yellow in the fader view. Dialogs that overwrite a channel are short: source, target, what is overwritten, what stays.

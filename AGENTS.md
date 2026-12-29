@@ -163,7 +163,8 @@ and is the same in all windows of the browser. The active bank is separate per w
 The next milestones and ideas for new functions are in `docs/PLAN.md`.
 
 - Settings of the master and between a graphic and a parametric EQ cannot be copied.
-- The compressor curve is measured with the real mixer (`getReductionDB()`) and differs from the drawing in the Soundcraft app.
+- The compressor curve is measured with the real mixer (`getReductionDB()`) and differs from the drawing in the Soundcraft app,
+  which is shown as a dotted line.
   Only the soft knee is an estimate.
 - Delay notes with 3 s (2/1 at 40 BPM) gave no echo on the real mixer, up to 2 s they work.
 - The EQ curve is calculated with standard formulas and may differ slightly from the mixer.

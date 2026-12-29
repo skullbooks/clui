@@ -49,7 +49,7 @@ export function CompressorPanel({ mixer, channelId, section }: { mixer: Soundcra
         <Button lit={softKnee} color='yellow' onPress={toggleSoftKnee}>Soft</Button>
         <Button label='Compressor ON' lit={!bypass} color='green' onPress={toggleBypass}>IN</Button>
       </header>
-      <DynamicsCurve active={!bypass} color='var(--led-yellow)' getOutput={input => dynamics.getCompressorOutput(input, curve)} />
+      <DynamicsCurve active={!bypass} color='var(--led-yellow)' getOutput={input => dynamics.getCompressorOutput(input, curve)} getNominal={input => dynamics.getNominalOutput(input, curve)} />
       <ReductionMeter mixer={mixer} channelId={channelId} />
       <div className='knob-grid'>
         <ParamKnob mixer={mixer} path={`${path}.threshold`} label='Compressor Threshold' caption='Threshold' format={value => dynamics.formatDB(dynamics.toThresholdDB(value))} />

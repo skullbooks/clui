@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { formatMs, formatRatio, getCompressorOutput, getGateOutput, getReductionDB, toCompReleaseMs, toGateDepthDB, toMakeupDB, toRatio, toThresholdDB } from './dynamics';
+import { formatMs, formatRatio, getCompressorOutput, getGateOutput, getNominalOutput, getReductionDB, toCompReleaseMs, toGateDepthDB, toMakeupDB, toRatio, toThresholdDB } from './dynamics';
 
 test('converts like the Soundcraft app', () => {
   expect([0, 0.9375, 1].map(toThresholdDB)).toEqual([-90, 0, 6]);
@@ -20,6 +20,15 @@ test('compressor curve', () => {
   expect(getCompressorOutput(-40, soft)).toBe(-34);
   expect(getCompressorOutput(-20, soft)).toBeLessThan(-14);
   expect(getCompressorOutput(0, soft)).toBeCloseTo(getCompressorOutput(0, hard) + 6);
+});
+
+test('normal curve of a compressor', () => {
+  const curve = { threshold: -20, ratio: 4, makeup: 0, softKnee: false };
+  expect([-40, -20, 0].map(input => getNominalOutput(input, curve))).toEqual([-40, -20, -15]);
+  expect(getNominalOutput(0, { ...curve, makeup: 6, softKnee: true })).toBe(-9);
+  // a limiter is the same in both
+  const limiter = { ...curve, ratio: Infinity };
+  expect(getNominalOutput(0, limiter)).toBeCloseTo(getCompressorOutput(0, limiter));
 });
 
 test('gain reduction as measured with a real Ui24R', () => {

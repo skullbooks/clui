@@ -28,12 +28,19 @@ const KNEE_DB = 12;
  */
 export const getReductionDB = (over: number, ratio: number) => over <= 0 ? 0 : over - 20 * Math.log10(1 + (10 ** (over / 20) - 1) / ratio);
 
-/** Output level of the compressor for an input level, everything in dB. The shape of the soft knee is an estimate. */
-export function getCompressorOutput(input: number, { threshold, ratio, makeup, softKnee }: { threshold: number, ratio: number, makeup: number, softKnee: boolean }): number {
+interface CompressorCurve { threshold: number, ratio: number, makeup: number, softKnee: boolean }
+
+/** Level above the threshold in dB, rounded off for the soft knee. The shape of the knee is an estimate. */
+function getOver(input: number, { threshold, softKnee }: CompressorCurve): number {
   const over = input - threshold;
-  const isInKnee = softKnee && Math.abs(over) < KNEE_DB / 2;
-  return input + makeup - getReductionDB(isInKnee ? (over + KNEE_DB / 2) ** 2 / (2 * KNEE_DB) : over, ratio);
+  return softKnee && Math.abs(over) < KNEE_DB / 2 ? (over + KNEE_DB / 2) ** 2 / (2 * KNEE_DB) : Math.max(0, over);
 }
+
+/** Output level of the compressor for an input level, everything in dB */
+export const getCompressorOutput = (input: number, curve: CompressorCurve) => input + curve.makeup - getReductionDB(getOver(input, curve), curve.ratio);
+
+/** What the ratio normally means, and what the Soundcraft app shows: 2 dB more at the input are 1 dB more at the output for 2:1 */
+export const getNominalOutput = (input: number, curve: CompressorCurve) => input + curve.makeup - getOver(input, curve) * (1 - 1 / curve.ratio);
 
 /** Output level of the gate for an input level, everything in dB */
 export const getGateOutput = (input: number, { threshold, depth }: { threshold: number, depth: number }) =>

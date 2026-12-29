@@ -250,6 +250,8 @@ Used unless the owner says otherwise:
   They are set in System > Settings.
 - 2026-12-29: The space between two sends is much bigger than inside of one, and there is a space between the banks of the
   mixer and the user banks.
+- 2026-12-29: MIT license. The published app has no mixer address, it asks for it. Mixers of former connections are remembered in the browser and can
+  get a name in System > Settings. Changing the mixer changes all windows.
 - 2026-12-29: No two-hour run, the owner uses the app with the real mixer all the time. Version 1.0.0 comes before milestone 9.
 - 2026-12-29: The gain reduction bar goes to 60 dB instead of 20 dB, with more space for small values. The LEDs go to 45 dB.
 - 2026-12-29: The compressor graph shows the measured curve as a line, and the normal curve of the ratio thin and dotted.

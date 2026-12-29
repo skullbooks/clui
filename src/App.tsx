@@ -18,6 +18,7 @@ import SystemView from './ui/system/systemView';
 import { UserKeys } from './ui/userKey';
 import { formatChannelId } from './utils/channels';
 import { isMix } from './utils/sends';
+import { getMixerAddress, rememberMixer } from './utils/settings';
 
 declare global {
   /** for debugging in the browser console */
@@ -38,10 +39,18 @@ function getInitialView(): View {
 }
 
 function App({mixer}: {mixer: SoundcraftUI}) {
+  const address = mixer.options.targetIP;
   useEffect(() => {
     window.mixer = mixer;
-    mixer.connect();
-  }, [mixer]);
+    if (address) mixer.connect();
+  }, [mixer, address]);
+
+  // when another window connects to another mixer, this one follows. Linked windows must not control two mixers.
+  useEffect(() => {
+    const onStorage = () => { if (getMixerAddress() !== address) window.location.reload(); };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [address]);
 
   // a finger that rests on a control would open the menu of the browser. The logo still has it, e.g. to inspect the page.
   useEffect(() => {
@@ -53,6 +62,9 @@ function App({mixer}: {mixer: SoundcraftUI}) {
   }, []);
 
   const connection = useConnection(mixer);
+  useEffect(() => {
+    if (connection === 'online') rememberMixer(address);
+  }, [connection, address]);
   const [{ selectedChannel, mode, isLocked }, changeLinkedState] = useLinkedState();
   // "Sends" can always be switched. It has an effect while an AUX, FX, sub group or DCA is selected.
   const isSendsOn = mode.type === 'sends';
@@ -124,7 +136,7 @@ function App({mixer}: {mixer: SoundcraftUI}) {
       {content[view]}
       {isAssigning && <AssignDialog mixer={mixer} onClose={() => setIsAssigning(false)} />}
       {isLocked && <LockOverlay onUnlock={() => changeLinkedState({ isLocked: false })} />}
-      <ConnectionOverlay connection={connection} />
+      <ConnectionOverlay connection={connection} address={address} />
     </main>
   );
 }

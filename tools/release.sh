@@ -22,6 +22,6 @@ fi
 pnpm build
 folder="clui-$version"
 cp -r build "release/$folder"
-cp docs/SETUP.md "release/$folder/"
+cp docs/SETUP.md LICENSE "release/$folder/"
 (cd release && zip -qr "$folder.zip" "$folder" && rm -r "$folder")
 echo "Created release/$folder.zip"

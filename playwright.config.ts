@@ -27,7 +27,7 @@ export default defineConfig({
   webServer: {
     command: `vite build --outDir node_modules/.cache/e2e --emptyOutDir --logLevel warn && vite preview --outDir node_modules/.cache/e2e --port ${APP_PORT} --strictPort`,
     // never the real mixer, also when a test forgets to set the address
-    env: { VITE_MIXER_IP: 'localhost:1' },
+    env: { VITE_MIXER_IP: '' },
     port: APP_PORT,
     reuseExistingServer: false,
   },

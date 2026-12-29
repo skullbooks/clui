@@ -28,6 +28,7 @@ First release: a touch control surface for the Soundcraft Ui24R in the browser, 
 - Load, save, rename and delete shows and snapshots, always with a question first
 - Patch, names, player and recorder
 - Layouts saved by name or as a file
+- Remembers the mixers of former connections, with names
 - Lock against accidental touches
 
 **Known limits**

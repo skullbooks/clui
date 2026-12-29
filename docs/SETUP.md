@@ -39,6 +39,8 @@ If you blocked the access by accident: click on the icon to the left of the addr
 3. Open `http://localhost:8080` on the same computer, or `http://<IP of the computer>:8080` on the others.
 4. Enter the IP address of the mixer.
 
+The browser remembers the address, and every mixer it was connected to. The arrow beside the address shows them.
+
 Use `http`, not `https`, for your own copy.
 
 ## Two touch screens
@@ -52,10 +54,15 @@ Both screens must belong to the same computer and the same browser.
 
 SEL on the first screen now selects the channel on the second one. The windows stay linked after a reload, so you can save both as bookmarks.
 
+## Several mixers
+
+System > Settings > Mixer shows all mixers of former connections. Give them names like "Church" or "Rehearsal room" there, and change between them.
+All windows of the browser change together.
+
 ## Layouts
 
-Banks and user keys are stored in the browser, separately for each address. The online version and your own copy do not share them.
-To move them: System > Settings > Export file, and Import file on the other side.
+Banks, user keys and the list of mixers are stored in the browser, separately for each address of the web page. The online version and your own copy do not share them.
+To move banks and user keys: System > Settings > Export file, and Import file on the other side.
 
 ## Before a show
 

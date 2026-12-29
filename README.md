@@ -14,13 +14,14 @@ pnpm install
 pnpm start         # http://localhost:5200
 ```
 
-The mixer address is set in `.env`. To use another one, create `.env.local`:
+The app asks for the address of the mixer and stores it in the browser. For a default address on your computer, create
+`.env.development.local`:
 
 ```
 VITE_MIXER_IP=192.168.1.50
 ```
 
-Without a mixer, start the simulated one with `pnpm mock-mixer` and set `VITE_MIXER_IP=localhost:8088`.
+Without a mixer, start the simulated one with `pnpm mock-mixer` and connect to `localhost:8088`.
 
 ## Tests
 
@@ -34,3 +35,7 @@ pnpm test:mixer          # checks on the real mixer, only changes the show CLUI
 [docs/RELEASE.md](docs/RELEASE.md) describes the checks on GitHub and how to make a release.
 
 Structure, conventions and known gaps are described in [AGENTS.md](AGENTS.md).
+
+## License
+
+[MIT](LICENSE). This project is not connected to Soundcraft, Yamaha or Allen & Heath.

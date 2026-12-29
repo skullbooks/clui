@@ -23,12 +23,13 @@ Stack: React 19, TypeScript, Vite, RxJS, plain CSS with own components, and
 
 Run lint, typecheck, both kinds of tests and the build before you finish a change.
 
-`VITE_MIXER_IP` sets the default mixer address (`.env`, personal override in `.env.local`). An address that is entered in the
-app is stored in the browser (`localStorage`) and wins.
+`VITE_MIXER_IP` sets a default mixer address. It is empty in `.env`, because this file is part of the published app, and set in
+`.env.development.local` for the dev server of the owner. Never commit an address there. Without a default, the app asks. An address that is
+entered in the app is stored in the browser (`localStorage`) and wins.
 
 ## Safety: the mixer may be live
 
-The default address is a real mixer that can be connected to a PA, and it stores shows that are in use. Every `set…()`
+The address of the dev server is a real mixer that can be connected to a PA, and it stores shows that are in use. Every `set…()`
 call takes effect immediately, for everyone. Use the mock mixer for development and automated checks.
 
 When a check needs the real mixer, never connect to it directly. Use `pnpm real-mixer` (a guarded proxy on
@@ -60,6 +61,7 @@ src/ui/lockOverlay.tsx      blocks the touch screens of all linked windows
 src/utils/showCommands.ts   commands for shows and snapshots that the library does not have
 src/utils/patch.ts          sources and targets of the patch matrix
 src/utils/configStore.ts    layouts saved by name, and as a file
+src/utils/settings.ts       mixer address, and the known mixers with their names
 src/utils/storage.ts        localStorage that components can follow
 src/ui/channel/             channel view: channelView.tsx places one panel per section
 src/hooks/useLinkedState.ts selected channel and mode, shared between linked windows
@@ -141,6 +143,8 @@ Channel IDs are the zero-based ones of the mixer protocol: `i.0` input 1, `l` li
 - Linking a stereo pair always asks first. The labels of a pair are joined, and "∞" marks each side.
 - Sends to a stereo AUX: the left knob is the pan, the right one the level. With sends on fader, the "Pan" option is the pan of the send.
 - A user bank on the left can switch the bank on the right, too. The other banks on the left cannot.
+- Mixers of former connections are kept in the browser, with an optional name. When one window connects to another mixer, all windows of the
+  browser follow, so that linked windows never control two mixers.
 - User keys that load a snapshot must be held, and only work while the show of the snapshot is loaded.
 
 ## Linked windows

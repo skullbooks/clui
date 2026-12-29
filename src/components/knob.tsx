@@ -11,7 +11,7 @@ const LEDS = Array.from({ length: LED_COUNT }, (_, i) => {
 });
 
 /** Rotary control with a ring of LEDs. Drag up or right to increase. */
-function Knob({ label, caption, text, value, onChange, color = 'var(--led-blue)', leds = 'fill', resetValue, small, disabled }: {
+function Knob({ label, caption, text, value, onChange, color = 'var(--led-blue)', leds = 'fill', resetValue, small, medium, disabled }: {
   /** full name for accessibility and tests */
   label: string,
   /** visible text below the knob */
@@ -28,6 +28,8 @@ function Knob({ label, caption, text, value, onChange, color = 'var(--led-blue)'
   resetValue?: number,
   /** size for the channel strip */
   small?: boolean,
+  /** size for the channel view */
+  medium?: boolean,
   disabled?: boolean
 }) {
   const drag = useDrag(
@@ -40,7 +42,7 @@ function Knob({ label, caption, text, value, onChange, color = 'var(--led-blue)'
 
   return (
     <div
-      className={small ? 'knob small' : 'knob'}
+      className={`knob ${small ? 'small' : medium ? 'medium' : ''}`}
       role='slider'
       tabIndex={disabled ? -1 : 0}
       aria-label={label}
@@ -58,9 +60,9 @@ function Knob({ label, caption, text, value, onChange, color = 'var(--led-blue)'
       {...(disabled ? {} : drag)}
     >
       <svg viewBox='0 0 120 120'>
-        {LEDS.map(({ x, y }, i) => <circle key={i} cx={x} cy={y} r={small ? 4.5 : 3.5} className='knob-led' style={isLit(i) ? { fill: color } : undefined} />)}
+        {LEDS.map(({ x, y }, i) => <circle key={i} cx={x} cy={y} r={small || medium ? 4.5 : 3.5} className='knob-led' style={isLit(i) ? { fill: color } : undefined} />)}
         <circle cx={60} cy={60} r={42} className='knob-cap' />
-        <text x={60} y={small ? 68 : 65} textAnchor='middle' fontSize={small ? 23 : 15}>{text}</text>
+        <text x={60} y={small ? 68 : 66} textAnchor='middle' fontSize={small ? 23 : medium ? 18 : 15}>{text}</text>
       </svg>
       {caption && <div>{caption}</div>}
     </div>

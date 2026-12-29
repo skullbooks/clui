@@ -40,14 +40,44 @@ All state is a flat list of paths, e.g. `i.0.eq.b1.freq`. Search `tools/mock-mix
 for the path, then:
 
 ```ts
-mixer.store.state$.pipe(map(state => state['i.0.gate.thresh']), distinctUntilChanged()) // read
-mixer.conn.setd('i.0.gate.thresh', 0.5)   // numbers: SETD^path^value
-mixer.conn.sets('i.0.name', 'Kick')       // strings: SETS^path^value
+const [threshold, setThreshold] = useParam(mixer, `${channelId}.gate.thresh`, 0)
+const [bypass, toggleBypass] = useSwitch(mixer, `${channelId}.gate.bypass`)
 ```
 
-Raw writes are not applied to stereo-linked channels. If the function is generally useful, propose it to
-https://github.com/fmalcher/soundcraft-ui instead of maintaining a fork.
+These also write to the other side of a stereo link, which `mixer.conn.setd()` does not. Conversions to dB or ms are in the
+original app (search for `VtoTHRESH` and similar in its source). The spectrum uses `var.rta`, which is shared by all clients.
+
+## Finding out how the mixer behaves
+
+1. Search the original app: `curl http://<mixer>/mixer.html` has the whole source inline. Many rules (mute groups, solo,
+   linked channels) are code of the client, not of the mixer.
+2. Try it on the mixer through the guard, see "Safety" in `AGENTS.md`. `TestClient` in `tools/mock-mixer/contract.ts` shows
+   the raw messages. An open preamp has enough noise to measure levels: `hw.0.gain` to 1, then read the meters.
+   Wait 1.3 s after a change, because reverb needs time to fade. `dyn.outgain` = 1 makes the noise 48 dB louder. The compressor
+   of a channel is before its EQ. `tools/real-mixer/functions.mixer.ts` has examples for levels, spectrum and echo times.
+3. Add what you found to the mock, and to `contract.ts` or a `*.mixer.ts` test, so that both stay the same.
+
+| Topic | Behaviour |
+| --- | --- |
+| Changes | Go to all clients except the sender |
+| `SAVESNAPSHOT^show^name` | Answer: `UPDATE_SHOWS` and the new `var.currentSnapshot` |
+| `LOADSNAPSHOT^show^name` | Only sends the values that differ from the current state |
+| Not in a snapshot | Mute group assignments (`mgmask`), `safe` and settings. Channels with `safe` = 1 are not changed by loading one |
+| `RENAMESNAPSHOT^show^old^show^new` | The show is there twice. Wrong arguments are ignored without an error |
+| `RTA` | About 30 messages per second, also without a signal |
+| `VU2` | Only when a level changes |
 
 ## Updating the library
 
 Read the breaking changes in its CHANGELOG first, then run typecheck, tests and the `run-clui` check.
+
+## Shows, playlists and patching
+
+- The library requests the show list only once. Use `useShows()`, which does it again when the mixer sends `UPDATE_SHOWS`.
+- Commands that the library does not have are in `src/utils/showCommands.ts`: `CREATESHOW^name`, `RENAMESHOW^old^new`,
+  `RENAMESNAPSHOT^show^old^show^new`, `SAVESHOW^show` (mute group members and safe channels). After renaming the loaded show
+  or snapshot, the client has to set `var.currentShow` or `var.currentSnapshot`.
+- Errors arrive as `MSG^$ERR_<command>`. Names that start with `*` belong to the mixer. Replace `^` in names (`cleanName()`).
+- The reply to `MEDIA_GET_PLISTS` is `PLISTS^...`, and to `MEDIA_GET_PLIST_TRACKS^list` it is `PLIST_TRACKS^list^...`.
+- Patching sets the source on the target: `i.0.src` = `hw.4`, `hwoutaux.0.src` = `m.0`, or `none`. The Soundcraft app does not
+  allow it while the multitrack recorder is running.

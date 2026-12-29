@@ -1,7 +1,8 @@
 {
   "name": "clui-mixer",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22.12"
@@ -23,7 +24,9 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install --with-deps --only-shell chromium",
-    "mock-mixer": "node tools/mock-mixer/server.mjs"
+    "test:mixer": "vitest run --config vitest.mixer.config.ts",
+    "mock-mixer": "node tools/mock-mixer/server.mjs",
+    "real-mixer": "node tools/real-mixer/proxy.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

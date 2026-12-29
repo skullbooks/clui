@@ -31,11 +31,12 @@ Scripts must stop if `mixer.options.targetIP` in the page is not the mock.
 - The browser console should have no warnings.
 - `window.mixer` is the `SoundcraftUI` instance, e.g. `mixer.master.input(1).setFaderLevelDB(-10)`.
 
-The mock keeps changes until it is restarted. It has no VU meters, players or shows.
+The mock keeps changes until it is restarted. Its meters stay silent until a test calls
+`setMeter()`, and it has no players.
 
 ## Automated browser tests
 
-`pnpm test:e2e` builds the app for the mock mixer and tests it on own ports (5299 and 8099), so it never touches a running
+`pnpm test:e2e` builds the app for the mock mixer and tests it on own ports (5299, and from 8110 one mock mixer per worker), so it never touches a running
 dev server. If the browser is missing, run `pnpm test:e2e:install` first. Import `test` from `e2e/fixtures.ts`:
 
 - `mixer`: a new mock for each test. Check `mixer.messages` and `mixer.state`, simulate another client with `mixer.set()`.

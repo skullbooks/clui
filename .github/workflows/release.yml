@@ -1,0 +1,28 @@
+# A tag like v1.0.0 creates a GitHub release with a zip of the static files.
+# The steps for a release are in docs/RELEASE.md.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+
+  release:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: tools/release.sh "$GITHUB_REF_NAME"
+      - run: gh release create "$GITHUB_REF_NAME" release/*.zip --verify-tag --title "clui $GITHUB_REF_NAME" --notes-file release/notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}

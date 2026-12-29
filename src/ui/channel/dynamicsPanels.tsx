@@ -1,32 +1,10 @@
 import { SoundcraftUI } from 'soundcraft-ui-connection';
 import Button from '../../components/button';
-import Knob from '../../components/knob';
 import { useParam, useSwitch } from '../../hooks/useParam';
 import * as dynamics from '../../utils/dynamics';
-import { LedMode } from '../../utils/knobLeds';
 import DynamicsCurve from './dynamicsCurve';
 import { GateLed, ReductionMeter } from './dynamicsMeters';
-
-const COLOR = 'var(--led-yellow)';
-
-interface ParamKnobProps {
-  mixer: SoundcraftUI;
-  path: string;
-  label: string;
-  caption: string;
-  format: (value: number) => string;
-  leds?: LedMode;
-  /** turning right lowers the value of the mixer */
-  reversed?: boolean;
-  resetValue?: number;
-  color?: string;
-}
-
-function ParamKnob({ mixer, path, format, reversed, color = COLOR, ...knob }: ParamKnobProps) {
-  const [value, setValue] = useParam(mixer, path, 0);
-  const flip = (position: number) => reversed ? 1 - position : position;
-  return <Knob medium {...knob} color={color} text={format(value)} value={flip(value)} onChange={position => setValue(flip(position))} />;
-}
+import ParamKnob from './paramKnob';
 
 export function GatePanel({ mixer, channelId }: { mixer: SoundcraftUI, channelId: string }) {
   const path = `${channelId}.gate`;

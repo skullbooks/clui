@@ -16,8 +16,9 @@ function isUserKeyAction(value: unknown): value is UserKeyAction {
     case 'mute':
       return [0, 1, 2, 3, 4, 5, 'fx', 'all'].includes(action.group);
     case 'tap':
-    case 'fx':
       return [null, 0, 1, 2, 3].includes(action.fx);
+    case 'fx':
+      return [0, 1, 2, 3].includes(action.fx);
     case 'sends':
       return ALL_MIXES.includes(action.mix);
     case 'snapshot':

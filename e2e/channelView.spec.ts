@@ -95,9 +95,15 @@ test('spectrum is switched on by hand and then follows the selection', async ({ 
 });
 
 test('the channel view fits on the screen', async ({ page }) => {
-  for (const [channelId, height] of [['i.0', 1080], ['a.0', 1080], ['a.0', 970], ['m', 970]] as const) {
+  for (const [channelId, height] of [['i.0', 1080], ['a.0', 1080], ['a.0', 970], ['m', 970], ['f.0', 1010], ['f.2', 1010]] as const) {
     await page.setViewportSize({ width: 1920, height });
-    await openChannel(page, channelId);
+    if (channelId.startsWith('f.')) {
+      await openChannel(page, 'i.0');
+      await page.getByRole('button', { name: `Open FX ${Number(channelId.slice(2)) + 1}` }).tap();
+      await expect(page.getByRole('region', { name: 'Effect' })).toBeVisible();
+    } else {
+      await openChannel(page, channelId);
+    }
     const overflow = await page.locator('.channel-view').evaluate(view => [view.scrollHeight - view.clientHeight, view.scrollWidth - view.clientWidth]);
     expect(overflow, channelId).toEqual([0, 0]);
   }
@@ -149,4 +155,39 @@ test('slope of the filters, also on the other side of a stereo link', async ({ p
   await expect(slope('HPF', 36)).toHaveClass(/lit/);
   await expect(slope('HPF', 12)).not.toHaveClass(/lit/);
   await expect.poll(() => ['i.0', 'i.1'].flatMap(id => [mixer.state[`${id}.eq.hpf.slope`], mixer.state[`${id}.eq.lpf.slope`]])).toEqual([2, 1, 2, 1]);
+});
+
+test('FX settings: reverb, delay by note and tempo, change of the type', async ({ page, mixer, touch }) => {
+  Object.assign(mixer.state, { 'f.0.fxtype': 0, 'f.0.par1': 0.5, 'f.1.fxtype': 0, 'f.2.fxtype': 1, 'f.2.par1': 0.4, 'f.2.par2': 0.5, 'f.2.bpm': 120 });
+  await openChannel(page, 'i.0');
+  const open = (fx: number) => page.getByRole('button', { name: `Open FX ${fx}` }).tap();
+  const effect = page.getByRole('region', { name: 'Effect' });
+  const knob = (name: string) => effect.getByRole('slider', { name: `Effect ${name}` });
+  await expect(effect).toHaveCount(0);
+
+  await open(1);
+  await expect(knob('Time')).toHaveAttribute('aria-valuetext', '1.55 s');
+  await touch.down(knob('Time'), knob('Pre-delay'));
+  await touch.move({ x: 0, y: -60 }, { x: 0, y: -90 });
+  await touch.up();
+  await expect.poll(() => mixer.state['f.0.par1']).toBeCloseTo(0.7, 2);
+  expect(mixer.state['f.0.par6']).toBeCloseTo(0.3, 2);
+
+  await open(3);
+  const note = effect.getByRole('button', { name: '1/4', exact: true });
+  await expect(note).not.toHaveClass(/lit/);
+  await note.tap();
+  await expect(note).toHaveClass(/lit/);
+  await expect(knob('Time')).toHaveAttribute('aria-valuetext', 'Note');
+  expect([mixer.state['f.2.par1'], mixer.state['f.2.par2']]).toEqual([0, 0.125]);
+  await knob('Tempo').press('ArrowUp');
+  await expect.poll(() => mixer.state['f.2.bpm']).toBeGreaterThan(120);
+
+  // the settings of the old effect are lost, so it asks first
+  await open(2);
+  await effect.getByRole('button', { name: 'Delay' }).tap();
+  expect(mixer.state['f.1.fxtype']).toBe(0);
+  await page.getByRole('dialog').getByRole('button', { name: 'Change to Delay' }).tap();
+  await expect(knob('Feedback')).toHaveAttribute('aria-valuetext', '30 %');
+  expect([mixer.state['f.1.fxtype'], mixer.state['f.1.bypass'], mixer.state['f.0.fxtype']]).toEqual([1, 0, 0]);
 });

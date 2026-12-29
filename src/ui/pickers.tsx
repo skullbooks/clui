@@ -74,9 +74,9 @@ export function UserKeyPicker({ mixer, title, value, onPick, onClose }: {
           {[null, 0, 1, 2, 3].map(fx => <Button key={fx} lit={value.type === 'tap' && value.fx === fx} color='teal' label={fx === null ? 'Tap all delays' : `Tap FX ${fx + 1}`}
             onPress={() => onPick({ type: 'tap', fx })}>{fx === null ? 'All delays' : `FX ${fx + 1}`}</Button>)}
         </PickerGroup>
-        <PickerGroup title='Open FX in the channel view'>
-          {[null, 0, 1, 2, 3].map(fx => <Button key={fx} lit={value.type === 'fx' && value.fx === fx} color='teal' label={fx === null ? 'Step through all FX' : `Go to FX ${fx + 1}`}
-            onPress={() => onPick({ type: 'fx', fx })}>{fx === null ? 'All FX' : `FX ${fx + 1}`}</Button>)}
+        <PickerGroup title='FX settings in the channel view'>
+          {[0, 1, 2, 3].map(fx => <Button key={fx} lit={value.type === 'fx' && value.fx === fx} color='teal' label={`Settings of FX ${fx + 1}`}
+            onPress={() => onPick({ type: 'fx', fx })}>FX {fx + 1}</Button>)}
         </PickerGroup>
         <PickerGroup title='Sends on fader'>
           {ALL_MIXES.map(mix => <NamedButton key={mix} mixer={mixer} namePath={`${mix}.name`} text={formatChannelId(mix)} color='teal'

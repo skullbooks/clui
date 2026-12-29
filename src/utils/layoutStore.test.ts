@@ -24,7 +24,7 @@ test('layouts from before the channel view had keys get the default ones', () =>
   const { userKeys, channelKeys } = parseLayout('{"userKeys":[{"type":"none"}]}');
   expect(userKeys[0]).toEqual({ type: 'none' });
   expect(channelKeys).toEqual(defaultLayout.channelKeys);
-  expect(parseLayout('{"channelKeys":[{"type":"fx","fx":2},{"type":"fx","fx":9}]}').channelKeys.slice(0, 2)).toEqual([{ type: 'fx', fx: 2 }, defaultLayout.channelKeys[1]]);
+  expect(parseLayout('{"channelKeys":[{"type":"fx","fx":2},{"type":"fx","fx":null}]}').channelKeys.slice(0, 2)).toEqual([{ type: 'fx', fx: 2 }, defaultLayout.channelKeys[1]]);
 });
 
 test('only user banks on the left can switch an existing bank on the right', () => {

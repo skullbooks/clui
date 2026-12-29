@@ -78,6 +78,7 @@ src/ui/connectionOverlay.tsx    locks the controls without connection, sets the 
 src/ui/gainKnob.tsx         gain of the patched preamp, used in both views
 src/hooks/useParam.ts       read and write any mixer value by its path, also on linked channels
 src/statics/channelFeatures.ts  what each channel type has (gate, sends, groups, ...)
+src/utils/effects.ts        types and values of the FX (reverb, delay, chorus, room), shown by src/ui/channel/effectPanel.tsx
 src/utils/dynamics.ts       gate and compressor values in dB, ms and ratio
 src/utils/linkedPaths.ts    which values are the same on both sides of a stereo link
 src/components/             Knob, Fader, Button, ButtonGroup: own touch components, without mixer knowledge

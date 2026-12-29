@@ -303,13 +303,25 @@ body {
   color: var(--text-dim);
 }
 
+.delay-notes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+}
+
 /* ---------- sends and groups ---------- */
 
+/* the space between two sends is much bigger than inside, so that you see which buttons belong to a knob */
 .sends-panel {
   display: flex;
   flex: 1;
   min-width: 0;
-  gap: 6px;
+  gap: 18px;
+}
+
+@media (max-width: 1700px) {
+  .sends-panel { gap: 10px; }
 }
 
 .send {
@@ -333,7 +345,7 @@ body {
   color: var(--text-dim);
 }
 
-.send .button-row { gap: 4px; }
+.send .button-row { gap: 2px; }
 
 .send .button {
   min-width: 0; /* the same width for PRE and POST */
@@ -896,6 +908,9 @@ h2 {
   flex-direction: column;
   gap: 6px;
 }
+
+/* space between the banks of the mixer and the ones of the user */
+.button-group .starts-group { margin-top: 12px; }
 
 .button-group-title {
   color: var(--text-dim);

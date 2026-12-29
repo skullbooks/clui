@@ -247,17 +247,15 @@ test('each view has its own part of the sidebar, and its own user keys', async (
   await expect(keys).toHaveCount(0);
   await key(page, 'Settings').tap();
   await page.getByRole('group', { name: 'User keys of the channel view' }).getByRole('button', { name: 'Set up key 1' }).tap();
-  await page.getByRole('dialog').getByRole('button', { name: 'Go to FX 4' }).tap();
+  await page.getByRole('dialog').getByRole('button', { name: 'Mute 5' }).tap();
 
   await key(page, 'Channel').tap();
   await expect(mode).toHaveCount(0);
-  const name = page.locator('.channel-steps strong');
+  await expect(keys.getByRole('button', { name: 'Mute group Mute 5' })).toBeVisible();
+  // jumps to the settings of the effect
   await keys.getByRole('button', { name: 'Open FX 4' }).tap();
-  await expect(name).toHaveText('FX 4');
-  await keys.getByRole('button', { name: 'Next FX' }).tap();
-  await expect(name).toHaveText('FX 1');
-  await keys.getByRole('button', { name: 'Next FX' }).tap();
-  await expect(name).toHaveText('FX 2');
+  await expect(page.locator('.channel-steps strong')).toHaveText('FX 4');
+  await expect(page.getByRole('region', { name: 'Effect' })).toBeVisible();
 
   await key(page, 'Faders').tap();
   await expect(keys.getByRole('button', { name: 'Mute group Mute 1' })).toBeVisible();

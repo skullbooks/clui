@@ -48,8 +48,8 @@ export const defaultLayout: Layout = {
         // for copy and paste, see docs/PLAN.md
         { type: 'none' },
         { type: 'none' },
-        { type: 'fx', fx: null },
-        ...([0, 1, 2, 'all'] as const).map(group => ({ type: 'mute' as const, group })),
+        ...[0, 1, 2, 3].map(fx => ({ type: 'fx' as const, fx })),
+        { type: 'mute', group: 'all' },
         { type: 'tap', fx: null },
     ],
 };

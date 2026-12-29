@@ -1,4 +1,5 @@
 import { FX_COUNT } from '../statics/channelFeatures';
+import { DELAY } from './effects';
 import { MixerState } from './muteState';
 
 /** Longest pause between two taps in ms */
@@ -22,9 +23,6 @@ export class TapTempo {
     return Math.min(400, Math.max(20, bpm));
   }
 }
-
-/** Effect type of an FX bus that is a delay */
-const DELAY = 1;
 
 /** Tempo values that a tap changes: the ones of all delays, or only of one FX bus. Empty if there is no delay. */
 export const getTempoPaths = (state: MixerState, fx: number | null): string[] =>

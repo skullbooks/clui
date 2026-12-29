@@ -6,8 +6,8 @@ import { useMixerAction, useMixerState } from '../hooks/useMixerState';
 import { useObservable } from '../hooks/useObservable';
 import { useParam } from '../hooks/useParam';
 import { AppState, UserKeyAction } from '../interfaces/states';
-import { FX_COUNT } from '../statics/channelFeatures';
 import { formatChannelId } from '../utils/channels';
+import { EFFECT_NAMES } from '../utils/effects';
 import { KeySet, saveLayout, withUserKey } from '../utils/layoutStore';
 import { getMuteGroupToggle, isMuteGroupActive, MixerState, MuteGroupId } from '../utils/muteState';
 import { getTempoPaths, TapTempo } from '../utils/tapTempo';
@@ -27,7 +27,8 @@ function MuteGroupKey({ mixer, group }: { mixer: SoundcraftUI, group: MuteGroupI
   );
 }
 
-function TapKey({ mixer, fx }: { mixer: SoundcraftUI, fx: number | null }) {
+/** Tap tempo for all delays, or only for one FX */
+export function TapKey({ mixer, fx, text = fx === null ? 'TAP' : `TAP FX ${fx + 1}` }: { mixer: SoundcraftUI, fx: number | null, text?: string }) {
   const tempo = useRef(new TapTempo());
   const run = useMixerAction(mixer);
   // 0 if there is no delay
@@ -40,22 +41,20 @@ function TapKey({ mixer, fx }: { mixer: SoundcraftUI, fx: number | null }) {
 
   return (
     <Button className='user-key' label={`Tap tempo ${fx === null ? 'all delays' : `FX ${fx + 1}`}`} disabled={bpm === 0} immediate onPress={tap}>
-      {fx === null ? 'TAP' : `TAP FX ${fx + 1}`}
+      {text}
       <small>{bpm > 0 && <i className='tempo-led' key={bpm} style={{ animationDuration: `${60 / bpm}s` }} />}{bpm ? Math.round(bpm) : 'no delay'}</small>
     </Button>
   );
 }
 
-/** Selects the FX, so that all channel windows show it. Without a number each press goes to the next one. */
-function FxKey({ mixer, fx, appState: { selectedChannel, selectChannel } }: { mixer: SoundcraftUI, fx: number | null, appState: AppState }) {
-  const selected = selectedChannel.startsWith('f.') ? Number(selectedChannel.slice(2)) : null;
-  const target = fx ?? (selected === null ? 0 : (selected + 1) % FX_COUNT);
-  const [name] = useParam(mixer, `f.${fx ?? selected ?? 0}.name`, '');
-  const isActive = selected !== null && (fx === null || fx === selected);
+/** Selects the FX, so that all channel windows show its settings */
+function FxKey({ mixer, fx, appState: { selectedChannel, selectChannel } }: { mixer: SoundcraftUI, fx: number, appState: AppState }) {
+  const [name] = useParam(mixer, `f.${fx}.name`, '');
+  const [type] = useParam(mixer, `f.${fx}.fxtype`, -1);
   return (
-    <Button className='user-key' label={fx === null ? 'Next FX' : `Open FX ${fx + 1}`} lit={isActive} onPress={() => selectChannel(`f.${target}`)}>
-      {fx === null ? 'To FX' : `FX ${fx + 1}`}
-      <small>{fx === null && selected !== null ? name || `FX ${selected + 1}` : fx === null ? '1 - 4' : name || '-'}</small>
+    <Button className='user-key' label={`Open FX ${fx + 1}`} lit={selectedChannel === `f.${fx}`} onPress={() => selectChannel(`f.${fx}`)}>
+      FX {fx + 1}
+      <small>{name || EFFECT_NAMES[type] || 'Off'}</small>
     </Button>
   );
 }
@@ -97,7 +96,7 @@ function UserKey({ mixer, number, action, appState, isSetup, onChange }: {
       case 'tap':
         return <TapKey key={action.fx} mixer={mixer} fx={action.fx} />;
       case 'fx':
-        return <FxKey mixer={mixer} fx={action.fx} appState={appState} />;
+        return <FxKey key={action.fx} mixer={mixer} fx={action.fx} appState={appState} />;
       case 'sends':
         return <SendsKey key={action.mix} mixer={mixer} mix={action.mix} appState={appState} />;
       case 'snapshot':

@@ -5,7 +5,7 @@ import ButtonGroup from '../components/buttonGroup';
 import { useLayout } from '../hooks/useLayout';
 import { useParam } from '../hooks/useParam';
 import { AppState, Bank, FaderBankKnobMode, FaderBlockType } from '../interfaces/states';
-import { RIGHT_BLOCK } from '../statics/config';
+import { FIRST_USER_BANK, RIGHT_BLOCK } from '../statics/config';
 import { getChannelById } from '../utils/channelFinder';
 import { formatChannelId } from '../utils/channels';
 import { canHaveRightBank, saveLayout, withBank } from '../utils/layoutStore';
@@ -91,7 +91,7 @@ function FaderBlock({identifier, channelCount, mixer, appState, type, bankIndex,
         {mode.type === 'edit' && canHaveRightBank(identifier, bankIndex) &&
           <Button className='user-key' label='Bank on the right' onPress={() => setIsLinking(true)}>Right<small>{getRightName(banks[bankIndex]) ?? 'None'}</small></Button>}
         <ButtonGroup title='Bank' value={`${bankIndex}`} onPress={index => onSelectBank(Number(index))}
-          items={banks.map((bank, i) => ({ key: `${i}`, text: bank.name, label: `Bank ${i + 1}`, note: getRightName(bank) && `+ ${getRightName(bank)}` }))} />
+          items={banks.map((bank, i) => ({ key: `${i}`, text: bank.name, label: `Bank ${i + 1}`, note: getRightName(bank) && `+ ${getRightName(bank)}`, startsGroup: i === FIRST_USER_BANK }))} />
         {isLinking && <RightBankPicker title={`Bank on the right for ${name}`} banks={rightBanks} value={rightBank} onClose={() => setIsLinking(false)}
           onPick={next => { changeBank({ rightBank: next }); setIsLinking(false); }} />}
         {isRenaming && <NameDialog title='Bank name' initial={name} maxLength={12} onClose={() => setIsRenaming(false)} onSave={next => changeBank({ name: next })} />}

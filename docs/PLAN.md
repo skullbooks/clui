@@ -98,7 +98,7 @@ Check: load an old snapshot, change, save as new, load old, load new, compare al
 ## Next milestones
 
 Planned on 2026-12-29 from the open points of the owner and the ideas 1 and 2. Order: 6, 7, 8, then 5 (ready for the stage),
-then 9. Milestone 5 comes after the new functions, so that the long run and the checks on the real mixer include them.
+then 9. The FX settings of milestone 8 were done before milestone 7. Milestone 5 comes after the new functions, so that the long run and the checks on the real mixer include them.
 Milestone 9 is not needed to mix a show. The rules above apply: tests for everything, and a stop for feedback after each one.
 
 ### 6. Fader view and channel view, small changes
@@ -114,7 +114,7 @@ Layout only, except for the slopes no new mixer values.
 - [x] **Own user keys for the channel view:** a second set of 8 keys in the layout. Old saved layouts keep working, and get the
   default keys. The keys of both views are set in System > Settings, because Setup is not reachable in the channel view.
   Setup in the fader view keeps working for its own keys
-- [x] **User key "To FX":** selects an FX for the channel view. Each press goes to the next FX, or the key always opens the same one
+- [x] **User keys FX 1 to 4:** each one jumps to the settings of its FX in the channel view
 - [x] **Bank on the left switches the bank on the right:** each user bank of the left block can have a bank of the right block, "none" by
   default. Set with a button beside "Rename" in Setup. Pressing the left bank activates both, the right one can still be
   changed afterwards, and pressing the left one again brings it back
@@ -138,7 +138,7 @@ Check: link two channels and an AUX pair, make a stereo in-ear mix, unlink again
 
 ### 8. FX settings, copy and paste, de-esser
 
-- [ ] **FX settings:** a panel in the channel view of the 4 FX, right of the input section. The EQ gets narrower there
+- [x] **FX settings** (done first, the owner needs them): a panel in the channel view of the 4 FX, right of the input section. The EQ gets narrower there
   - Effect type, only what the mixer allows: FX 1 reverb, FX 2 reverb or delay, FX 3 delay or chorus, FX 4 room or delay.
     A change asks first, because it resets the settings of the effect
   - Reverb and room: time, HF damping, bass, LPF, HPF, pre-delay
@@ -155,6 +155,9 @@ Check: link two channels and an AUX pair, make a stereo in-ear mix, unlink again
 
 Technical: `f.N.fxtype`, `f.N.par1` to `par6` (6 is the pre-delay), `f.N.bpm`, `i.N.deesser.*`. The scales are taken from the
 source of the Soundcraft app and are compared with the real mixer.
+
+Still open for the FX settings: compare the shown times and frequencies with the real mixer, and find out if the note 1/1 of
+the delay is one beat or a whole bar. The presets of the Soundcraft app ("Cathedral", ...) are not included.
 
 Check: change reverb time and delay time while the singer is on, copy the EQ from one tom to the others, undo it.
 
@@ -234,8 +237,10 @@ Used unless the owner says otherwise:
 - 2026-12-28: Input section of the channel view in two columns: 48V, polarity, pan and delay on the left, ON and fader on
   the right, below a big gain knob over both columns. "<" and ">" below step through all channels in the order of the channel picker, and stop at both ends.
 - 2026-12-29: Only the 4 user banks on the left can switch the bank on the right.
-- 2026-12-29: Default user keys of the channel view: Copy, Paste (both empty until milestone 8), To FX, Mute 1 to 3, Mute ALL,
-  tap tempo. They are set in System > Settings.
+- 2026-12-29: Default user keys of the channel view: Copy, Paste (both empty until milestone 8), FX 1 to 4, Mute ALL, tap tempo.
+  They are set in System > Settings.
+- 2026-12-29: The space between two sends is much bigger than inside of one, and there is a space between the banks of the
+  mixer and the user banks.
 - 2026-12-29: Stereo AUX: the left send knob becomes the pan, the right one stays the level (milestone 7).
 - 2026-12-29: Sends, Assign and Setup are only in the fader view, and the system view has no user keys.
 - 2026-12-28: The master block has one fader. The channel window is opened from the system view.

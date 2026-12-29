@@ -34,8 +34,8 @@ export type UserKeyAction =
     | { type: 'mute', group: MuteGroupId }
     /** tap tempo, for all delays if `fx` is null */
     | { type: 'tap', fx: number | null }
-    /** selects an FX for the channel view, or steps through all of them if `fx` is null */
-    | { type: 'fx', fx: number | null }
+    /** shows an FX with its settings in the channel view */
+    | { type: 'fx', fx: number }
     /** sends on fader for a mix like `a.0` */
     | { type: 'sends', mix: string }
     | { type: 'snapshot', show: string, name: string };

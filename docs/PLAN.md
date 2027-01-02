@@ -91,11 +91,11 @@ Check: load an old snapshot, change, save as new, load old, load new, compare al
 
 - [ ] All test scenarios as Playwright tests, and once on the real mixer
 - [x] Check on the real mixer: sends on fader, assign, patch, tap tempo, left and right of the meters, and milestones 6 to 8. Not checked: slopes of the filters
-- [ ] Use on both touch screens: 8 fingers at once, two windows. The tests only simulate touch
+- [X] Use on both touch screens: 8 fingers at once, two windows. The tests only simulate touch
 - [x] Long use without problems: the owner has the app open with the real mixer all the time, so there is no separate two-hour run
 - [x] Guide for hosting the static build and the two-screen setup: `docs/SETUP.md`
 - [x] Checks, online version and releases with GitHub Actions: `docs/RELEASE.md`
-- [ ] Release 1.0.0: merge to `master` and tag, done by the owner
+- [X] Release 1.0.0: merge to `master` and tag, done by the owner
 
 ## Next milestones
 
@@ -188,6 +188,35 @@ Part of milestone 5.
 - [x] Patch, assign, tap tempo, sends on fader, copy and paste with the app on the real mixer
 - [x] Delay: the note 1/1 is one beat. The time knob shows the resulting time in ms
 - [x] Left and right of the master meter: follows the two sides of the player (2026-12-29, only reading)
+
+## Improvements
+
+### Set 1.0.1
+
+- [ ] FX User Keys -> untoggle them selects the last selected before toggle them
+- [ ] Update RELEASE.md - The claude-dev branch was just for the initial coding. we should have feature branches and PRs.
+- [ ] Blinking of Mute/On buttons should be in sync
+- [ ] System -> Names: The Groups and the DCAs should be have their own line. so just break after the 6 groups
+- [ ] The Main Bar should also hold a small Logo next to the Name CL Ui
+- [ ] When opening "System" we should directly open Recorder or Settings, not Shows
+- [ ] Gate State (Open Closing Closed)
+
+### Set 1.1.0
+
+- [ ] Browser Midi Support
+  https://security.snyk.io/package/npm/webmidi
+  https://webmidijs.org/docs/getting-started/basics/
+  https://www.npmjs.com/package/jzz
+  https://support.soundtrap.com/hc/en-us/articles/18337565817746-How-to-Enable-MIDI-Access-on-Chrome-for-Soundtrap
+
+- [ ] HUI 
+  https://github.com/Bannsaenger/ioBroker.x-touch
+  https://github.com/mo-thunderz/dawcontroller
+  https://github.com/bjoluc/cubase-mcu-midiremote/blob/main/src/midi/index.ts
+
+- [ ] Connect my Asparion D700
+
+
 
 ## Ideas
 

@@ -9,6 +9,7 @@ import { getLayout, saveLayout } from '../../utils/layoutStore';
 import { readText, subscribeStorage } from '../../utils/storage';
 import { ConfirmDialog, NameDialog } from '../dialogs';
 import { UserKeys } from '../userKey';
+import ControllerPanel from './controllerPanel';
 import MixersPanel from './mixersPanel';
 
 function download(text: string, fileName: string) {
@@ -44,33 +45,38 @@ function SettingsPanel({ mixer, appState }: { mixer: SoundcraftUI, appState: App
   return (
     <section className='panel settings-panel' aria-label='Settings'>
       <div className='settings-columns'>
-        <div>
-          <h2>Layouts</h2>
-          <p>Banks, bank names and user keys. They are stored in this browser, not in the mixer. Use a file to move them to another computer.</p>
-          <div className='shows-lists'>
-            <List title='Saved layouts' items={names} selected={selected} onSelect={setPicked} />
-            <div className='list-actions' role='group' aria-label='Layout actions'>
-              <Button disabled={!selected} onPress={() => setDialog('load')}>Load</Button>
-              <Button disabled={!selected} onPress={() => setDialog('replace')}>Save</Button>
-              <Button onPress={() => setDialog('saveAs')}>Save as</Button>
-              <Button disabled={!selected} onPress={() => setDialog('delete')}>Delete</Button>
-              <Button onPress={() => setDialog('reset')}>Reset</Button>
-              <Button onPress={() => download(toConfigFile(getLayout()), 'clui-layout.json')}>Export file</Button>
-              <label className='button file-button'>Import file<input type='file' accept='.json,application/json' onChange={e => void importFile(e)} /></label>
-              <small role='status'>{message}</small>
+        <div className='settings-column'>
+          <div>
+            <h2>Layouts</h2>
+            <p>Banks, bank names and user keys. They are stored in this browser, not in the mixer. Use a file to move them to another computer.</p>
+            <div className='shows-lists'>
+              <List title='Saved layouts' items={names} selected={selected} onSelect={setPicked} />
+              <div className='list-actions' role='group' aria-label='Layout actions'>
+                <Button disabled={!selected} onPress={() => setDialog('load')}>Load</Button>
+                <Button disabled={!selected} onPress={() => setDialog('replace')}>Save</Button>
+                <Button onPress={() => setDialog('saveAs')}>Save as</Button>
+                <Button disabled={!selected} onPress={() => setDialog('delete')}>Delete</Button>
+                <Button onPress={() => setDialog('reset')}>Reset</Button>
+                <Button onPress={() => download(toConfigFile(getLayout()), 'clui-layout.json')}>Export file</Button>
+                <label className='button file-button'>Import file<input type='file' accept='.json,application/json' onChange={e => void importFile(e)} /></label>
+                <small role='status'>{message}</small>
+              </div>
             </div>
           </div>
+          <div>
+            <h2>User keys</h2>
+            <p>Press a key to choose what it does.</p>
+            {([['Fader view', 'userKeys'], ['Channel view', 'channelKeys']] as const).map(([title, set]) =>
+              <div key={set} className='key-row' role='group' aria-label={`User keys of the ${title.toLowerCase()}`}>
+                <span>{title}</span>
+                <UserKeys mixer={mixer} set={set} appState={appState} isSetup />
+              </div>)}
+          </div>
         </div>
-        <MixersPanel current={mixer.options.targetIP} />
-      </div>
-      <div>
-        <h2>User keys</h2>
-        <p>Press a key to choose what it does.</p>
-        {([['Fader view', 'userKeys'], ['Channel view', 'channelKeys']] as const).map(([title, set]) =>
-          <div key={set} className='key-row' role='group' aria-label={`User keys of the ${title.toLowerCase()}`}>
-            <span>{title}</span>
-            <UserKeys mixer={mixer} set={set} appState={appState} isSetup />
-          </div>)}
+        <div className='settings-column'>
+          <MixersPanel current={mixer.options.targetIP} />
+          <ControllerPanel />
+        </div>
       </div>
       <small>clui {version}</small>
       {dialog === 'saveAs' && <NameDialog title='Save layout as' onClose={close} check={name => names.includes(name) ? 'This name exists already' : null}

@@ -1,10 +1,12 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // Own ports, so that the tests never use a running dev server, which may be connected to a real mixer
-const APP_PORT = 5299;
+// With another offset, the tests of two working copies can run at the same time
+const PORT_OFFSET = Number(process.env.E2E_PORT_OFFSET ?? 0);
+const APP_PORT = 5299 + PORT_OFFSET;
 export const APP_URL = `http://localhost:${APP_PORT}`;
 /** Port of the mock mixer of the first worker, the others use the next ones */
-export const MOCK_PORT = 8110;
+export const MOCK_PORT = 8110 + PORT_OFFSET;
 
 export default defineConfig({
   testDir: './e2e',

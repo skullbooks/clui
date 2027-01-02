@@ -56,7 +56,7 @@ src/utils/channelFinder.ts  channel ID -> library object (channel, preamp, EQ)
 src/hooks/useObservable.ts  mixer value (RxJS) -> React state
 src/ui/faderBlock.tsx       group of channel strips with a bank switch
 src/ui/mixChannel.tsx       one channel strip: gain/pan knob, SEL, name, ON, fader
-src/ui/system/              system view: shows, patch, names, recorder, settings (layouts and mixer address)
+src/ui/system/              system view: shows, patch, names, recorder, settings (layouts, mixer address and MIDI controller)
 src/ui/dialogs.tsx          dialogs to confirm something or to enter a name
 src/ui/lockOverlay.tsx      blocks the touch screens of all linked windows
 src/utils/showCommands.ts   commands for shows and snapshots that the library does not have
@@ -64,6 +64,9 @@ src/utils/patch.ts          sources and targets of the patch matrix
 src/utils/configStore.ts    layouts saved by name, and as a file
 src/utils/settings.ts       mixer address, and the known mixers with their names
 src/utils/storage.ts        localStorage that components can follow
+src/midi/mackie.ts          messages of the Mackie Control protocol, as pure functions
+src/midi/midiAccess.ts      permission and list of the MIDI devices, also when one is plugged in later
+src/midi/monitor.ts         list of the messages of a controller in words, shown by src/ui/system/controllerPanel.tsx
 src/ui/channel/             channel view: channelView.tsx places one panel per section
 src/hooks/useLinkedState.ts selected channel and mode, shared between linked windows
 src/utils/layoutStore.ts    current layout of the user, `useLayout()` in components
@@ -146,6 +149,7 @@ Channel IDs are the zero-based ones of the mixer protocol: `i.0` input 1, `l` li
 - A user bank on the left can switch the bank on the right, too. The other banks on the left cannot.
 - Mixers of former connections are kept in the browser, with an optional name. When one window connects to another mixer, all windows of the
   browser follow, so that linked windows never control two mixers.
+- MIDI controllers: only the Mackie Control protocol, so that every controller with motor faders works. No messages for one device, no HUI, and no MIDI library.
 - User keys that load a snapshot must be held, and only work while the show of the snapshot is loaded.
 
 ## Linked windows
@@ -167,6 +171,8 @@ and is the same in all windows of the browser. The active bank is separate per w
   parametric EQ, which is included since 7.1.0.
 - An own copy is served by http. The online version (GitHub Pages) is https: Chrome from 147 on still allows `ws://` to an IP address of the local
   network or a `.local` name, after the user agreed. Tested with Chromium 160. Other host names and other browsers may be blocked.
+- Web MIDI only exists on https and `http://localhost`, so a controller must be connected to the computer that serves the page. It is missing on `http://<IP>`.
+  Browser tests use a controller without hardware, see `e2e/midi.spec.ts`.
 - The app must work in any folder of a web server, so use no absolute paths like `/logo.png`.
 
 ## Known gaps

@@ -216,7 +216,15 @@ Part of milestone 5.
 
 - [ ] Connect my Asparion D700
 
+Steps, the owner tests each one with the D700:
 
+- [x] 1. Access to MIDI, list of the devices, list of everything a controller sends, and a test of its faders, keys and display. No effect on the mixer yet
+- [ ] 2. Motor faders, ON, SEL and banks in both directions. A fader never moves while it is touched. The first unit follows the left block,
+  a second one the right block
+- [ ] 3. Names, levels and meters on the controller
+- [ ] 4. Encoders (gain or pan, the same as in the fader view) and user keys
+
+Rules: without a connection to the mixer the controller does nothing, "Lock" also locks it, and only the window with the faders is controlled by it.
 
 ## Ideas
 
@@ -291,4 +299,5 @@ Used unless the owner says otherwise:
 - 2026-12-29: The user keys of the channel view can also be changed while Setup is on in the fader view.
 - 2026-12-29: Stereo AUX: the left send knob becomes the pan, the right one stays the level (milestone 7).
 - 2026-12-29: Sends, Assign and Setup are only in the fader view, and the system view has no user keys.
+- 2027-01-02: MIDI controllers: only Mackie Control (the D700 has a preset for it), no HUI, no messages for one device, and no library, because the browser has all that is needed.
 - 2026-12-28: The master block has one fader. The channel window is opened from the system view.

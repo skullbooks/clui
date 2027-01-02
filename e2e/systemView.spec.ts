@@ -32,6 +32,7 @@ test('scenario: load old, change, save as new, load old, load new', async ({ pag
   expect(changed).not.toBe(old);
 
   await button(page, 'System').tap();
+  await button(page, 'Shows').tap();
   await action(page, 'Snapshot', 'Save as').tap();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('textbox').fill('Base');

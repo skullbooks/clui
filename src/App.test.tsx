@@ -160,3 +160,12 @@ test('the key of the selected FX goes back to the last channel that was not an F
   await userEvent.click(fxKey(4));
   expect(shown()).toBe('PLAYER R');
 });
+
+test('the system view starts with the recorder, and the order of the pages stays', async () => {
+  render(<App mixer={mixer} />);
+  await userEvent.click(screen.getByRole('button', { name: 'System' }));
+  const pages = within(screen.getByRole('navigation', { name: 'System pages' })).getAllByRole('button');
+  expect(pages.map(page => page.textContent)).toEqual(['Shows', 'Patch', 'Names', 'Recorder', 'Settings', 'Open channel window']);
+  expect(pages[3]).toHaveClass('lit');
+  expect(screen.getByRole('region', { name: 'Multitrack recorder' })).toBeInTheDocument();
+});

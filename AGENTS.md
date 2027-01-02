@@ -42,7 +42,8 @@ that stops the player, only use it when the owner agreed for this time. Do not w
 Every push runs the checks on GitHub, `master` is published as the online version, and a tag creates a release: `docs/RELEASE.md`.
 Push, merge and tag only when the owner asks for it.
 
-The development plan with rules, milestones and decisions is `docs/PLAN.md`. Work on the branch `claude-dev`.
+The development plan with rules, milestones and decisions is `docs/PLAN.md`. Never work on `master`: each feature or version has its own
+branch (`feature/<name>`, `release/1.2.3`), and comes to `master` with a pull request.
 
 ## Structure
 

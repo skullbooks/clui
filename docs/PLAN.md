@@ -1,7 +1,8 @@
 # Development plan
 
 Source: the feature list and test scenarios of the owner, and two pictures as a model: the surface of a Yamaha CL for
-the fader view, and of an Allen & Heath iLive for the channel view. The folder `layout-ideen` with them is deleted. Work happens on the branch `claude-dev`.
+the fader view, and of an Allen & Heath iLive for the channel view. The folder `layout-ideen` with them is deleted. Each feature or version has its
+own branch and comes to `master` with a pull request, see `docs/RELEASE.md`.
 Tick items here when they are done, and note decisions in the last section.
 
 ## Rules

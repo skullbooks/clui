@@ -88,7 +88,7 @@ function App({mixer}: {mixer: SoundcraftUI}) {
 
   const mainSidebar = (
     <aside key='mainSidebar' className='sidebar'>
-      <div className='logo'>CL Ui</div>
+      <div className='logo'><img src='./icon.svg' alt='' />CL Ui</div>
       <ButtonGroup title='Views' items={views} value={view} onPress={setView} />
       <Button label='Lock all windows' onPress={() => changeLinkedState({ isLocked: true })}>Lock</Button>
       {view === 'fader' && <div className='button-group' role='group' aria-label='Mode'>

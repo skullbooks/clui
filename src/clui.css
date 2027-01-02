@@ -62,8 +62,19 @@ body {
 }
 
 .logo {
-  text-align: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
   font-weight: bold;
+  white-space: nowrap;
+}
+
+/* higher than the text, but does not move the controls below */
+.logo img {
+  width: 24px;
+  height: 24px;
+  margin: -4px 0;
 }
 
 .system-view {

@@ -746,7 +746,7 @@ h2 {
 
 .key-row {
   display: grid;
-  grid-template-columns: 110px repeat(8, 84px);
+  grid-template-columns: 110px repeat(8, minmax(0, 84px));
   align-items: center;
   gap: 8px;
   margin-top: 8px;
@@ -756,6 +756,23 @@ h2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 30px;
+}
+
+.settings-column {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.monitor pre {
+  height: 260px;
+  overflow: auto;
+  margin: 0;
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--background);
+  font-size: 13px;
+  touch-action: pan-y;
 }
 
 .settings-columns .address-form {

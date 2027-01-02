@@ -25,7 +25,7 @@ If you blocked the access by accident: click on the icon to the left of the addr
 ### Own copy
 
 1. Download `clui-<version>.zip` from the [releases](https://github.com/skullbooks/clui/releases) and unpack it.
-2. Start a web server in the unpacked folder. A double click on `index.html` does not work, the page stays empty. Two simple ways:
+2. Start a web server in the unpacked folder. A double click on `index.html` does not work, the page stays empty. Three simple ways:
 
    ```bash
    python3 -m http.server 8080          # Windows: py -m http.server 8080
@@ -33,6 +33,10 @@ If you blocked the access by accident: click on the icon to the left of the addr
 
    ```bash
    docker run -d --restart unless-stopped -p 8080:80 -v "$PWD":/usr/share/nginx/html:ro nginx:alpine
+   ```
+
+   ```bash
+   npx serve -l 8080                    # needs Node.js
    ```
 
    Any other web server works too, for example on a NAS or a Raspberry Pi.
@@ -64,6 +68,20 @@ All windows of the browser change together.
 Banks, user keys and the list of mixers are stored in the browser, separately for each address of the web page. The online version and your own copy do not share them.
 To move banks and user keys: System > Settings > Export file, and Import file on the other side.
 
+## MIDI controller
+
+For controllers with motor faders and the Mackie Control protocol (MCU), for example an Asparion D700. **In this version the controller has no effect on
+the mixer yet.** You can only check the connection.
+
+1. Connect the controller to the computer where the browser runs, and select its preset for Mackie Control. On the D700 it is called "Mackie".
+2. Close other programs that use it, for example a DAW.
+3. Open clui with `http://localhost:8080` or the online version. The browser has no MIDI with `http://<IP of the computer>:8080`.
+4. System > Settings > MIDI controller: press "Allow MIDI", and allow it in the browser.
+5. Move a fader and press some keys: the list shows what arrives. "Test" moves the faders to a stair, lights the keys, and shows the channel numbers
+   on the display for 3 seconds.
+
+https is not needed for this. To use a controller on another computer than the one with the web server, start a web server there, too.
+
 ## Before a show
 
 - Use your own copy and a network cable.
@@ -78,4 +96,6 @@ To move banks and user keys: System > Settings > Export file, and Import file on
 | --- | --- |
 | "Connection lost" or no connection | Wrong address, another network (guest Wi-Fi), or the access to the local network is blocked |
 | The page stays empty | Opened by double click instead of a web server. With Python on Windows, a wrong file type for `.js` in the registry has the same effect, use another web server then |
+| "MIDI only works when..." | The address of the page is an IP address. Use `http://localhost:...` on the computer with the controller |
+| The controller is not in the list | Not connected to this computer, or the browser was started before its driver was installed |
 | The second window does not follow | Another browser, a private window, or another address |

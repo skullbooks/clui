@@ -301,17 +301,21 @@ body {
   color: #111;
 }
 
+/* must be readable from a distance. The size is the same for both states. */
 .gate-led {
-  padding: 3px 8px;
+  width: 136px;
   border-radius: 4px;
   background: var(--led-yellow);
   color: #111;
-  font-size: 12px;
+  font-size: 24px;
+  font-weight: bold;
+  line-height: 40px;
+  text-align: center;
 }
 
 .gate-led.open {
   background: var(--led-off);
-  color: var(--text-dim);
+  color: var(--text);
 }
 
 .delay-notes {
@@ -703,6 +707,8 @@ h2 {
   gap: 8px;
 }
 
+.names-grid + .names-grid { margin-top: 8px; }
+
 .names-grid small {
   color: var(--text-dim);
 }
@@ -718,8 +724,6 @@ h2 {
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
-.names-grid + .names-grid { margin-top: 8px; }
-
   gap: 12px;
   min-width: 0;
   min-height: 0;

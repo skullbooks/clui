@@ -3,7 +3,7 @@ import { LinkedState } from '../interfaces/states';
 
 type LinkMessage = { type: 'hello' } | { type: 'state', state: LinkedState };
 
-const INITIAL: LinkedState = { selectedChannel: '', mode: { type: 'normal' }, isLocked: false };
+const INITIAL: LinkedState = { selectedChannel: '', lastChannel: '', mode: { type: 'normal' }, isLocked: false };
 
 /** The link ID is part of the URL, so that windows stay linked after a reload or as a bookmark */
 function getLinkId(): string {
@@ -28,7 +28,7 @@ export function openChannelWindow() {
 }
 
 /** Selected channel and mode, shared by all windows of this browser with the same link ID */
-export function useLinkedState(): [LinkedState, (change: Partial<LinkedState>) => void] {
+export function useLinkedState(): [LinkedState, (change: Partial<Omit<LinkedState, 'lastChannel'>>) => void] {
   const [state, setState] = useState(INITIAL);
   const current = useRef(INITIAL);
   const link = useRef<BroadcastChannel | null>(null);
@@ -49,8 +49,9 @@ export function useLinkedState(): [LinkedState, (change: Partial<LinkedState>) =
     return () => channel.close();
   }, []);
 
-  const change = useCallback((changes: Partial<LinkedState>) => {
+  const change = useCallback((changes: Partial<Omit<LinkedState, 'lastChannel'>>) => {
     const next = { ...current.current, ...changes };
+    if (!next.selectedChannel.startsWith('f.')) next.lastChannel = next.selectedChannel;
     current.current = next;
     setState(next);
     link.current?.postMessage({ type: 'state', state: next });

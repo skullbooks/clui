@@ -1,7 +1,8 @@
 # Development plan
 
 Source: the feature list and test scenarios of the owner, and two pictures as a model: the surface of a Yamaha CL for
-the fader view, and of an Allen & Heath iLive for the channel view. The folder `layout-ideen` with them is deleted. Work happens on the branch `claude-dev`.
+the fader view, and of an Allen & Heath iLive for the channel view. The folder `layout-ideen` with them is deleted. Each feature or version has its
+own branch and comes to `master` with a pull request, see `docs/RELEASE.md`.
 Tick items here when they are done, and note decisions in the last section.
 
 ## Rules
@@ -193,13 +194,13 @@ Part of milestone 5.
 
 ### Set 1.0.1
 
-- [ ] FX User Keys -> untoggle them selects the last selected before toggle them
-- [ ] Update RELEASE.md - The claude-dev branch was just for the initial coding. we should have feature branches and PRs.
-- [ ] Blinking of Mute/On buttons should be in sync
-- [ ] System -> Names: The Groups and the DCAs should be have their own line. so just break after the 6 groups
-- [ ] The Main Bar should also hold a small Logo next to the Name CL Ui
-- [ ] When opening "System" we should directly open Recorder or Settings, not Shows
-- [ ] Gate State (Open Closing Closed)
+- [x] FX User Keys -> untoggle them selects the last selected before toggle them
+- [x] Update RELEASE.md - The claude-dev branch was just for the initial coding. we should have feature branches and PRs.
+- [x] Blinking of Mute/On buttons should be in sync
+- [x] System -> Names: The Groups and the DCAs should be have their own line. so just break after the 6 groups
+- [x] The Main Bar should also hold a small Logo next to the Name CL Ui
+- [x] When opening "System" we should directly open Recorder or Settings, not Shows (decided: Recorder)
+- [x] Gate State (Open Closing Closed) (decided: only Open and Closed, but bigger)
 
 ### Set 1.1.0
 
@@ -291,4 +292,9 @@ Used unless the owner says otherwise:
 - 2026-12-29: The user keys of the channel view can also be changed while Setup is on in the fader view.
 - 2026-12-29: Stereo AUX: the left send knob becomes the pan, the right one stays the level (milestone 7).
 - 2026-12-29: Sends, Assign and Setup are only in the fader view, and the system view has no user keys.
+- 2027-01-02: The key of the selected FX goes back to the last channel that was not an FX, in all linked windows. Without one it does nothing.
+- 2027-01-02: Blinking follows the clock of the computer, so that all buttons in all windows blink together.
+- 2027-01-02: The system view opens with the recorder. The order of the pages stays.
+- 2027-01-02: The gate shows only "OPEN" and "CLOSED", as a bigger block with the text size of the buttons. No states for opening and closing.
+- 2027-01-02: The branch `claude-dev` was only for the first version. Now each feature or version has its own branch and a pull request.
 - 2026-12-28: The master block has one fader. The channel window is opened from the system view.

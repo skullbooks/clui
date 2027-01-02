@@ -62,8 +62,19 @@ body {
 }
 
 .logo {
-  text-align: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
   font-weight: bold;
+  white-space: nowrap;
+}
+
+/* higher than the text, but does not move the controls below */
+.logo img {
+  width: 24px;
+  height: 24px;
+  margin: -4px 0;
 }
 
 .system-view {
@@ -290,17 +301,20 @@ body {
   color: #111;
 }
 
+/* a big block of colour with the text size of the buttons. The size is the same for both states. */
 .gate-led {
-  padding: 3px 8px;
+  width: 136px;
   border-radius: 4px;
   background: var(--led-yellow);
   color: #111;
-  font-size: 12px;
+  font-weight: bold;
+  line-height: 40px;
+  text-align: center;
 }
 
 .gate-led.open {
   background: var(--led-off);
-  color: var(--text-dim);
+  color: var(--text);
 }
 
 .delay-notes {
@@ -691,6 +705,8 @@ h2 {
   grid-template-columns: repeat(8, 1fr);
   gap: 8px;
 }
+
+.names-grid + .names-grid { margin-top: 8px; }
 
 .names-grid small {
   color: var(--text-dim);

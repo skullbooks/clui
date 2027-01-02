@@ -32,6 +32,7 @@ test('scenario: load old, change, save as new, load old, load new', async ({ pag
   expect(changed).not.toBe(old);
 
   await button(page, 'System').tap();
+  await button(page, 'Shows').tap();
   await action(page, 'Snapshot', 'Save as').tap();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('textbox').fill('Base');
@@ -108,6 +109,17 @@ test('names: enter goes to the next channel', async ({ page, mixer }) => {
     await page.keyboard.press('Enter');
   }
   await expect.poll(() => [mixer.state['i.0.name'], mixer.state['i.1.name']]).toEqual(['Kick', 'Snare']);
+});
+
+test('names: the sub groups and the DCAs have their own line', async ({ page }) => {
+  await openPage(page, 'Names');
+  const group = page.getByRole('group', { name: 'Sub groups and DCAs' });
+  const boxes = await Promise.all((await group.getByRole('textbox').all()).map(field => field.boundingBox()));
+  const [subs, dcas] = [boxes.slice(0, 6), boxes.slice(6)];
+  expect(new Set(subs.map(box => box!.y)).size).toBe(1);
+  expect(new Set(dcas.map(box => box!.y)).size).toBe(1);
+  expect(dcas[0]!.y).toBeGreaterThan(subs[0]!.y);
+  expect(dcas.map(box => box!.x)).toEqual(subs.map(box => box!.x));
 });
 
 test('player and recorder', async ({ page, mixer }) => {

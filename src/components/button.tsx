@@ -3,6 +3,18 @@ import { PointerEvent, ReactNode, useEffect, useRef, useState } from 'react';
 const HOLD_MS = 800;
 
 /**
+ * Lets all buttons blink together: each animation starts with a full second of the clock of the computer, so it is the same in
+ * all windows. Aligns the running ones, too, because the clock may have been corrected since they started.
+ */
+function alignBlinking() {
+  // the time of an animation counts from the start of the page, like performance.now()
+  const startTime = (performance.now() - Date.now()) % 1000;
+  for (const animation of document.getAnimations()) {
+    if (animation instanceof CSSAnimation && animation.animationName === 'blink') animation.startTime = startTime;
+  }
+}
+
+/**
  * Console button with LED.
  *
  * It reacts when the finger is lifted inside of the button, or at once with `immediate`. This does not use `onClick`,
@@ -71,6 +83,7 @@ function Button({ children, onPress, lit, color = 'white', blink, disabled, labe
       onPointerUp={onPointerUp}
       onPointerCancel={release}
       onPointerLeave={e => { if (hold && pressedBy.current === e.pointerId) release(); }}
+      onAnimationStart={e => { if (e.animationName === 'blink') alignBlinking(); }}
       // detail is 0 for keyboard and screen readers, which send no pointer events
       onClick={e => { if (e.detail === 0) onPress(); }}
     >

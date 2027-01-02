@@ -17,9 +17,12 @@ const PAGES: { title: string, Page: ComponentType<{ mixer: SoundcraftUI, appStat
   { title: 'Settings', Page: SettingsPanel },
 ];
 
+/** Needed most often, so the system view starts with it */
+const FIRST_PAGE = PAGES.findIndex(({ Page }) => Page === RecorderPanel);
+
 /** Everything that is prepared before a show */
 function SystemView({ mixer, appState }: { mixer: SoundcraftUI, appState: AppState }) {
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useState(FIRST_PAGE);
   const { Page } = PAGES[page];
   return (
     <div className='system-view'>

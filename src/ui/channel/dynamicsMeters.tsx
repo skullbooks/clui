@@ -33,10 +33,10 @@ export function GateLed({ mixer, channelId }: { mixer: SoundcraftUI, channelId: 
       const isOpen = meters[channelId]?.gateOpen ?? true;
       if (!led.current) return;
       led.current.classList.toggle('open', isOpen);
-      led.current.textContent = isOpen ? 'Open' : 'Closed';
+      led.current.textContent = isOpen ? 'OPEN' : 'CLOSED';
     });
     return () => subscription.unsubscribe();
   }, [mixer, channelId]);
 
-  return <span className='gate-led open' role='status' aria-label='Gate state' ref={led}>Open</span>;
+  return <span className='gate-led open' role='status' aria-label='Gate state' ref={led}>OPEN</span>;
 }

@@ -94,3 +94,39 @@ test('shows left and right of the master, sub groups and FX', async ({ page, mix
   expect(clips.map(clip => Math.round(parseFloat(clip.slice(6))))).toEqual([33, 67]);
   await expect(page.locator('[data-channel="i.0"] .meter-post')).toHaveCount(1);
 });
+
+test('ON buttons blink together, also in another window', async ({ page, context, mixer }) => {
+  Object.assign(mixer.state, { mgmask: 0, 'i.0.mgmask': 1, 'i.1.mgmask': 2, 'i.2.mgmask': 4 });
+  await page.goto('/');
+  // where each button is in its second, compared with the clock of the computer
+  const getPhases = (window: typeof page) => window.evaluate(() => {
+    const clock = Date.now() - performance.now();
+    return [...document.querySelectorAll('.on-button.blink')].map(button => {
+      const start = Number(button.getAnimations()[0].startTime);
+      return (Math.round(start + clock) % 1000 + 1000) % 1000;
+    });
+  });
+  // distance on a circle of one second
+  const expectInSync = (phases: number[]) => {
+    for (const phase of phases) expect(Math.min(phase, 1000 - phase), `${phases}`).toBeLessThan(20);
+  };
+  for (const mask of [1, 3, 7]) {
+    mixer.set('mgmask', mask);
+    await page.waitForTimeout(270);
+  }
+  await expect(page.locator('.on-button.blink')).toHaveCount(3);
+  expectInSync(await getPhases(page));
+
+  const second = await context.newPage();
+  await second.goto('/');
+  await expect(second.locator('.on-button.blink')).toHaveCount(3);
+  await second.waitForTimeout(200);
+  expectInSync(await getPhases(second));
+  // buttons that are created again start new
+  await page.bringToFront();
+  await page.getByRole('button', { name: 'System' }).tap();
+  await page.getByRole('button', { name: 'Faders' }).tap();
+  await expect(page.locator('.on-button.blink')).toHaveCount(3);
+  await page.waitForTimeout(200);
+  expectInSync(await getPhases(page));
+});

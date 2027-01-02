@@ -26,8 +26,18 @@ test('gate and compressor', async ({ page, mixer, touch }) => {
   await expect.poll(() => mixer.state['i.0.gate.bypass']).toBe(0);
 
   mixer.setMeter('i.0', [200, 200, 200, 0, 0, 110]);
-  await expect(page.getByRole('status', { name: 'Gate state' })).toHaveText('Closed');
+  const gate = page.getByRole('status', { name: 'Gate state' });
+  await expect(gate).toHaveText('CLOSED');
+  // a big block with the text size of the buttons, and the panel does not move when the state changes
+  const getFontSize = (element: Element) => getComputedStyle(element).fontSize;
+  expect(await gate.evaluate(getFontSize)).toBe(await page.locator('.gate-led + .button').evaluate(getFontSize));
+  const closed = (await gate.boundingBox())!;
+  expect(closed.width).toBeGreaterThan(120);
+  expect(closed.height).toBeGreaterThan(38);
   await expect(page.getByRole('meter', { name: 'Gain reduction' }).locator('.lit')).not.toHaveCount(0);
+  mixer.setMeter('i.0', [200, 200, 200, 0, 0, 255]);
+  await expect(gate).toHaveText('OPEN');
+  expect(await gate.boundingBox()).toEqual(closed);
 });
 
 test('sends and groups, also for the other side of a stereo link', async ({ page, mixer }) => {

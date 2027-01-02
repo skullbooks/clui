@@ -139,7 +139,7 @@ Channel IDs are the zero-based ones of the mixer protocol: `i.0` input 1, `l` li
   Setup changes the keys of both views, also in the other window. System > Settings has all keys, too. The system view has none.
 - The key of the selected FX goes back to the last channel that was not an FX.
 - SEL is yellow in the fader view.
-- The gate has only the states "Open" and "Closed": a big block of colour, with the text size of the buttons.
+- The gate has only the states "OPEN" and "CLOSED": a big block of colour, with the text size of the buttons.
 - EQ graph: one finger moves a band. Two fingers change the Q of the held band, or of the band between them. The de-esser is
   shown while it is on, and its point "D" can be moved, too.
 - Copy & paste: name, patch, gain, 48V, fader, mute and groups are never copied. Paste shows source and target, lets the user choose

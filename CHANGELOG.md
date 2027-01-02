@@ -8,7 +8,7 @@ Small improvements after the first use.
 
 - The user keys FX 1 to 4 work in both directions: press the key of the selected FX again to go back to the channel you had before
 - All ON buttons that are muted by a mute group or DCA blink together, also on two screens
-- The gate state "Open" or "Closed" in the channel view is a bigger block of colour, so that you can see it from a distance
+- The gate state "OPEN" or "CLOSED" in the channel view is a bigger block of colour, so that you can see it from a distance
 - System opens with the recorder instead of the shows
 - System > Names: the DCAs start on their own line below the sub groups
 - The logo is beside the name in the main bar

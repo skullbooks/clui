@@ -295,6 +295,6 @@ Used unless the owner says otherwise:
 - 2027-01-02: The key of the selected FX goes back to the last channel that was not an FX, in all linked windows. Without one it does nothing.
 - 2027-01-02: Blinking follows the clock of the computer, so that all buttons in all windows blink together.
 - 2027-01-02: The system view opens with the recorder. The order of the pages stays.
-- 2027-01-02: The gate shows only "Open" and "Closed", bigger than before. No states for opening and closing.
+- 2027-01-02: The gate shows only "Open" and "Closed", as a bigger block with the text size of the buttons. No states for opening and closing.
 - 2027-01-02: The branch `claude-dev` was only for the first version. Now each feature or version has its own branch and a pull request.
 - 2026-12-28: The master block has one fader. The channel window is opened from the system view.

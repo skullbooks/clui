@@ -28,7 +28,9 @@ test('gate and compressor', async ({ page, mixer, touch }) => {
   mixer.setMeter('i.0', [200, 200, 200, 0, 0, 110]);
   const gate = page.getByRole('status', { name: 'Gate state' });
   await expect(gate).toHaveText('Closed');
-  // readable from a distance, and the panel does not move when the state changes
+  // a big block with the text size of the buttons, and the panel does not move when the state changes
+  const getFontSize = (element: Element) => getComputedStyle(element).fontSize;
+  expect(await gate.evaluate(getFontSize)).toBe(await page.locator('.gate-led + .button').evaluate(getFontSize));
   const closed = (await gate.boundingBox())!;
   expect(closed.width).toBeGreaterThan(120);
   expect(closed.height).toBeGreaterThan(38);

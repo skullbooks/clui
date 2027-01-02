@@ -301,13 +301,12 @@ body {
   color: #111;
 }
 
-/* must be readable from a distance. The size is the same for both states. */
+/* a big block of colour with the text size of the buttons. The size is the same for both states. */
 .gate-led {
   width: 136px;
   border-radius: 4px;
   background: var(--led-yellow);
   color: #111;
-  font-size: 24px;
   font-weight: bold;
   line-height: 40px;
   text-align: center;

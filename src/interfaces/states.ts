@@ -63,6 +63,8 @@ export type Mode =
 /** The same in all linked windows */
 export interface LinkedState {
   selectedChannel: string,
+  /** The last selected channel that is not an FX, empty if there was none. `useLinkedState()` keeps it up to date. */
+  lastChannel: string,
   mode: Mode,
   /** protected against accidental touches */
   isLocked: boolean

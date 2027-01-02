@@ -127,3 +127,36 @@ test('master strip has no ON', () => {
   render(<App mixer={mixer} />);
   expect(getButton('m', 'ON')).toBeDisabled();
 });
+
+test('the key of the selected FX goes back to the last channel that was not an FX', async () => {
+  render(<App mixer={mixer} />);
+  const fxKey = (fx: number) => screen.getByRole('button', { name: `Open FX ${fx}` });
+  const shown = () => document.querySelector('.channel-steps strong')?.textContent;
+  await userEvent.click(screen.getByRole('button', { name: 'Channel' }));
+  await userEvent.click(fxKey(1));
+  // nothing was selected before
+  await userEvent.click(fxKey(1));
+  expect(shown()).toBe('FX 1');
+
+  await userEvent.click(screen.getByRole('button', { name: 'Faders' }));
+  await userEvent.click(getButton('i.2', 'SEL'));
+  await userEvent.click(screen.getByRole('button', { name: 'Channel' }));
+  await userEvent.click(fxKey(1));
+  await userEvent.click(fxKey(2));
+  expect(shown()).toBe('FX 2');
+  await userEvent.click(fxKey(2));
+  expect(shown()).toBe('CH 3');
+
+  // steps from FX 1 to FX 2, and then to the last channel before the FX
+  await userEvent.click(fxKey(1));
+  await userEvent.click(screen.getByRole('button', { name: 'Next channel' }));
+  expect(fxKey(2)).toHaveClass('lit');
+  await userEvent.click(fxKey(2));
+  expect(shown()).toBe('CH 3');
+  await userEvent.click(fxKey(1));
+  await userEvent.click(screen.getByRole('button', { name: 'Previous channel' }));
+  expect(shown()).toBe('PLAYER R');
+  await userEvent.click(fxKey(4));
+  await userEvent.click(fxKey(4));
+  expect(shown()).toBe('PLAYER R');
+});

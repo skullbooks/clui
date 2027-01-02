@@ -48,12 +48,13 @@ export function TapKey({ mixer, fx, text = fx === null ? 'TAP' : `TAP FX ${fx + 
   );
 }
 
-/** Selects the FX, so that all channel windows show its settings */
-function FxKey({ mixer, fx, appState: { selectedChannel, selectChannel } }: { mixer: SoundcraftUI, fx: number, appState: AppState }) {
+/** Selects the FX, so that all channel windows show its settings. Pressed again, it goes back to the last channel that is not an FX. */
+function FxKey({ mixer, fx, appState: { selectedChannel, lastChannel, selectChannel } }: { mixer: SoundcraftUI, fx: number, appState: AppState }) {
   const [name] = useParam(mixer, `f.${fx}.name`, '');
   const [type] = useParam(mixer, `f.${fx}.fxtype`, -1);
+  const isSelected = selectedChannel === `f.${fx}`;
   return (
-    <Button className='user-key' label={`Open FX ${fx + 1}`} lit={selectedChannel === `f.${fx}`} onPress={() => selectChannel(`f.${fx}`)}>
+    <Button className='user-key' label={`Open FX ${fx + 1}`} lit={isSelected} onPress={() => selectChannel(isSelected && lastChannel ? lastChannel : `f.${fx}`)}>
       FX {fx + 1}
       <small>{name || EFFECT_NAMES[type] || 'Off'}</small>
     </Button>

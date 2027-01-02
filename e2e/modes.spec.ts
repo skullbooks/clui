@@ -277,3 +277,27 @@ test('Setup also changes the user keys of the channel view, in all windows', asy
   // the keys of the fader view stay as they are
   await expect(page.getByRole('group', { name: 'User keys' }).getByRole('button', { name: 'Mute group Mute 1' })).toBeVisible();
 });
+
+test('the key of the selected FX goes back to the last channel, also when it was selected in another window', async ({ page, context }) => {
+  await page.goto('/?link=fx');
+  await strip(page, 'i.2').getByRole('button', { name: 'SEL' }).tap();
+  // opened later, so it has to ask for the state
+  const second = await context.newPage();
+  await second.goto('/?view=channel&link=fx');
+  const shown = second.locator('.channel-steps strong');
+  await expect(shown).toHaveText('CH 3');
+  await key(second, 'Open FX 1').tap();
+  await key(second, 'Open FX 2').tap();
+  await expect(shown).toHaveText('FX 2');
+  await key(second, 'Open FX 2').tap();
+  await expect(shown).toHaveText('CH 3');
+  await expect(strip(page, 'i.2').getByRole('button', { name: 'SEL' })).toHaveAttribute('aria-pressed', 'true');
+
+  // FX selected with SEL in the first window
+  await strip(page, 'i.5').getByRole('button', { name: 'SEL' }).tap();
+  await page.getByRole('button', { name: 'Bank 2', exact: true }).last().tap();
+  await strip(page, 'f.3').getByRole('button', { name: 'SEL' }).tap();
+  await expect(key(second, 'Open FX 4')).toHaveClass(/lit/);
+  await key(second, 'Open FX 4').tap();
+  await expect(shown).toHaveText('CH 6');
+});

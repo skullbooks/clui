@@ -65,7 +65,7 @@ function App({mixer}: {mixer: SoundcraftUI}) {
   useEffect(() => {
     if (connection === 'online') rememberMixer(address);
   }, [connection, address]);
-  const [{ selectedChannel, mode, isLocked }, changeLinkedState] = useLinkedState();
+  const [{ selectedChannel, lastChannel, mode, isLocked }, changeLinkedState] = useLinkedState();
   // "Sends" can always be switched. It has an effect while an AUX, FX, sub group or DCA is selected.
   const isSendsOn = mode.type === 'sends';
   const sendsMix = isSendsOn && isMix(selectedChannel) ? selectedChannel : null;
@@ -84,7 +84,7 @@ function App({mixer}: {mixer: SoundcraftUI}) {
   };
   const [isAssigning, setIsAssigning] = useState(false);
 
-  const appState: AppState = { selectedChannel, selectChannel, mode, setMode, sendsMix, bankKnobMode, changeBankKnobMode };
+  const appState: AppState = { selectedChannel, lastChannel, selectChannel, mode, setMode, sendsMix, bankKnobMode, changeBankKnobMode };
 
   const mainSidebar = (
     <aside key='mainSidebar' className='sidebar'>

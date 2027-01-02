@@ -1,0 +1,43 @@
+clui 1.0.0
+Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36
+Input: D 700, Microchip Technology, Inc., 1.0
+Output: D 700, Microchip Technology, Inc., 1.0
+
+Fader 1 touched          90 68 7F
+Fader 1 100.0 %          E0 1C 00 ... E0 7F 7F (469 messages)
+Fader 1 let go           90 68 00
+Encoder 1 +1             B0 10 41 ... B0 10 01 (216 messages)
+Encoder key 1 pressed    90 20 7F
+Encoder key 1 released   90 20 00
+Mute 1 pressed           90 10 7F
+Mute 1 released          90 10 00
+Rec 1 pressed            90 00 7F
+Rec 1 released           90 00 00
+Solo 1 pressed           90 08 7F
+Solo 1 released          90 08 00
+Select 1 pressed         90 18 7F
+Select 1 released        90 18 00
+Pan pressed              90 2A 7F
+Pan released             90 2A 00
+EQ pressed               90 2C 7F
+EQ released              90 2C 00
+Send pressed             90 29 7F
+Send released            90 29 00
+Plug-in pressed          90 2B 7F
+Plug-in released         90 2B 00
+F1 pressed               90 36 7F
+F1 released              90 36 00
+Click pressed            90 59 7F
+Click released           90 59 00
+Cycle pressed            90 56 7F
+Cycle released           90 56 00
+Record pressed           90 5F 7F
+Record released          90 5F 00
+Play pressed             90 5E 7F
+Play released            90 5E 00
+Stop pressed             90 5D 7F
+Stop released            90 5D 00
+Bank left pressed        90 2E 7F
+Bank left released       90 2E 00
+Bank right pressed       90 2F 7F
+Bank right released      90 2F 00

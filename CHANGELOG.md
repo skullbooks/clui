@@ -2,6 +2,17 @@
 
 The release notes on GitHub are the section of the version from this file.
 
+## 1.0.1
+
+Small improvements after the first use.
+
+- The user keys FX 1 to 4 work in both directions: press the key of the selected FX again to go back to the channel you had before
+- All ON buttons that are muted by a mute group or DCA blink together, also on two screens
+- The gate state "Open" or "Closed" in the channel view is much bigger, so that you can read it from a distance
+- System opens with the recorder instead of the shows
+- System > Names: the DCAs start on their own line below the sub groups
+- The logo is beside the name in the main bar
+
 ## 1.0.0
 
 First release: a touch control surface for the Soundcraft Ui24R in the browser, with the workflow of a large console.

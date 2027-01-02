@@ -57,7 +57,7 @@ src/utils/channelFinder.ts  channel ID -> library object (channel, preamp, EQ)
 src/hooks/useObservable.ts  mixer value (RxJS) -> React state
 src/ui/faderBlock.tsx       group of channel strips with a bank switch
 src/ui/mixChannel.tsx       one channel strip: gain/pan knob, SEL, name, ON, fader
-src/ui/system/              system view: shows, patch, names, recorder, settings (layouts and mixer address)
+src/ui/system/              system view: shows, patch, names, recorder (opens first), settings (layouts and mixer address)
 src/ui/dialogs.tsx          dialogs to confirm something or to enter a name
 src/ui/lockOverlay.tsx      blocks the touch screens of all linked windows
 src/utils/showCommands.ts   commands for shows and snapshots that the library does not have
@@ -66,7 +66,7 @@ src/utils/configStore.ts    layouts saved by name, and as a file
 src/utils/settings.ts       mixer address, and the known mixers with their names
 src/utils/storage.ts        localStorage that components can follow
 src/ui/channel/             channel view: channelView.tsx places one panel per section
-src/hooks/useLinkedState.ts selected channel and mode, shared between linked windows
+src/hooks/useLinkedState.ts selected channel, last channel before an FX, and mode, shared between linked windows
 src/utils/layoutStore.ts    current layout of the user, `useLayout()` in components
 src/ui/assignDialog.tsx     members of DCAs, sub groups and mute groups: pick the group, then toggle the channels
 src/ui/pickers.tsx          dialogs of the setup: channel of a fader, function of a user key, bank name
@@ -120,6 +120,7 @@ Channel IDs are the zero-based ones of the mixer protocol: `i.0` input 1, `l` li
 - SEL selects the channel in all linked windows, but never switches the view of a window.
 - ON button: green border and text when the channel is on, red when it is muted, blinking red when it is only muted by a
   mute group or VCA. Pressing it then opens the channel (`forceunmute`), like the Soundcraft app.
+- All blinking buttons blink together, in all windows. Use `blink` of `Button`, it follows the clock of the computer.
 - No mode may move or cover the controls, e.g. by an additional line. A finger could be on them.
 - Sends on fader: the "Sends" key can always be switched, and SEL always selects the channel for the channel view, too.
   While both are true, "Sends" is on and an AUX or FX is selected, the faders control the sends to this mix. With any other
@@ -136,7 +137,9 @@ Channel IDs are the zero-based ones of the mixer protocol: `i.0` input 1, `l` li
   keys, which the user can configure.
 - The fader view and the channel view have their own user keys. "Setup", "Sends" and "Assign" are only in the fader view, but
   Setup changes the keys of both views, also in the other window. System > Settings has all keys, too. The system view has none.
+- The key of the selected FX goes back to the last channel that was not an FX.
 - SEL is yellow in the fader view.
+- The gate has only the states "Open" and "Closed", big enough to read them from a distance.
 - EQ graph: one finger moves a band. Two fingers change the Q of the held band, or of the band between them. The de-esser is
   shown while it is on, and its point "D" can be moved, too.
 - Copy & paste: name, patch, gain, 48V, fader, mute and groups are never copied. Paste shows source and target, lets the user choose
